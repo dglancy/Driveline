@@ -29,6 +29,7 @@ final class DriveDetailState {
 
   var shareItem: ShareItem?
   var isPreparingExport = false
+  var exportProgress: Double?
   var showingExportError = false
   var exportErrorMessage: String?
   var weatherAttribution: WeatherAttribution?
@@ -80,7 +81,11 @@ final class DriveDetailState {
   func share(_ type: ExportFileType) async {
     guard !isPreparingExport else { return }
     isPreparingExport = true
-    defer { isPreparingExport = false }
+    exportProgress = type == .mp4 ? 0 : nil
+    defer {
+      isPreparingExport = false
+      exportProgress = nil
+    }
     do {
       let url = try await exporter(for: type).export(drive: drive)
       shareItem = ShareItem(url: url)
@@ -97,7 +102,10 @@ final class DriveDetailState {
     switch type {
     case .gpx: ExportDriveGPX()
     case .png: ExportDrivePNG()
-    case .mp4: ExportDriveVideo()
+    case .mp4:
+      ExportDriveVideo { [weak self] progress in
+        self?.exportProgress = progress
+      }
     }
   }
 }

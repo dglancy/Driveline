@@ -52,17 +52,26 @@ struct VideoPixelBufferRendererTests {
   }
 
   @Test
-  func snapshotBatchPlannerLimitsConcurrencyAndPreservesFrameOrder() {
-    let ranges = VideoSnapshotBatchPlanner.ranges(frameCount: 5)
-
-    #expect(VideoSnapshotBatchPlanner.maximumConcurrentSnapshots == 2)
-    #expect(ranges == [0..<2, 2..<4, 4..<5])
-    #expect(ranges.flatMap(Array.init) == Array(0..<5))
+  func videoExportUsesLandscapeFullHDLayout() {
+    #expect(VideoExportLayout.size == CGSize(width: 1_920, height: 1_080))
+    #expect(VideoExportLayout.size.width * 9 == VideoExportLayout.size.height * 16)
   }
 
   @Test
-  func snapshotBatchPlannerHandlesEmptyExport() {
-    #expect(VideoSnapshotBatchPlanner.ranges(frameCount: 0).isEmpty)
+  func videoExportProgressUsesCompletedFramePercentage() {
+    #expect(VideoExportProgress.percentage(completedFrameCount: 0, totalFrameCount: 240) == 0)
+    #expect(VideoExportProgress.percentage(completedFrameCount: 1, totalFrameCount: 240) == 0)
+    #expect(VideoExportProgress.percentage(completedFrameCount: 120, totalFrameCount: 240) == 50)
+    #expect(VideoExportProgress.percentage(completedFrameCount: 240, totalFrameCount: 240) == 100)
+    #expect(VideoExportProgress.percentage(completedFrameCount: 1, totalFrameCount: 0) == 0)
+  }
+
+  @Test
+  func finishMarkerAppearsOnlyOnFinalFrame() {
+    #expect(!VideoRouteMarkerVisibility.showsFinish(frameIndex: 0, frameCount: 24))
+    #expect(!VideoRouteMarkerVisibility.showsFinish(frameIndex: 22, frameCount: 24))
+    #expect(VideoRouteMarkerVisibility.showsFinish(frameIndex: 23, frameCount: 24))
+    #expect(!VideoRouteMarkerVisibility.showsFinish(frameIndex: 0, frameCount: 0))
   }
 
   @Test

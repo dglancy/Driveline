@@ -35,6 +35,10 @@ struct DriveDetailPresenter {
     String(localized: "Share as Video", comment: "Share drive as a cinematic video")
   }
 
+  static func exportProgress(_ progress: Double) -> String {
+    progress.formatted(.percent.precision(.fractionLength(0)))
+  }
+
   var hasCategory: Bool { drive.category != .none }
   var categoryDisplayName: String { drive.category.displayName }
   var triggerDisplayName: String { drive.trigger.displayName }

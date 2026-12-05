@@ -74,6 +74,15 @@ struct DriveDetailView: View {
           .contentMargins(.top, 0, for: .scrollContent)
         }
       }
+
+      if let progress = driveState.exportProgress {
+        VideoExportProgressPanel(
+          progress: progress,
+          progressText: DriveDetailPresenter.exportProgress(progress)
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .allowsHitTesting(false)
+      }
     }
     .navigationBarBackButtonHidden()
     .toolbar {
@@ -258,13 +267,42 @@ struct DriveDetailView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .overlay(alignment: .trailing) {
-          if driveState.isPreparingExport {
+          if driveState.isPreparingExport && driveState.exportProgress == nil {
             ProgressView().padding(.trailing, 16)
           }
         }
     }
     .disabled(!driveState.canExport || driveState.isPreparingExport)
     .cardBackground(cornerRadius: 16)
+  }
+}
+
+// MARK: - VideoExportProgressPanel
+
+private struct VideoExportProgressPanel: View {
+  let progress: Double
+  let progressText: String
+
+  var body: some View {
+    VStack(spacing: 12) {
+      Gauge(value: progress) {
+        Text("Preparing Video", comment: "Label for video export progress")
+      } currentValueLabel: {
+        Text(progressText)
+          .font(.caption.weight(.semibold))
+          .monospacedDigit()
+      }
+      .gaugeStyle(.accessoryCircularCapacity)
+      .tint(.accentColor)
+      .frame(width: 72, height: 72)
+
+      Text("Preparing Video", comment: "Title shown while a video export is being prepared")
+        .font(.headline)
+    }
+    .padding(20)
+    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+    .shadow(color: .black.opacity(0.15), radius: 16, y: 8)
+    .accessibilityElement(children: .combine)
   }
 }
 
