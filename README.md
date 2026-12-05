@@ -5,7 +5,7 @@
 [![Build & Test](https://github.com/dglancy/Driveline/actions/workflows/ios.yml/badge.svg)](https://github.com/dglancy/Driveline/actions/workflows/ios.yml)
 [![CodeQL](https://github.com/dglancy/Driveline/actions/workflows/codeql.yml/badge.svg)](https://github.com/dglancy/Driveline/actions/workflows/codeql.yml)
 
-A lightweight iOS app that records your drives in the background, then produces exportable maps and GPX files from each one. The idea is simple: connect to your car's Bluetooth and the drive starts recording automatically; disconnect and it stops. No fiddling with the phone.
+A lightweight iOS app that records your drives in the background, then produces exportable maps, videos, and GPX files from each one. The idea is simple: connect to your car's Bluetooth and the drive starts recording automatically; disconnect and it stops. No fiddling with the phone.
 
 ## Background
 
@@ -17,12 +17,17 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 - **Route list** showing all your drives grouped by date, with start and end place names, distance, and duration at a glance.
 - **Route map** that plots the full drive with pinch-to-zoom once a route is finished.
 - **Merge routes** to join two drives end-to-end into a single route, useful when you forget to start recording and pick it up partway through.
+- **Automatic same-day merging** can combine finished drives from the same day after a short grace period, while still allowing a recently finished drive to resume when driving continues.
 - **GPX export** in standard format, compatible with Strava, Komoot, or any other mapping tool that accepts GPX files.
 - **PNG export** that renders a clean map snapshot with the route drawn on it, suitable for sharing.
+- **MP4 video export** animates the journey across an Apple Maps snapshot at 24 fps. Its distance-based cinematic timeline trims stationary time at the beginning and end, compresses stops, and scales longer journeys without imposing a fixed duration cap.
 - **Weather at departure and arrival** fetched via WeatherKit and shown on the drive detail screen, including condition, temperature, and a weather symbol. Apple Weather attribution is displayed as required.
 - **Minimal recording screen** showing elapsed time. There is no live map during recording; see below for why.
 - **Live Activity** on the Lock Screen and Dynamic Island showing elapsed time while a drive is in progress.
+- **Lock Screen controls** let you finish the current drive directly from its Live Activity.
 - **Spotlight search** indexes every finished drive so you can find it by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
+- **Shortcuts export action** returns the latest finished drive as a GPX file for saving, sharing, or passing into another automation.
+- **Adaptive layouts** support compact and wide windows, including split-screen use and foldable iPhone Duo configurations.
 - **Localized** into US English, British English (also used in Australia and Ireland), French, German, and Dutch.
 
 ## Philosophy
@@ -42,10 +47,10 @@ Driveline is built to run almost entirely in the background. Rendering a live ma
 ```
 Driveline/
 ├── Driveline/                      Main app target (SwiftUI, SwiftData)
-│   ├── AppIntents/                  Shortcuts/App Intents actions (start, finish)
+│   ├── AppIntents/                  Shortcuts actions (start, finish, latest-drive GPX export)
 │   ├── AppLifecycle/                App entry point, bootstrap, environment, logging, constants, localization
 │   ├── Assets.xcassets/             App icons, colors, and widget background
-│   ├── Exports/                     GPX/PNG export rendering and Transferable conformances
+│   ├── Exports/                     GPX, PNG, and cinematic MP4 export rendering
 │   ├── Extensions/                  Small extensions on Foundation/CoreLocation/MapKit/SwiftData types
 │   ├── LiveActivity/                Live Activity attributes shared with the widget extension
 │   ├── Models/                      SwiftData models: Drive, Position, Weather
@@ -78,22 +83,23 @@ Driveline follows Apple-native SwiftUI patterns throughout. Views fetch persiste
 
 Formatted output is handled by dedicated presenter types (`DriveStatsPresenter`, `DriveDetailPresenter`, and others) rather than inline in views. Stateless logic such as section building and stat aggregation lives in pure value-type namespaces that can be tested without a view or SwiftData container. `@Observable` model classes are introduced only when a screen needs async state that changes independently of its inputs — for example, loading a route or waiting on a WeatherKit response.
 
-SwiftData models (`Drive`, `Position`, `Weather`) sit behind a service layer that handles recording, merging, geocoding, weather lookups, and ML classification — views never write to SwiftData directly; they call services, which own the context.
+SwiftData models (`Drive`, `Position`, `Weather`) are fetched directly by views with `@Query`. Views use the environment model context for screen-owned writes, while recording, merging, geocoding, weather lookups, and ML classification live in dedicated services. All persistence saves go through the shared `ModelContext.saveChanges(_:)` helper for consistent error logging.
 
 Long-running background work (place name and weather backfill, drive category prediction) runs on dedicated `@ModelActor` sweep services, keeping the main actor free for UI while still operating safely on the shared persistence store. Cross-actor work follows an ID-fetch pattern: only `PersistentIdentifier` values cross actor boundaries, with each actor fetching its own models from its own `ModelContext`.
 
 ## Tech
 
 **Language and frameworks**
-- Swift 6.3 with strict concurrency throughout
-- SwiftUI on iOS 26+
+- Swift 6.4 with strict concurrency throughout
+- SwiftUI on iOS 27+
 - SwiftData for persistence (three model types: `Drive`, `Position`, and `Weather`)
 
 **Apple frameworks**
 - CoreLocation with `allowsBackgroundLocationUpdates` and `kCLLocationAccuracyBestForNavigation`
 - MapKit for route rendering and map snapshots on export
+- AVFoundation and Core Video for hardware-efficient HEVC video export
 - WeatherKit for fetching weather conditions at the start and end of each drive
-- AppIntents for the Shortcuts actions (start and finish)
+- AppIntents for starting and finishing drives and exporting the latest drive as GPX
 - ActivityKit for the Live Activity shown on the Lock Screen and Dynamic Island during recording
 - CoreSpotlight for indexing drives so they appear in Spotlight search
 - CloudKit for iCloud sync of drives across devices
@@ -145,7 +151,7 @@ Run `./build-MLTrainingDataPrepTool.sh` from the repo root to build the tool and
 
 **Requirements**
 
-- Xcode 26 or later (the project targets iOS 26.0)
+- Xcode 27 or later (the project targets iOS 27.0)
 - A physical iPhone for any testing that involves background location or Shortcuts automations. The simulator does not support background location in a meaningful way.
 
 **Steps**
@@ -163,7 +169,7 @@ Run `./build-MLTrainingDataPrepTool.sh` from the repo root to build the tool and
 
 ## Setting up Shortcuts automations
 
-The app exposes two actions to the Shortcuts app: `Start drive` and `Finish drive`. On first launch, the onboarding flow guides you through creating these automations step by step. If you need to set them up manually later:
+The app exposes three actions to the Shortcuts app: `Start drive`, `Finish drive`, and `Get latest drive GPX file`. On first launch, the onboarding flow guides you through creating the recording automations step by step. If you need to set them up manually later:
 
 1. Open the Shortcuts app and create a new Automation.
 2. Choose a connect trigger: "When I connect to a Car Bluetooth" for Bluetooth, or "CarPlay connects" for CarPlay.
@@ -172,11 +178,15 @@ The app exposes two actions to the Shortcuts app: `Start drive` and `Finish driv
 
 Note: iOS does not allow apps to create Shortcuts automations on your behalf — they must be set up manually in the Shortcuts app.
 
+`Get latest drive GPX file` can run in the background and returns a file for the most recently finished drive. Follow it with a Save File, Share, or cloud-storage action to build an export workflow.
+
 If your car supports both Bluetooth and CarPlay, you can set up all four automations and they will each fire independently without interfering with each other.
 
 If you stop the car and forget to end the route, Driveline will automatically finish it after a timeout period once it detects it has been paused long enough.
 
 You can also enable an option in the Settings app that automatically reopens a recently finished route if driving resumes within a short period — useful if you are briefly interrupted and want to keep the drive as a single continuous record.
+
+A separate Settings option automatically merges completed drives from the same day. Driveline waits through the recent-drive grace period before merging so a resumed recording can still reopen the previous drive first.
 
 ## License
 
