@@ -2329,7 +2329,7 @@
       }
     },
     "Finish" : {
-      "comment" : "Export PNG finish marker label",
+      "comment" : "Export PNG finish marker label\nExport video finish marker label",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3460,6 +3460,9 @@
     "Phone" : {
       "comment" : "Location source: the user's phone"
     },
+    "Preparing Video" : {
+      "comment" : "Label for video export progress\nTitle shown while a video export is being prepared"
+    },
     "Private by design" : {
       "comment" : "Onboarding welcome feature row 3 title",
       "localizations" : {
@@ -4245,7 +4248,7 @@
       }
     },
     "Start" : {
-      "comment" : "Export PNG start marker label",
+      "comment" : "Export PNG start marker label\nExport video start marker label",
       "localizations" : {
         "de" : {
           "stringUnit" : {

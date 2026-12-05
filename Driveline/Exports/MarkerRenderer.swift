@@ -9,7 +9,7 @@ import UIKit
 
 // MARK: - Marker renderer
 
-struct MarkerRenderer {
+nonisolated struct MarkerRenderer {
 
   // MARK: - Actions
 

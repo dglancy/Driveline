@@ -23,6 +23,13 @@ struct DriveDetailPresenterTests {
   }
 
   @Test
+  func exportProgressFormatsAsPercentage() {
+    #expect(DriveDetailPresenter.exportProgress(0) == "0%")
+    #expect(DriveDetailPresenter.exportProgress(0.42) == "42%")
+    #expect(DriveDetailPresenter.exportProgress(1) == "100%")
+  }
+
+  @Test
   func nameReturnsDriveDisplayName() {
     let presenter = DriveDetailPresenter(drive: makeDrive(name: "Dublin to Cork"))
     #expect(presenter.name == "Dublin to Cork")

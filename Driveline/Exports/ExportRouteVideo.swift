@@ -5,9 +5,9 @@
 //  Created by Damien Glancy on 21/11/2026.
 //
 
-import AVFoundation
+@preconcurrency import AVFoundation
 import CoreVideo
-import MapKit
+@preconcurrency import MapKit
 import UIKit
 
 @MainActor
@@ -16,12 +16,17 @@ final class ExportDriveVideo: ExportingDrive {
   // MARK: - Properties
 
   private let preferences: UserPreferences
+  private let progressHandler: @MainActor @Sendable (Double) -> Void
   private let snapshotRetryPolicy = VideoSnapshotRetryPolicy()
 
   // MARK: - Lifecycle
 
-  init(preferences: UserPreferences = UserPreferences()) {
+  init(
+    preferences: UserPreferences = UserPreferences(),
+    progressHandler: @escaping @MainActor @Sendable (Double) -> Void = { _ in }
+  ) {
     self.preferences = preferences
+    self.progressHandler = progressHandler
   }
 
   // MARK: - Actions
@@ -40,7 +45,13 @@ final class ExportDriveVideo: ExportingDrive {
 
     let outputURL = ExportDriveFileNamingService.fileURL(for: drive, type: .mp4)
     try? FileManager.default.removeItem(at: outputURL)
-    try await encode(frames: frames, coordinates: samples.map(\.coordinate), outputURL: outputURL)
+    try await encode(
+      frames: frames,
+      coordinates: samples.map(\.coordinate),
+      startLabel: drive.startPlaceName ?? String(localized: "Start", comment: "Export video start marker label"),
+      finishLabel: drive.endPlaceName ?? String(localized: "Finish", comment: "Export video finish marker label"),
+      outputURL: outputURL
+    )
     return outputURL
   }
 
@@ -49,13 +60,46 @@ final class ExportDriveVideo: ExportingDrive {
   private func encode(
     frames: [CinematicRouteFrame],
     coordinates: [CLLocationCoordinate2D],
+    startLabel: String,
+    finishLabel: String,
     outputURL: URL
   ) async throws {
+    progressHandler(0)
     let configuration = VideoExportRenderConfiguration(
-      size: evenSize(preferences.exportMapSize),
+      size: VideoExportLayout.size,
       driveWidth: preferences.driveWidth,
-      alwaysUseLightMapAppearance: preferences.alwaysUseLightMapAppearance
+      alwaysUseLightMapAppearance: preferences.alwaysUseLightMapAppearance,
+      framesPerSecond: CinematicRoutePlan.framesPerSecond,
+      startSystemName: Icons.Drive.startMarker,
+      finishSystemName: Icons.Drive.finishFlag
     )
+    try await waitForForeground()
+    let snapshot = try await snapshot(for: coordinates, configuration: configuration)
+    let progressHandler = progressHandler
+    try await Task.detached {
+      try await self.encodeFrames(
+        frames,
+        coordinates: coordinates,
+        startLabel: startLabel,
+        finishLabel: finishLabel,
+        outputURL: outputURL,
+        snapshot: snapshot,
+        configuration: configuration,
+        progressHandler: progressHandler
+      )
+    }.value
+  }
+
+  private nonisolated func encodeFrames(
+    _ frames: [CinematicRouteFrame],
+    coordinates: [CLLocationCoordinate2D],
+    startLabel: String,
+    finishLabel: String,
+    outputURL: URL,
+    snapshot: VideoMapSnapshot,
+    configuration: VideoExportRenderConfiguration,
+    progressHandler: @escaping @MainActor @Sendable (Double) -> Void
+  ) async throws {
     let writerContext = try makeWriter(outputURL: outputURL, size: configuration.size)
     let writer = writerContext.writer
     let receiver = writerContext.receiver
@@ -66,20 +110,37 @@ final class ExportDriveVideo: ExportingDrive {
     }
     writer.startSession(atSourceTime: .zero)
 
-    for range in VideoSnapshotBatchPlanner.ranges(frameCount: frames.count) {
-      try await waitForForeground()
-      do {
-        try await renderAndAppendBatch(
-          frames: frames,
-          range: range,
+    var lastReportedPercentage = 0
+    do {
+      for (index, frame) in frames.enumerated() {
+        try Task.checkCancellation()
+        try await append(
+          snapshot: snapshot.value,
+          frame: frame,
+          at: index,
           coordinates: coordinates,
+          startLabel: startLabel,
+          finishLabel: finishLabel,
+          isFinalFrame: VideoRouteMarkerVisibility.showsFinish(
+            frameIndex: index,
+            frameCount: frames.count
+          ),
           configuration: configuration,
           writerContext: writerContext
         )
-      } catch {
-        writer.cancelWriting()
-        throw error
+        let completedFrameCount = index + 1
+        let percentage = VideoExportProgress.percentage(
+          completedFrameCount: completedFrameCount,
+          totalFrameCount: frames.count
+        )
+        if percentage > lastReportedPercentage {
+          lastReportedPercentage = percentage
+          await progressHandler(Double(completedFrameCount) / Double(frames.count))
+        }
       }
+    } catch {
+      writer.cancelWriting()
+      throw error
     }
 
     receiver.finish()
@@ -103,7 +164,7 @@ final class ExportDriveVideo: ExportingDrive {
     throw CancellationError()
   }
 
-  private func makeWriter(outputURL: URL, size: CGSize) throws -> VideoWriterContext {
+  private nonisolated func makeWriter(outputURL: URL, size: CGSize) throws -> VideoWriterContext {
     let writer: AVAssetWriter
     do {
       writer = try AVAssetWriter(outputURL: outputURL, fileType: .mp4)
@@ -124,54 +185,14 @@ final class ExportDriveVideo: ExportingDrive {
     return VideoWriterContext(writer: writer, receiver: receiver)
   }
 
-  private func renderAndAppendBatch(
-    frames: [CinematicRouteFrame],
-    range: Range<Int>,
-    coordinates: [CLLocationCoordinate2D],
-    configuration: VideoExportRenderConfiguration,
-    writerContext: VideoWriterContext
-  ) async throws {
-    let firstIndex = range.lowerBound
-    guard range.count == VideoSnapshotBatchPlanner.maximumConcurrentSnapshots else {
-      let snapshot = try await snapshot(for: frames[firstIndex], configuration: configuration)
-      try await append(
-        snapshot: snapshot.value,
-        frame: frames[firstIndex],
-        at: firstIndex,
-        coordinates: coordinates,
-        configuration: configuration,
-        writerContext: writerContext
-      )
-      return
-    }
-
-    let secondIndex = firstIndex + 1
-    async let firstSnapshot = snapshot(for: frames[firstIndex], configuration: configuration)
-    async let secondSnapshot = snapshot(for: frames[secondIndex], configuration: configuration)
-
-    try await append(
-      snapshot: firstSnapshot.value,
-      frame: frames[firstIndex],
-      at: firstIndex,
-      coordinates: coordinates,
-      configuration: configuration,
-      writerContext: writerContext
-    )
-    try await append(
-      snapshot: secondSnapshot.value,
-      frame: frames[secondIndex],
-      at: secondIndex,
-      coordinates: coordinates,
-      configuration: configuration,
-      writerContext: writerContext
-    )
-  }
-
-  private func append(
+  private nonisolated func append(
     snapshot: MKMapSnapshotter.Snapshot,
     frame: CinematicRouteFrame,
     at index: Int,
     coordinates: [CLLocationCoordinate2D],
+    startLabel: String,
+    finishLabel: String,
+    isFinalFrame: Bool,
     configuration: VideoExportRenderConfiguration,
     writerContext: VideoWriterContext
   ) async throws {
@@ -184,8 +205,17 @@ final class ExportDriveVideo: ExportingDrive {
       try VideoPixelBufferRenderer.draw(snapshot.image, into: buffer) {
         drawRoute(in: snapshot, coordinates: coordinates, frame: frame, driveWidth: configuration.driveWidth)
         VideoVehicleMarkerRenderer.draw(at: snapshot.point(for: frame.coordinate))
+        drawRouteMarkers(
+          in: snapshot,
+          coordinates: coordinates,
+          startLabel: startLabel,
+          finishLabel: finishLabel,
+          startSystemName: configuration.startSystemName,
+          finishSystemName: configuration.finishSystemName,
+          showsFinish: isFinalFrame
+        )
       }
-      let time = CMTime(value: CMTimeValue(index), timescale: CMTimeScale(CinematicRoutePlan.framesPerSecond))
+      let time = CMTime(value: CMTimeValue(index), timescale: CMTimeScale(configuration.framesPerSecond))
       try await writerContext.receiver.append(CVReadOnlyPixelBuffer(buffer), with: time)
     } catch {
       writerContext.writer.cancelWriting()
@@ -193,30 +223,28 @@ final class ExportDriveVideo: ExportingDrive {
     }
   }
 
-  private func videoSettings(for size: CGSize) -> [String: Any] {
+  private nonisolated func videoSettings(for size: CGSize) -> [String: Any] {
     [
       AVVideoCodecKey: AVVideoCodecType.hevc,
       AVVideoWidthKey: Int(size.width),
       AVVideoHeightKey: Int(size.height),
       AVVideoCompressionPropertiesKey: [
         AVVideoAverageBitRateKey: Int(size.width * size.height * 5),
-        AVVideoExpectedSourceFrameRateKey: CinematicRoutePlan.framesPerSecond
+        AVVideoExpectedSourceFrameRateKey: VideoExportLayout.framesPerSecond
       ]
     ]
   }
 
   private func snapshot(
-    for frame: CinematicRouteFrame,
+    for coordinates: [CLLocationCoordinate2D],
     configuration: VideoExportRenderConfiguration
   ) async throws -> VideoMapSnapshot {
     let options = MKMapSnapshotter.Options()
     options.size = configuration.size
     options.scale = 1
-    options.camera = MKMapCamera(
-      lookingAtCenter: frame.cameraCenter,
-      fromDistance: 900,
-      pitch: 58,
-      heading: frame.heading
+    options.region = .fitting(
+      coordinates,
+      aspectRatio: configuration.size.width / configuration.size.height
     )
     options.pointOfInterestFilter = .excludingAll
     if configuration.alwaysUseLightMapAppearance {
@@ -248,7 +276,35 @@ final class ExportDriveVideo: ExportingDrive {
     throw ExportError.videoPreparationFailure
   }
 
-  private func drawRoute(
+  private nonisolated func drawRouteMarkers(
+    in snapshot: MKMapSnapshotter.Snapshot,
+    coordinates: [CLLocationCoordinate2D],
+    startLabel: String,
+    finishLabel: String,
+    startSystemName: String,
+    finishSystemName: String,
+    showsFinish: Bool
+  ) {
+    let markerRenderer = MarkerRenderer()
+    if let startCoordinate = coordinates.first {
+      markerRenderer.draw(
+        at: snapshot.point(for: startCoordinate),
+        color: .systemGreen,
+        systemName: startSystemName,
+        label: startLabel
+      )
+    }
+    if showsFinish, let finishCoordinate = coordinates.last {
+      markerRenderer.draw(
+        at: snapshot.point(for: finishCoordinate),
+        color: .systemBlue,
+        systemName: finishSystemName,
+        label: finishLabel
+      )
+    }
+  }
+
+  private nonisolated func drawRoute(
     in snapshot: MKMapSnapshotter.Snapshot,
     coordinates: [CLLocationCoordinate2D],
     frame: CinematicRouteFrame,
@@ -273,15 +329,34 @@ final class ExportDriveVideo: ExportingDrive {
     path.stroke()
   }
 
-  private func evenSize(_ size: CGSize) -> CGSize {
-    CGSize(width: Int(size.width) / 2 * 2, height: Int(size.height) / 2 * 2)
+}
+
+nonisolated enum VideoExportLayout {
+  static let size = CGSize(width: 1_920, height: 1_080)
+  static let framesPerSecond = 24
+}
+
+nonisolated enum VideoExportProgress {
+  static func percentage(completedFrameCount: Int, totalFrameCount: Int) -> Int {
+    guard totalFrameCount > 0 else { return 0 }
+    let boundedCompletedCount = min(max(completedFrameCount, 0), totalFrameCount)
+    return Int((Double(boundedCompletedCount) / Double(totalFrameCount) * 100).rounded(.down))
   }
 }
 
-struct VideoExportRenderConfiguration {
+nonisolated enum VideoRouteMarkerVisibility {
+  static func showsFinish(frameIndex: Int, frameCount: Int) -> Bool {
+    frameCount > 0 && frameIndex == frameCount - 1
+  }
+}
+
+nonisolated struct VideoExportRenderConfiguration: Sendable {
   let size: CGSize
   let driveWidth: CGFloat
   let alwaysUseLightMapAppearance: Bool
+  let framesPerSecond: Int
+  let startSystemName: String
+  let finishSystemName: String
 }
 
 enum VideoExportForegroundPolicy {
@@ -290,16 +365,16 @@ enum VideoExportForegroundPolicy {
   }
 }
 
-private struct VideoWriterContext {
+private nonisolated struct VideoWriterContext {
   let writer: AVAssetWriter
   let receiver: AVAssetWriterInput.PixelBufferReceiver
 }
 
-private struct VideoMapSnapshot: @unchecked Sendable {
+private nonisolated struct VideoMapSnapshot: @unchecked Sendable {
   let value: MKMapSnapshotter.Snapshot
 }
 
-struct VideoSnapshotRetryPolicy {
+nonisolated struct VideoSnapshotRetryPolicy {
   let maximumAttempts = 4
   private let baseDelayMilliseconds = [500, 1_500, 4_000]
   private let maximumJitterFraction = 0.2
@@ -347,18 +422,7 @@ struct VideoSnapshotRetryPolicy {
   }
 }
 
-enum VideoSnapshotBatchPlanner {
-  static let maximumConcurrentSnapshots = 2
-
-  static func ranges(frameCount: Int) -> [Range<Int>] {
-    guard frameCount > 0 else { return [] }
-    return stride(from: 0, to: frameCount, by: maximumConcurrentSnapshots).map { start in
-      start..<Swift.min(start + maximumConcurrentSnapshots, frameCount)
-    }
-  }
-}
-
-enum VideoRoutePathBuilder {
+nonisolated enum VideoRoutePathBuilder {
 
   static func visiblePath<Points: Sequence>(points: Points, within bounds: CGRect) -> UIBezierPath
   where Points.Element == CGPoint {
@@ -402,7 +466,7 @@ enum VideoRoutePathBuilder {
   }
 }
 
-struct VideoRouteCoordinateSequence: Sequence {
+nonisolated struct VideoRouteCoordinateSequence: Sequence {
   let coordinates: [CLLocationCoordinate2D]
   let completedSampleIndex: Int
   let endpoint: CLLocationCoordinate2D
@@ -437,7 +501,7 @@ struct VideoRouteCoordinateSequence: Sequence {
   }
 }
 
-enum VideoVehicleMarkerRenderer {
+nonisolated enum VideoVehicleMarkerRenderer {
 
   static let radius: CGFloat = 10
 
@@ -455,7 +519,7 @@ enum VideoVehicleMarkerRenderer {
   }
 }
 
-enum VideoPixelBufferRenderer {
+nonisolated enum VideoPixelBufferRenderer {
 
   static let bitmapInfo: CGBitmapInfo = [
     .byteOrder32Little,
