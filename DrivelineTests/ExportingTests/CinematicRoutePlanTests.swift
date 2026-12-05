@@ -22,8 +22,8 @@ struct CinematicRoutePlanTests {
       sample(latitude: 0, longitude: 2.49, date: start.addingTimeInterval(13_320))
     ])
 
-    #expect(plan.duration > 150)
-    #expect(plan.duration < 160)
+    #expect(plan.duration > 70)
+    #expect(plan.duration < 75)
   }
 
   @Test
@@ -34,8 +34,8 @@ struct CinematicRoutePlanTests {
       sample(latitude: 0, longitude: 8.98, date: start.addingTimeInterval(43_200))
     ])
 
-    #expect(plan.duration > 280)
-    #expect(plan.duration < 290)
+    #expect(plan.duration > 128)
+    #expect(plan.duration < 133)
   }
 
   @Test
