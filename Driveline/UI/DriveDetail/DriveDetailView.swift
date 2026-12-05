@@ -310,6 +310,8 @@ private struct VideoExportProgressPanel: View {
 
 private struct DriveDetailActionToolbar: ToolbarContent {
 
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
   let renameDriveTip: EditDriveTip
   let onBack: () -> Void
   let onEdit: () -> Void
@@ -323,20 +325,37 @@ private struct DriveDetailActionToolbar: ToolbarContent {
       }
     }
 
-    ToolbarItemGroup(placement: .bottomBar) {
-      Button(action: onEdit) {
-        Label(String(localized: "Edit Drive Details", comment: "Drive detail toolbar action"), systemImage: "pencil")
+    if DriveDetailToolbarLayout.usesOverflowMenu(horizontalSizeClass: horizontalSizeClass) {
+      ToolbarOverflowMenu {
+        actionButtons
       }
-      .popoverTip(renameDriveTip)
-
-      Button(action: onShowFullScreenMap) {
-        Label(String(localized: "Full screen map", comment: "Drive detail toolbar action"), systemImage: Icons.Options.map)
-      }
-
-      Button(role: .destructive, action: onDelete) {
-        Label(String(localized: "Delete Drive", comment: "Drive detail toolbar action"), systemImage: "trash")
+    } else {
+      ToolbarItemGroup(placement: .bottomBar) {
+        actionButtons
       }
     }
+  }
+
+  @ViewBuilder
+  private var actionButtons: some View {
+    Button(action: onEdit) {
+      Label(String(localized: "Edit Drive Details", comment: "Drive detail toolbar action"), systemImage: "pencil")
+    }
+    .popoverTip(renameDriveTip)
+
+    Button(action: onShowFullScreenMap) {
+      Label(String(localized: "Full screen map", comment: "Drive detail toolbar action"), systemImage: Icons.Options.map)
+    }
+
+    Button(role: .destructive, action: onDelete) {
+      Label(String(localized: "Delete Drive", comment: "Drive detail toolbar action"), systemImage: "trash")
+    }
+  }
+}
+
+enum DriveDetailToolbarLayout {
+  static func usesOverflowMenu(horizontalSizeClass: UserInterfaceSizeClass?) -> Bool {
+    horizontalSizeClass == .regular
   }
 }
 
