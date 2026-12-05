@@ -41,13 +41,14 @@ final class ExportDriveVideo: ExportingDrive {
     }
     let plan = CinematicRoutePlan(samples: samples)
     let frames = plan.frames()
+    let presentationCoordinates = plan.samples.map(\.coordinate)
     guard !frames.isEmpty else { throw ExportError.videoPreparationFailure }
 
     let outputURL = ExportDriveFileNamingService.fileURL(for: drive, type: .mp4)
     try? FileManager.default.removeItem(at: outputURL)
     try await encode(
       frames: frames,
-      coordinates: samples.map(\.coordinate),
+      coordinates: presentationCoordinates,
       startLabel: drive.startPlaceName ?? String(localized: "Start", comment: "Export video start marker label"),
       finishLabel: drive.endPlaceName ?? String(localized: "Finish", comment: "Export video finish marker label"),
       outputURL: outputURL
