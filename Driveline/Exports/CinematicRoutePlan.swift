@@ -25,20 +25,31 @@ struct CinematicRoutePlan: Sendable {
   // MARK: - Properties
 
   static let framesPerSecond = 24
-  static let timeScale = 30.0
   static let maximumYawSpeed = 12.0
   static let maximumYawAcceleration = 24.0
+  static let stationaryPauseDuration = 0.75
+
+  private static let minimumMovementDistance = 3.0
+  private static let minimumStopDuration: TimeInterval = 30
+  private static let baseDuration: TimeInterval = 30
+  private static let standardSecondsPerKilometer = 0.45
+  private static let longDistanceThreshold = 300.0
+  private static let longDistanceSecondsPerKilometer = 0.17
 
   let samples: [CinematicRouteSample]
   let duration: TimeInterval
   let frameCount: Int
 
+  private let presentationTimes: [TimeInterval]
+
   // MARK: - Lifecycle
 
   init(samples: [CinematicRouteSample]) {
-    self.samples = samples.sorted { $0.timestamp < $1.timestamp }
-    let recordedDuration = max(0, self.samples.last?.timestamp.timeIntervalSince(self.samples.first?.timestamp ?? .now) ?? 0)
-    duration = max(2, recordedDuration / Self.timeScale)
+    let sortedSamples = samples.sorted { $0.timestamp < $1.timestamp }
+    let timeline = Self.makePresentationTimeline(samples: sortedSamples)
+    self.samples = timeline.samples
+    presentationTimes = timeline.times
+    duration = timeline.duration
     frameCount = max(2, Int((duration * Double(Self.framesPerSecond)).rounded(.up)))
   }
 
@@ -77,21 +88,82 @@ struct CinematicRoutePlan: Sendable {
   }
 
   private func coordinate(at progress: Double) -> CLLocationCoordinate2D {
-    let recordedDuration = samples.last?.timestamp.timeIntervalSince(samples[0].timestamp) ?? 0
-    let targetDate = samples[0].timestamp.addingTimeInterval(recordedDuration * min(max(progress, 0), 1))
-    let upperIndex = samples.firstIndex { $0.timestamp >= targetDate } ?? samples.index(before: samples.endIndex)
+    let targetTime = duration * min(max(progress, 0), 1)
+    let upperIndex = presentationTimes.firstIndex { $0 >= targetTime } ?? samples.index(before: samples.endIndex)
     let lowerIndex = max(0, upperIndex - 1)
     let lower = samples[lowerIndex]
     let upper = samples[upperIndex]
-    let interval = upper.timestamp.timeIntervalSince(lower.timestamp)
-    let fraction = interval > 0 ? targetDate.timeIntervalSince(lower.timestamp) / interval : 0
+    let interval = presentationTimes[upperIndex] - presentationTimes[lowerIndex]
+    let fraction = interval > 0 ? (targetTime - presentationTimes[lowerIndex]) / interval : 0
     return interpolate(from: lower.coordinate, to: upper.coordinate, fraction: fraction)
   }
 
   private func completedSampleIndex(at progress: Double) -> Int {
-    let recordedDuration = samples.last?.timestamp.timeIntervalSince(samples[0].timestamp) ?? 0
-    let targetDate = samples[0].timestamp.addingTimeInterval(recordedDuration * min(max(progress, 0), 1))
-    return samples.lastIndex { $0.timestamp <= targetDate } ?? 0
+    let targetTime = duration * min(max(progress, 0), 1)
+    return presentationTimes.lastIndex { $0 <= targetTime } ?? 0
+  }
+
+  private static func makePresentationTimeline(
+    samples: [CinematicRouteSample]
+  ) -> (samples: [CinematicRouteSample], times: [TimeInterval], duration: TimeInterval) {
+    guard samples.count > 1 else { return (samples, samples.map { _ in 0 }, 2) }
+    let distances = zip(samples, samples.dropFirst()).map {
+      CLLocation(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
+        .distance(from: CLLocation(latitude: $1.coordinate.latitude, longitude: $1.coordinate.longitude))
+    }
+    let effectiveDistances = distances.map { $0 >= minimumMovementDistance ? $0 : 0 }
+    guard let firstMovingIndex = effectiveDistances.firstIndex(where: { $0 > 0 }),
+          let lastMovingIndex = effectiveDistances.lastIndex(where: { $0 > 0 }) else {
+      return ([samples[0]], [0], 2)
+    }
+
+    let activeSamples = Array(samples[firstMovingIndex...(lastMovingIndex + 1)])
+    let activeDistances = Array(effectiveDistances[firstMovingIndex...lastMovingIndex])
+    let totalDistance = activeDistances.reduce(0, +)
+    let pauses = stationaryPauses(samples: activeSamples, distances: activeDistances)
+    let targetDuration = duration(forDistance: totalDistance)
+    let movementDuration = max(0, targetDuration - pauses.values.reduce(0, +))
+    let secondsPerMeter = totalDistance > 0 ? movementDuration / totalDistance : 0
+    var times = [TimeInterval](repeating: 0, count: activeSamples.count)
+
+    for index in activeDistances.indices {
+      times[index + 1] = times[index]
+        + (activeDistances[index] * secondsPerMeter)
+        + (pauses[index] ?? 0)
+    }
+    return (activeSamples, times, max(2, times.last ?? 0))
+  }
+
+  private static func stationaryPauses(
+    samples: [CinematicRouteSample],
+    distances: [CLLocationDistance]
+  ) -> [Int: TimeInterval] {
+    var pauses: [Int: TimeInterval] = [:]
+    var index = 0
+    while index < distances.count {
+      guard distances[index] == 0 else {
+        index += 1
+        continue
+      }
+      let start = index
+      while index < distances.count, distances[index] == 0 {
+        index += 1
+      }
+      let recordedDuration = samples[index].timestamp.timeIntervalSince(samples[start].timestamp)
+      if recordedDuration >= minimumStopDuration {
+        pauses[start] = stationaryPauseDuration
+      }
+    }
+    return pauses
+  }
+
+  private static func duration(forDistance distance: CLLocationDistance) -> TimeInterval {
+    let kilometers = distance / 1_000
+    let standardDistance = min(kilometers, longDistanceThreshold)
+    let longDistance = max(0, kilometers - longDistanceThreshold)
+    return max(2, baseDuration
+      + (standardDistance * standardSecondsPerKilometer)
+      + (longDistance * longDistanceSecondsPerKilometer))
   }
 
   private func applyCameraPhysics(to frames: [CinematicRouteFrame]) -> [CinematicRouteFrame] {

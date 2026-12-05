@@ -15,15 +15,58 @@ import Testing
 struct CinematicRoutePlanTests {
 
   @Test
-  func oneHourDriveProducesTwoMinutesAtThirtyTimesScale() {
+  func durationIsBasedOnDistanceInsteadOfRecordedTime() {
     let start = Date(timeIntervalSince1970: 0)
     let plan = CinematicRoutePlan(samples: [
-      sample(latitude: 53.0, longitude: -6.0, date: start),
-      sample(latitude: 54.0, longitude: -6.0, date: start.addingTimeInterval(3_600))
+      sample(latitude: 0, longitude: 0, date: start),
+      sample(latitude: 0, longitude: 2.49, date: start.addingTimeInterval(13_320))
     ])
 
-    #expect(plan.duration == 120)
-    #expect(plan.frameCount == 2_880)
+    #expect(plan.duration > 150)
+    #expect(plan.duration < 160)
+  }
+
+  @Test
+  func veryLongDriveContinuesGrowingBeyondThreeMinutes() {
+    let start = Date(timeIntervalSince1970: 0)
+    let plan = CinematicRoutePlan(samples: [
+      sample(latitude: 0, longitude: 0, date: start),
+      sample(latitude: 0, longitude: 8.98, date: start.addingTimeInterval(43_200))
+    ])
+
+    #expect(plan.duration > 280)
+    #expect(plan.duration < 290)
+  }
+
+  @Test
+  func stationaryDelayBeforeMovingIsTrimmed() throws {
+    let start = Date(timeIntervalSince1970: 0)
+    let plan = CinematicRoutePlan(samples: [
+      sample(latitude: 53, longitude: -6, date: start),
+      sample(latitude: 53, longitude: -6, date: start.addingTimeInterval(120)),
+      sample(latitude: 53.01, longitude: -6, date: start.addingTimeInterval(180))
+    ])
+
+    #expect(try #require(plan.samples.first).timestamp == start.addingTimeInterval(120))
+  }
+
+  @Test
+  func longIntermediateStopBecomesBriefPause() {
+    let start = Date(timeIntervalSince1970: 0)
+    let stopCoordinate = CLLocationCoordinate2D(latitude: 53.01, longitude: -6)
+    let plan = CinematicRoutePlan(samples: [
+      sample(latitude: 53, longitude: -6, date: start),
+      sample(latitude: stopCoordinate.latitude, longitude: stopCoordinate.longitude, date: start.addingTimeInterval(60)),
+      sample(latitude: stopCoordinate.latitude, longitude: stopCoordinate.longitude, date: start.addingTimeInterval(3_660)),
+      sample(latitude: 53.02, longitude: -6, date: start.addingTimeInterval(3_720))
+    ])
+    let pausedFrames = plan.frames().filter {
+      CLLocation(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
+        .distance(from: CLLocation(latitude: stopCoordinate.latitude, longitude: stopCoordinate.longitude)) < 0.5
+    }
+
+    #expect(pausedFrames.count >= 17)
+    #expect(pausedFrames.count <= 20)
   }
 
   @Test
@@ -34,7 +77,7 @@ struct CinematicRoutePlanTests {
       sample(latitude: 53.1, longitude: -6.0, date: start.addingTimeInterval(600))
     ])
 
-    #expect(plan.frames().count == Int(plan.duration * 24))
+    #expect(plan.frames().count == Int((plan.duration * 24).rounded(.up)))
   }
 
   @Test
