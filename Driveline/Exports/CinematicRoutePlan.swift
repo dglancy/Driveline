@@ -31,10 +31,10 @@ struct CinematicRoutePlan: Sendable {
 
   private static let minimumMovementDistance = 3.0
   private static let minimumStopDuration: TimeInterval = 30
-  private static let baseDuration: TimeInterval = 30
-  private static let standardSecondsPerKilometer = 0.45
+  private static let baseDuration: TimeInterval = 14
+  private static let standardSecondsPerKilometer = 0.205
   private static let longDistanceThreshold = 300.0
-  private static let longDistanceSecondsPerKilometer = 0.17
+  private static let longDistanceSecondsPerKilometer = 0.078
 
   let samples: [CinematicRouteSample]
   let duration: TimeInterval
