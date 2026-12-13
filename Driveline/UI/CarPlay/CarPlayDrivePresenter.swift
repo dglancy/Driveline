@@ -34,6 +34,7 @@ struct CarPlayDrivePresenter {
     let items: [Item]
 
     static let endDriveTitle = String(localized: "End Drive")
+    static let startDriveTitle = String(localized: "Start Drive")
 
     // MARK: - Lifecycle
 
@@ -43,8 +44,8 @@ struct CarPlayDrivePresenter {
             title = String(localized: "Driveline")
             items = [
                 Item(
-                    title: String(localized: "No active drive"),
-                    detail: String(localized: "Start a drive on your iPhone or with your recording automation.")
+                    title: String(localized: "Ready to start driving?"),
+                    detail: String(localized: "Tap Start Drive to record your journey and see live stats here.")
                 )
             ]
             return

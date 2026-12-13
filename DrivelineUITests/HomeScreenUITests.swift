@@ -158,6 +158,7 @@ final class HomeScreenUITests: BaseXCTestCase {
     
     let searchField = activateSearch()
     searchField.tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     searchField.typeText("Nothing will be found")
 
     XCTAssertTrue(app.staticTexts["No Results for \u{201C}Nothing will be found\u{201D}"].waitForExistence(timeout: 5))

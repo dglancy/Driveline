@@ -3,9 +3,9 @@
 # Driveline
 
 [![Build & Test](https://github.com/dglancy/Driveline/actions/workflows/ios.yml/badge.svg)](https://github.com/dglancy/Driveline/actions/workflows/ios.yml)
-[![CodeQL](https://github.com/dglancy/Driveline/actions/workflows/codeql.yml/badge.svg)](https://github.com/dglancy/Driveline/actions/workflows/codeql.yml)
 
-A lightweight iOS app that records your drives in the background, then produces exportable maps, videos, and GPX files from each one. The idea is simple: connect to your car's Bluetooth and the drive starts recording automatically; disconnect and it stops. No fiddling with the phone.
+
+A lightweight iOS app that records your drives in the background, then produces exportable maps, videos, and GPX files from each one. Start and finish drives automatically through Shortcuts automations, or use Driveline directly from your car’s CarPlay display.
 
 ## Background
 
@@ -13,7 +13,8 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 
 ## What it does
 
-- **Automatic recording** via Apple Shortcuts and App Intents. You wire up start and stop actions to Bluetooth connect/disconnect automations in the Shortcuts app and Driveline handles the rest. CarPlay connection and disconnection events work just as well as a trigger.
+- **Automatic recording** via Apple Shortcuts and App Intents. Set up start and finish actions for Bluetooth or CarPlay connection automations, and Driveline records in the background.
+- **Native CarPlay interface** lets you start and end a drive from the car display and see live distance, driving time, average and top speed, elevation, and GPS accuracy while recording. Location points identify whether they came from the phone or a CarPlay accessory.
 - **Route list** showing all your drives grouped by date, with start and end place names, distance, and duration at a glance.
 - **Route map** that plots the full drive with pinch-to-zoom once a route is finished.
 - **Merge routes** to join two drives end-to-end into a single route, useful when you forget to start recording and pick it up partway through.
@@ -53,10 +54,11 @@ Driveline/
 │   ├── Exports/                     GPX, PNG, and cinematic MP4 export rendering
 │   ├── Extensions/                  Small extensions on Foundation/CoreLocation/MapKit/SwiftData types
 │   ├── LiveActivity/                Live Activity attributes shared with the widget extension
-│   ├── Models/                      SwiftData models: Drive, Position, Weather
+│   ├── Models/                      SwiftData models: Drive, Position, Weather; positions retain their location source
 │   ├── Services/                    Business logic: recording, merging, deletion, geocoding, weather, indexing
 │   │   └── Sweeps/                  Background sweep services (place names, weather backfill)
 │   └── UI/                          Screens, grouped by feature
+│       ├── CarPlay/                 CarPlay scene delegate, live-drive presenter, and stat icons
 │       ├── Common/                  Shared views, buttons, map content, presenters used across screens
 │       ├── DriveDetail/             Drive detail and edit screens
 │       ├── FullScreenMap/           Full-screen map view
@@ -95,12 +97,13 @@ Long-running background work (place name and weather backfill, drive category pr
 - SwiftData for persistence (three model types: `Drive`, `Position`, and `Weather`)
 
 **Apple frameworks**
-- CoreLocation with `allowsBackgroundLocationUpdates` and `kCLLocationAccuracyBestForNavigation`
+- CoreLocation with `allowsBackgroundLocationUpdates` and `kCLLocationAccuracyBestForNavigation`, including accessory location-source tracking for CarPlay
 - MapKit for route rendering and map snapshots on export
 - AVFoundation and Core Video for hardware-efficient HEVC video export
 - WeatherKit for fetching weather conditions at the start and end of each drive
 - AppIntents for starting and finishing drives and exporting the latest drive as GPX
 - ActivityKit for the Live Activity shown on the Lock Screen and Dynamic Island during recording
+- CarPlay for a native in-car start/finish interface and live recording stats
 - CoreSpotlight for indexing drives so they appear in Spotlight search
 - CloudKit for iCloud sync of drives across devices
 - Combine for publishing location updates through the service layer

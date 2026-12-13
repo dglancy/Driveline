@@ -107,6 +107,12 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
         if isNewGrid { show(grid) }
     }
 
+    func startDrive() {
+        guard let driveService, !driveService.isRecording else { return }
+        driveService.startDrive()
+        refresh()
+    }
+
     func endDrive() async {
         guard !isFinishing, let driveService, driveService.isRecording else { return }
         isFinishing = true
@@ -124,7 +130,13 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
             title: presenter.title,
             layout: .leading,
             items: presenter.items.map { CPInformationItem(title: $0.title, detail: $0.detail) },
-            actions: []
+            actions: [
+                CPTextButton(title: CarPlayDrivePresenter.startDriveTitle, textStyle: .confirm) { [weak self] _ in
+                    Task { @MainActor [weak self] in
+                        self?.startDrive()
+                    }
+                }
+            ]
         )
         informationTemplate = template
         gridTemplate = nil
