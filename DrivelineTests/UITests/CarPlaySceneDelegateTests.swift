@@ -24,7 +24,7 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         #expect(delegate.informationTemplate?.actions.isEmpty == true)
         service.startDrive()
         delegate.refresh()
-        #expect(delegate.gridTemplate?.gridButtons.count == 7)
+        #expect(delegate.gridTemplate?.gridButtons.count == 8)
         #expect(delegate.gridTemplate?.trailingNavigationBarButtons.count == 1)
         delegate.disconnect()
         #expect(delegate.informationTemplate == nil)
@@ -58,7 +58,7 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         delegate.disconnect()
         delegate.connect(driveService: service)
         defer { delegate.disconnect() }
-        #expect(delegate.gridTemplate?.gridButtons.count == 7)
+        #expect(delegate.gridTemplate?.gridButtons.count == 8)
         await service.finishDrive()
         delegate.refresh()
         #expect(delegate.informationTemplate?.actions.isEmpty == true)
@@ -84,6 +84,8 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         let presenter = CarPlayDrivePresenter(drive: service.drive)
         for (index, item) in presenter.items.enumerated() {
             #expect(UIImage(systemName: item.symbolName) != nil)
+            #expect(CarPlayStatIcon.image(for: item).renderingMode == .alwaysOriginal)
+            #expect(grid.gridButtons[index].image.size.width > 0)
             #expect(grid.gridButtons[index].titleVariants[0].contains(item.title))
             if index != 1 && index != 2 {
                 #expect(grid.gridButtons[index].titleVariants == item.gridTitleVariants)

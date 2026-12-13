@@ -12,10 +12,15 @@ struct CarPlayDrivePresenter {
 
     // MARK: - Types
 
+    enum StatGroup {
+        case journey, speed, elevation, location
+    }
+
     struct Item: Equatable {
         let title: String
         let detail: String
         var symbolName: String = "car.fill"
+        var group: StatGroup = .journey
 
         var gridTitleVariants: [String] {
             [String(localized: "\(detail)\n\(title)", comment: "CarPlay stat tile: value above its label")]
@@ -55,6 +60,10 @@ struct CarPlayDrivePresenter {
             guard pair.0.verticalAccuracy >= 0, pair.1.verticalAccuracy >= 0 else { return total }
             return total + max(0, pair.1.altitude - pair.0.altitude)
         }
+        let descent = zip(positions, positions.dropFirst()).reduce(0.0) { total, pair in
+            guard pair.0.verticalAccuracy >= 0, pair.1.verticalAccuracy >= 0 else { return total }
+            return total + max(0, pair.0.altitude - pair.1.altitude)
+        }
         let elevation = latest.flatMap { $0.verticalAccuracy >= 0 ? $0.altitude : nil }
         let accuracy = latest.flatMap {
             $0.horizontalAccuracy >= 0 && now.timeIntervalSince($0.timestamp) < Constants.Configuration.maxLocationAge
@@ -67,17 +76,20 @@ struct CarPlayDrivePresenter {
             Item(title: String(localized: "Driving time"), detail: duration.elapsedTimeString(), symbolName: "clock"),
             Item(title: String(localized: "Average speed"),
                  detail: Measurement(value: duration > 0 ? distance / duration : 0, unit: UnitSpeed.metersPerSecond)
-                    .localizedSpeedString(locale: locale), symbolName: "speedometer"),
+                    .localizedSpeedString(locale: locale), symbolName: "speedometer", group: .speed),
             Item(title: String(localized: "Top speed"),
                  detail: Measurement(value: drive.maxSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond)
-                    .localizedSpeedString(locale: locale), symbolName: "gauge.with.dots.needle.67percent"),
+                    .localizedSpeedString(locale: locale), symbolName: "flag.pattern.checkered", group: .speed),
             Item(title: String(localized: "Elevation"),
-                 detail: elevation.map { Self.length($0, locale: locale) } ?? Constants.App.dashString, symbolName: "mountain.2"),
-            Item(title: String(localized: "Total climbed"),
+                 detail: elevation.map { Self.length($0, locale: locale) } ?? Constants.App.dashString, symbolName: "mountain.2", group: .elevation),
+            Item(title: String(localized: "Ascended"),
                  detail: positions.contains { $0.verticalAccuracy >= 0 }
-                    ? Self.length(ascent, locale: locale) : Constants.App.dashString, symbolName: "arrow.up.right"),
+                    ? Self.length(ascent, locale: locale) : Constants.App.dashString, symbolName: "arrow.up.right", group: .elevation),
+            Item(title: String(localized: "Descended"),
+                 detail: positions.contains { $0.verticalAccuracy >= 0 }
+                    ? Self.length(descent, locale: locale) : Constants.App.dashString, symbolName: "arrow.down.right", group: .elevation),
             Item(title: String(localized: "GPS accuracy"),
-                 detail: accuracyDisplay.map { String(localized: "± \($0)") } ?? Constants.App.dashString, symbolName: "location")
+                 detail: accuracyDisplay.map { String(localized: "± \($0)") } ?? Constants.App.dashString, symbolName: "location", group: .location)
         ]
     }
 
