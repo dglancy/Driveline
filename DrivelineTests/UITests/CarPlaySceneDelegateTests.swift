@@ -21,7 +21,7 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         let delegate = CarPlaySceneDelegate()
         delegate.connect(driveService: service)
         #expect(delegate.informationTemplate?.items.count == 1)
-        #expect(delegate.informationTemplate?.actions.isEmpty == true)
+        #expect(delegate.informationTemplate?.actions.first?.title == CarPlayDrivePresenter.startDriveTitle)
         service.startDrive()
         delegate.refresh()
         #expect(delegate.gridTemplate?.gridButtons.count == 8)
@@ -29,6 +29,20 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         delegate.disconnect()
         #expect(delegate.informationTemplate == nil)
         #expect(service.isRecording)
+    }
+
+    @Test
+    func startDriveStartsSharedRecordingAndShowsStats() {
+        let service = makeService()
+        let delegate = CarPlaySceneDelegate()
+        delegate.connect(driveService: service)
+        defer { delegate.disconnect() }
+
+        delegate.startDrive()
+
+        #expect(service.isRecording)
+        #expect(delegate.informationTemplate == nil)
+        #expect(delegate.gridTemplate?.gridButtons.count == 8)
     }
 
     @Test
@@ -43,7 +57,7 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         #expect(!service.isRecording)
         #expect(drive.status == .finished)
         #expect(drive.endedAt != nil)
-        #expect(delegate.informationTemplate?.actions.isEmpty == true)
+        #expect(delegate.informationTemplate?.actions.first?.title == CarPlayDrivePresenter.startDriveTitle)
         #expect(delegate.informationTemplate?.items.count == 1)
         await delegate.endDrive()
         #expect(!service.isRecording)
@@ -61,7 +75,7 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         #expect(delegate.gridTemplate?.gridButtons.count == 8)
         await service.finishDrive()
         delegate.refresh()
-        #expect(delegate.informationTemplate?.actions.isEmpty == true)
+        #expect(delegate.informationTemplate?.actions.first?.title == CarPlayDrivePresenter.startDriveTitle)
         #expect(delegate.informationTemplate?.items.count == 1)
     }
 
