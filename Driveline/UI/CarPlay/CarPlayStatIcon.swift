@@ -20,7 +20,7 @@ enum CarPlayStatIcon {
         switch item.group {
         case .journey: color = .systemBlue
         case .speed: color = .systemOrange
-        case .elevation: color = .systemGreen
+        case .elevation: color = .tintColor
         case .location: color = .systemPurple
         }
         let tinted = symbol.withTintColor(color, renderingMode: .alwaysOriginal)
