@@ -41,7 +41,7 @@ jobs:
           xcodebuild build \
             -project Driveline.xcodeproj \
             -scheme Driveline \
-            -destination 'platform=iOS Simulator,name=iPhone 17,arch=arm64' \
+            -destination 'platform=iOS Simulator,name=iPhone 18 Pro,arch=arm64' \
             -derivedDataPath .build/DerivedData \
             -skipPackagePluginValidation
 

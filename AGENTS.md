@@ -222,7 +222,7 @@ actor WeatherSweepService: SweepServiceProtocol {
 ---
 ## Builds & Tests
 
-- Simulator destination: platform=iOS Simulator,name=iPhone 17
+- Simulator destination: platform=iOS Simulator,name=iPhone 18 Pro
 - Never git commit any change.
 
 ---

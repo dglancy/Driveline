@@ -16,7 +16,7 @@ jobs:
     with:
       job_name: iOS App Tests
       scheme: Driveline
-      destination: 'platform=iOS Simulator,name=iPhone 17,arch=arm64'
+      destination: 'platform=iOS Simulator,name=iPhone 18 Pro,arch=arm64'
       test_plan: iOS
       coverage_exclude_xctest: "true"
       coverage_exclude_target: MLTrainingDataPrepTool
