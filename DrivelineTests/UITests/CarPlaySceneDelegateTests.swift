@@ -80,7 +80,7 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
     }
 
     @Test
-    func gridUpdatesValuesWithoutReplacingButtons() throws {
+    func gridUpdatesValuesThroughTemplateRefresh() throws {
         let service = makeService()
         service.startDrive()
         let delegate = CarPlaySceneDelegate()
@@ -92,8 +92,8 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         service.drive?.accumulatedDistanceMetres = 25_000
         delegate.refresh()
         #expect(delegate.gridTemplate === grid)
-        #expect(grid.gridButtons.first === button)
-        #expect(button.titleVariants != originalTitle)
+        #expect(grid.gridButtons.first !== button)
+        #expect(grid.gridButtons.first?.titleVariants != originalTitle)
         #expect(grid.gridButtons.count <= CPGridTemplateMaximumItems)
         let presenter = CarPlayDrivePresenter(drive: service.drive)
         for (index, item) in presenter.items.enumerated() {
