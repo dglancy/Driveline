@@ -89,19 +89,13 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
         let grid = gridTemplate ?? CPGridTemplate(title: presenter.title, gridButtons: [])
         gridTemplate = grid
         informationTemplate = nil
-        if displayedItems.count != presenter.items.count || grid.gridButtons.isEmpty {
-            let buttons = presenter.items.map { item in
-                CPGridButton(
-                    titleVariants: item.gridTitleVariants,
-                    image: CarPlayStatIcon.image(for: item)
-                )
-            }
-            grid.updateGridButtons(buttons)
-        } else {
-            for (index, item) in presenter.items.enumerated() where item != displayedItems[index] {
-                grid.gridButtons[index].updateTitleVariants(item.gridTitleVariants)
-            }
+        let buttons = presenter.items.map { item in
+            CPGridButton(
+                titleVariants: item.gridTitleVariants,
+                image: CarPlayStatIcon.image(for: item)
+            )
         }
+        grid.updateGridButtons(buttons)
         displayedItems = presenter.items
         updateEndDriveButton(on: grid, driveID: driveService.drive?.id)
         if isNewGrid { show(grid) }
