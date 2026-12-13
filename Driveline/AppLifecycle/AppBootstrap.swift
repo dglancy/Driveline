@@ -46,6 +46,10 @@ enum AppBootstrap {
       initialDrive: activeDrive
     )
     
+    #if os(iOS)
+    CarPlaySceneDelegate.driveServiceProvider = { driveService }
+    #endif
+
     let metricKitService = MetricKitService()
     metricKitService.start()
 
