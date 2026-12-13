@@ -56,14 +56,7 @@ struct CarPlayDrivePresenter {
         let distance = drive.accumulatedDistanceMetres
         let positions = drive.orderedPositions
         let latest = positions.last
-        let ascent = zip(positions, positions.dropFirst()).reduce(0.0) { total, pair in
-            guard pair.0.verticalAccuracy >= 0, pair.1.verticalAccuracy >= 0 else { return total }
-            return total + max(0, pair.1.altitude - pair.0.altitude)
-        }
-        let descent = zip(positions, positions.dropFirst()).reduce(0.0) { total, pair in
-            guard pair.0.verticalAccuracy >= 0, pair.1.verticalAccuracy >= 0 else { return total }
-            return total + max(0, pair.0.altitude - pair.1.altitude)
-        }
+        let (ascent, descent) = Self.elevationTotals(for: positions)
         let elevation = latest.flatMap { $0.verticalAccuracy >= 0 ? $0.altitude : nil }
         let accuracy = latest.flatMap {
             $0.horizontalAccuracy >= 0 && now.timeIntervalSince($0.timestamp) < Constants.Configuration.maxLocationAge
@@ -91,6 +84,20 @@ struct CarPlayDrivePresenter {
             Item(title: String(localized: "GPS accuracy"),
                  detail: accuracyDisplay.map { String(localized: "± \($0)") } ?? Constants.App.dashString, symbolName: "location", group: .location)
         ]
+    }
+
+    // MARK: - Elevation
+
+    private static func elevationTotals(for positions: [Position]) -> (ascent: Double, descent: Double) {
+        var ascent = 0.0
+        var descent = 0.0
+        for (previous, current) in zip(positions, positions.dropFirst()) {
+            guard previous.verticalAccuracy >= 0, current.verticalAccuracy >= 0 else { continue }
+            let change = current.altitude - previous.altitude
+            ascent += max(0, change)
+            descent += max(0, -change)
+        }
+        return (ascent, descent)
     }
 
     // MARK: - Formatting
