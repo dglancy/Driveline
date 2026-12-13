@@ -93,7 +93,7 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
             let buttons = presenter.items.map { item in
                 CPGridButton(
                     titleVariants: item.gridTitleVariants,
-                    image: UIImage(systemName: item.symbolName) ?? UIImage()
+                    image: CarPlayStatIcon.image(for: item)
                 )
             }
             grid.updateGridButtons(buttons)
