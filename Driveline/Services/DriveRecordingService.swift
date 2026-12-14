@@ -70,6 +70,12 @@ final class DriveRecordingService {
     self.userPreferences = userPreferences
     self.drive = initialDrive
 
+    #if os(iOS)
+    if initialDrive?.status != .recording {
+      Task { await activityService.endAllActivities() }
+    }
+    #endif
+
     if let initialDrive, initialDrive.status == .recording {
       locationDataRecorder.startRecording(with: initialDrive)
       beginTracking(initialDrive)

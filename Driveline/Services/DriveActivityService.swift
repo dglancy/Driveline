@@ -25,6 +25,14 @@ final class DriveActivityService {
 
   // MARK: - Actions
 
+  func endAllActivities() async {
+    let activities = Activity<DriveActivityAttributes>.activities
+    for activity in activities {
+      await activity.end(nil, dismissalPolicy: .immediate)
+    }
+    self.activity = nil
+  }
+
   func startActivity(for drive: Drive) {
     let authInfo = ActivityAuthorizationInfo()
     Log.lifecycle.info("Live Activity: areActivitiesEnabled=\(authInfo.areActivitiesEnabled)")
