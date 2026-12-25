@@ -29,7 +29,7 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 - **Spotlight search** indexes every finished drive so you can find it by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
 - **Shortcuts export action** returns the latest finished drive as a GPX file for saving, sharing, or passing into another automation.
 - **Adaptive layouts** support compact and wide windows, including split-screen use and foldable iPhone Duo configurations.
-- **Localized** into US English, British English (also used in Australia and Ireland), French, German, and Dutch.
+- **Localized** into US English, British English (also used in Australia and Ireland), French, German, Dutch, and Polish.
 
 ## Philosophy
 
@@ -110,10 +110,10 @@ Long-running background work (place name and weather backfill, drive category pr
 - CoreML for on-device drive category classification
 
 **Third-party packages (Swift Package Manager)**
-- None by design.
+- The app targets do not depend on third-party packages; they use Apple frameworks.
 
 **Development tooling**
-- SwiftLint for style enforcement
+- SwiftLint for style enforcement.
 
 **Testing**
 - Swift Testing framework (`import Testing`) for unit tests
