@@ -124,6 +124,8 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				Resources/InfoPlist.xcstrings,
+				Resources/Localizable.xcstrings,
 			);
 			target = 6D47A50F2FCAD20600E6C7B7 /* Driveline */;
 		};
@@ -141,6 +143,8 @@
 				"Extensions/CLLocationSpeed+Extensions.swift",
 				"Extensions/Measurement+Extensions.swift",
 				LiveActivity/DriveActivityAttributes.swift,
+				Resources/InfoPlist.xcstrings,
+				Resources/Localizable.xcstrings,
 				UI/Common/Icons.swift,
 			);
 			target = 6D6161172FD447E700F6F3A7 /* DriveWidgetExtensionExtension */;

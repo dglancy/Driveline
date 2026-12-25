@@ -1,0 +1,171 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Export my latest drive with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Meine letzte Fahrt mit ${applicationName} exportieren",
+              "Meine letzte Fahrt als GPX mit ${applicationName} exportieren",
+              "GPX-Datei meiner letzten Fahrt mit ${applicationName} abrufen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Export my latest drive with ${applicationName}",
+              "Export my latest drive as GPX with ${applicationName}",
+              "Get my latest drive GPX file with ${applicationName}"
+            ]
+          }
+        },
+        "en-GB" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Export my latest drive with ${applicationName}",
+              "Export my latest drive as a GPX file with ${applicationName}",
+              "Get the GPX file for my latest drive with ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Exporter mon dernier trajet avec ${applicationName}",
+              "Exporter mon dernier trajet au format GPX avec ${applicationName}",
+              "Obtenir le fichier GPX de mon dernier trajet avec ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Exporteer mijn nieuwste rit met ${applicationName}",
+              "Exporteer mijn nieuwste rit als GPX met ${applicationName}",
+              "Haal het GPX-bestand van mijn nieuwste rit op met ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Finish recording a drive with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Fahrtaufzeichnung mit ${applicationName} beenden",
+              "Eine Fahrt in ${applicationName} beenden",
+              "Meine Fahrt in ${applicationName} beenden"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Finish recording a drive with ${applicationName}",
+              "Finish a drive in ${applicationName}",
+              "Finish my drive in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Finish recording a drive with ${applicationName}",
+              "Finish my drive in ${applicationName}",
+              "Stop recording my drive with ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Terminer l’enregistrement d’un trajet dans ${applicationName}",
+              "Terminer un trajet dans ${applicationName}",
+              "Terminer mon trajet dans ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Beëindig de opname van een rit met ${applicationName}",
+              "Beëindig een rit in ${applicationName}",
+              "Beëindig mijn rit in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Start recording a drive with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Fahrt mit ${applicationName} aufzeichnen",
+              "Eine Fahrt in ${applicationName} starten",
+              "Meine Fahrt in ${applicationName} starten"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Start recording a drive with ${applicationName}",
+              "Start a drive in ${applicationName}",
+              "Start my drive in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start recording a drive with ${applicationName}",
+              "Start a drive in ${applicationName}",
+              "Start my drive in ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Commencer l’enregistrement d’un trajet dans ${applicationName}",
+              "Démarrer un trajet dans ${applicationName}",
+              "Démarrer mon trajet dans ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start de opname van een rit met ${applicationName}",
+              "Start een rit in ${applicationName}",
+              "Start mijn rit in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}
