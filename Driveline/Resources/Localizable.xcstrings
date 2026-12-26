@@ -32,6 +32,12 @@
             "state" : "translated",
             "value" : "%1$@ %2$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
@@ -60,6 +66,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gem. snelheid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnia prędkość"
           }
         }
       }
@@ -90,6 +102,12 @@
             "state" : "translated",
             "value" : "Afstand"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dystans"
+          }
         }
       }
     },
@@ -118,6 +136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afstand (%@)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dystans (%@)"
           }
         }
       }
@@ -148,6 +172,12 @@
             "state" : "translated",
             "value" : "Duur"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas trwania"
+          }
         }
       }
     },
@@ -175,6 +205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rit beëindigen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ przejazd"
           }
         }
       }
@@ -205,6 +241,12 @@
             "state" : "translated",
             "value" : "Rit beëindigen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ przejazd"
+          }
         }
       }
     },
@@ -233,6 +275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rit wordt opgenomen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejestrowanie przejazdu"
           }
         }
       }

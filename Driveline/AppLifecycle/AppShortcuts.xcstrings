@@ -53,6 +53,16 @@
               "Haal het GPX-bestand van mijn nieuwste rit op met ${applicationName}"
             ]
           }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Wyeksportuj mój ostatni przejazd w aplikacji ${applicationName}",
+              "Wyeksportuj mój ostatni przejazd jako GPX w aplikacji ${applicationName}",
+              "Pobierz plik GPX z mojego ostatniego przejazdu w aplikacji ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -108,6 +118,16 @@
               "Beëindig mijn rit in ${applicationName}"
             ]
           }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Zakończ nagrywanie przejazdu w aplikacji ${applicationName}",
+              "Zakończ przejazd w aplikacji ${applicationName}",
+              "Zakończ mój przejazd w aplikacji ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -161,6 +181,16 @@
               "Start de opname van een rit met ${applicationName}",
               "Start een rit in ${applicationName}",
               "Start mijn rit in ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Rozpocznij nagrywanie przejazdu w aplikacji ${applicationName}",
+              "Rozpocznij przejazd w aplikacji ${applicationName}",
+              "Rozpocznij mój przejazd w aplikacji ${applicationName}"
             ]
           }
         }

@@ -566,6 +566,7 @@
 				de,
 				fr,
 				"en-GB",
+				pl,
 			);
 			mainGroup = 6D47A5072FCAD20600E6C7B7;
 			minimizedProjectReferenceProxies = 1;

@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "Driveline"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline"
+          }
         }
       }
     },
@@ -70,6 +76,12 @@
             "state" : "translated",
             "value" : "Driveline"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline"
+          }
         }
       }
     },
@@ -97,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GPS-uitwisselingsformaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format wymiany danych GPS"
           }
         }
       }
@@ -134,6 +152,12 @@
             "state" : "translated",
             "value" : "Driveline ondersteunt het opnemen van je ritten, ook wanneer de app op de achtergrond actief is."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline umożliwia rejestrowanie przejazdów także wtedy, gdy aplikacja działa w tle"
+          }
         }
       }
     },
@@ -169,6 +193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Driveline heeft je locatie nodig om je ritten op te nemen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline wymaga dostępu do lokalizacji, aby rejestrować przejazdy"
           }
         }
       }

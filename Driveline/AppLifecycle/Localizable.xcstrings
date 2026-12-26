@@ -33,6 +33,12 @@
             "state" : "translated",
             "value" : "%1$@\n%2$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n%2$@"
+          }
         }
       }
     },
@@ -64,6 +70,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -103,6 +115,12 @@
             "state" : "translated",
             "value" : "%1$@ %2$@, %3$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$@"
+          }
         }
       }
     },
@@ -134,6 +152,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@"
@@ -173,6 +197,12 @@
             "state" : "translated",
             "value" : "%1$@ + %2$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ + %2$@"
+          }
         }
       }
     },
@@ -207,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@rit vanuit %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — przejazd z %2$@"
           }
         }
       }
@@ -243,6 +279,12 @@
             "state" : "translated",
             "value" : "%1$@rit naar %2$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — przejazd do %2$@"
+          }
         }
       }
     },
@@ -274,6 +316,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ %3$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ %3$@"
@@ -402,6 +450,42 @@
               }
             }
           }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld przejazdy i wszystkie ich dane zostaną trwale usunięte."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld przejazdów i wszystkie ich dane zostaną trwale usunięte."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld przejazd i wszystkie jego dane zostaną trwale usunięte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld przejazdu i wszystkie jego dane zostaną trwale usunięte."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld przejazdów i wszystkie ich dane zostaną trwale usunięte."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -437,6 +521,42 @@
             "state" : "translated",
             "value" : "%1$lld ritten, %2$@"
           }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld przejazdy, %2$@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld przejazdów, %2$@"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld przejazd, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld przejazdu, %2$@"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld przejazdów, %2$@"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -465,6 +585,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld geselecteerd"
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaznaczono %lld przejazdy"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaznaczono %lld przejazdów"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaznaczono %lld przejazd"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaznaczono %lld przejazdu"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaznaczono %lld przejazdów"
+                }
+              }
+            }
           }
         }
       }
@@ -502,6 +658,12 @@
             "state" : "translated",
             "value" : "%1$lld. %2$@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. %2$@"
+          }
         }
       }
     },
@@ -528,6 +690,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "± %@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "± %@"
@@ -561,6 +729,12 @@
             "state" : "translated",
             "value" : "Een opdracht wordt geactiveerd zodra je verbinding maakt met CarPlay of de bluetooth van je auto."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót uruchamia się w chwili połączenia z CarPlay lub Bluetooth w samochodzie."
+          }
         }
       }
     },
@@ -589,6 +763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "actief"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jazdy"
           }
         }
       }
@@ -619,6 +799,12 @@
             "state" : "translated",
             "value" : "Middag"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po południu"
+          }
         }
       }
     },
@@ -647,6 +833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Middagrit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejazd po południu"
           }
         }
       }
@@ -677,6 +869,12 @@
             "state" : "translated",
             "value" : "altijd"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "od początku"
+          }
         }
       }
     },
@@ -705,6 +903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locatie “Altijd” toestaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwalaj na dostęp do lokalizacji: zawsze"
           }
         }
       }
@@ -735,6 +939,12 @@
             "state" : "translated",
             "value" : "“Altijd toestaan” ingeschakeld"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączono opcję „Zawsze zezwalaj”"
+          }
         }
       }
     },
@@ -763,6 +973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aankomst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyjazd"
           }
         }
       }
@@ -794,6 +1010,12 @@
             "state" : "translated",
             "value" : "Gestegen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przewyższenie"
+          }
         }
       }
     },
@@ -822,6 +1044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bij aankomst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy przyjeździe"
           }
         }
       }
@@ -852,6 +1080,12 @@
             "state" : "translated",
             "value" : "Bij vertrek"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy wyjeździe"
+          }
         }
       }
     },
@@ -881,6 +1115,12 @@
             "state" : "translated",
             "value" : "Automatische ritregistratie — verbinden, rijden, klaar."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatyczne śledzenie przejazdów — połącz, jedź i gotowe."
+          }
         }
       }
     },
@@ -909,6 +1149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatisch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie"
           }
         }
       }
@@ -940,6 +1186,12 @@
             "state" : "translated",
             "value" : "Gemiddelde snelheid"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnia prędkość"
+          }
         }
       }
     },
@@ -968,6 +1220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gem. snelheid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnia prędkość"
           }
         }
       }
@@ -998,6 +1256,12 @@
             "state" : "translated",
             "value" : "Terug"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstecz"
+          }
         }
       }
     },
@@ -1026,6 +1290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locatie op de achtergrond is actief rond je ritten, niet de hele dag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokalizacja w tle włącza się w okolicy Twoich przejazdów, a nie przez cały dzień."
           }
         }
       }
@@ -1056,6 +1326,12 @@
             "state" : "translated",
             "value" : "Annuleren"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
         }
       }
     },
@@ -1085,6 +1361,12 @@
             "state" : "translated",
             "value" : "Kan geen rit zonder coördinaten exporteren."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można wyeksportować przejazdu bez współrzędnych."
+          }
         }
       }
     },
@@ -1110,6 +1392,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "CarPlay"
@@ -1143,6 +1431,12 @@
             "state" : "translated",
             "value" : "Categorie"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategoria"
+          }
         }
       }
     },
@@ -1172,6 +1466,12 @@
             "state" : "translated",
             "value" : "Kies **CarPlay** → **Maakt verbinding** (of **Bluetooth** → je auto)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz **CarPlay** → **Łączy się** (lub **Bluetooth** → swój samochód)"
+          }
         }
       }
     },
@@ -1200,6 +1500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies **CarPlay** → **Verbreekt verbinding** (of **Bluetooth** → je auto)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz **CarPlay** → **Rozłącza się** (lub **Bluetooth** → swój samochód)"
           }
         }
       }
@@ -1231,6 +1537,12 @@
             "state" : "translated",
             "value" : "Kies een rit om de route en details te bekijken."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz przejazd, aby zobaczyć jego trasę i szczegóły."
+          }
         }
       }
     },
@@ -1259,6 +1571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekst wissen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść tekst"
           }
         }
       }
@@ -1289,6 +1607,12 @@
             "state" : "translated",
             "value" : "Sluiten"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
         }
       }
     },
@@ -1317,6 +1641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gecombineerd resultaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączny wynik"
           }
         }
       }
@@ -1347,6 +1677,12 @@
             "state" : "translated",
             "value" : "Doorgaan"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalej"
+          }
         }
       }
     },
@@ -1375,6 +1711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan rit niet delen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się udostępnić przejazdu"
           }
         }
       }
@@ -1406,6 +1748,12 @@
             "state" : "translated",
             "value" : "Maakt een GPX-bestand van de laatst voltooide rit. Voeg daarna een actie toe om het bestand te bewaren, te delen of te uploaden."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tworzy plik GPX z ostatniego ukończonego przejazdu. Następnie dodaj czynność Zapisz plik, Udostępnij lub prześlij, aby użyć tego pliku."
+          }
         }
       }
     },
@@ -1434,6 +1782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijderen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
           }
         }
       }
@@ -1464,6 +1818,12 @@
             "state" : "translated",
             "value" : "Rit verwijderen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń przejazd"
+          }
         }
       }
     },
@@ -1493,6 +1853,12 @@
             "state" : "translated",
             "value" : "Ritten verwijderen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń przejazdy"
+          }
         }
       }
     },
@@ -1521,6 +1887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vertrek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Początek"
           }
         }
       }
@@ -1552,6 +1924,12 @@
             "state" : "translated",
             "value" : "Gedaald"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spadek"
+          }
         }
       }
     },
@@ -1580,6 +1958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afstand"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dystans"
           }
         }
       }
@@ -1610,6 +1994,12 @@
             "state" : "translated",
             "value" : "AFSTAND"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DYSTANS"
+          }
         }
       }
     },
@@ -1639,6 +2029,12 @@
             "state" : "translated",
             "value" : "Gereed"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
         }
       }
     },
@@ -1667,6 +2063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dubbeltik om te wisselen tussen de laatste 30 dagen en alle tijd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij dwukrotnie, aby przełączyć między ostatnimi 30 dniami a całym okresem"
           }
         }
       }
@@ -1698,6 +2100,12 @@
             "state" : "translated",
             "value" : "Rit"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejazd"
+          }
         }
       }
     },
@@ -1726,6 +2134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritnaam"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa przejazdu"
           }
         }
       }
@@ -1756,6 +2170,12 @@
             "state" : "translated",
             "value" : "Ritnaam"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa przejazdu"
+          }
         }
       }
     },
@@ -1782,6 +2202,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Driveline"
@@ -1816,6 +2242,12 @@
             "state" : "translated",
             "value" : "Driveline kon de rit niet opslaan. Probeer het opnieuw."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline nie udało się zapisać przejazdu. Spróbuj ponownie."
+          }
         }
       }
     },
@@ -1845,6 +2277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Driveline kon het GPX-bestand niet voorbereiden. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline nie udało się przygotować pliku GPX. Spróbuj ponownie."
           }
         }
       }
@@ -1876,6 +2314,12 @@
             "state" : "translated",
             "value" : "Driveline is nog niet klaar om op te nemen."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline nie jest gotowa do rozpoczęcia nagrywania."
+          }
         }
       }
     },
@@ -1904,6 +2348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Driveline heeft je locatie nodig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline potrzebuje dostępu do Twojej lokalizacji"
           }
         }
       }
@@ -1934,6 +2384,12 @@
             "state" : "translated",
             "value" : "Driveline begint je rit op te nemen."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline rozpoczyna nagrywanie przejazdu."
+          }
         }
       }
     },
@@ -1963,6 +2419,12 @@
             "state" : "translated",
             "value" : "Driveline stopt en bewaart je rit."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline zatrzymuje nagrywanie i zapisuje przejazd."
+          }
         }
       }
     },
@@ -1991,6 +2453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Driveline gebruikt je locatie om de route, afstand en duur van elke rit vast te leggen. Zonder locatie kunnen ritten niet worden geregistreerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline używa Twojej lokalizacji do rejestrowania trasy, odległości i czasu trwania każdej jazdy. Bez niej nie można śledzić przejazdów."
           }
         }
       }
@@ -2022,6 +2490,12 @@
             "state" : "translated",
             "value" : "Ritten"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejazdy"
+          }
         }
       }
     },
@@ -2051,6 +2525,12 @@
             "state" : "translated",
             "value" : "RITTEN"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRZEJAZDY"
+          }
         }
       }
     },
@@ -2079,6 +2559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritten worden vastgelegd zonder de app te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejazdy są rejestrowane bez otwierania aplikacji."
           }
         }
       }
@@ -2110,6 +2596,12 @@
             "state" : "translated",
             "value" : "Rijtijd"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas jazdy"
+          }
         }
       }
     },
@@ -2138,6 +2630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Duur"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas trwania"
           }
         }
       }
@@ -2168,6 +2666,12 @@
             "state" : "translated",
             "value" : "Rit bewerken"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj przejazd"
+          }
         }
       }
     },
@@ -2196,6 +2700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritdetails bewerken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj szczegóły przejazdu"
           }
         }
       }
@@ -2226,6 +2736,12 @@
             "state" : "translated",
             "value" : "Bewerk je rit"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj przejazd"
+          }
         }
       }
     },
@@ -2255,6 +2771,12 @@
             "state" : "translated",
             "value" : "Verstreken"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas"
+          }
         }
       }
     },
@@ -2283,6 +2805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verstreken tijd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas, który upłynął"
           }
         }
       }
@@ -2314,6 +2842,12 @@
             "state" : "translated",
             "value" : "Hoogte"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysokość"
+          }
         }
       }
     },
@@ -2344,6 +2878,12 @@
             "state" : "translated",
             "value" : "Rit beëindigen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ przejazd"
+          }
         }
       }
     },
@@ -2372,6 +2912,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eindlocatie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miejsce zakończenia"
           }
         }
       }
@@ -2402,6 +2948,12 @@
             "state" : "translated",
             "value" : "Naam eindlocatie"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa miejsca zakończenia"
+          }
         }
       }
     },
@@ -2430,6 +2982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boodschap"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawa do załatwienia"
           }
         }
       }
@@ -2460,6 +3018,12 @@
             "state" : "translated",
             "value" : "Avond"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wieczór"
+          }
         }
       }
     },
@@ -2488,6 +3052,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avondrit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wieczorna jazda"
           }
         }
       }
@@ -2518,6 +3088,12 @@
             "state" : "translated",
             "value" : "PNG kon niet worden aangemaakt. Probeer het opnieuw."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się utworzyć pliku PNG. Spróbuj ponownie."
+          }
         }
       }
     },
@@ -2546,6 +3122,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De routevideo kon niet worden gecodeerd. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zakodować filmu z trasą. Spróbuj ponownie."
           }
         }
       }
@@ -2576,6 +3158,12 @@
             "state" : "translated",
             "value" : "Kan export niet voorbereiden. Probeer het opnieuw."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przygotować eksportu. Spróbuj ponownie."
+          }
         }
       }
     },
@@ -2604,6 +3192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GPX-gegevens konden niet worden voorbereid voor delen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przygotować danych GPX do udostępnienia."
           }
         }
       }
@@ -2634,6 +3228,12 @@
             "state" : "translated",
             "value" : "PNG-gegevens konden niet worden voorbereid voor delen."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przygotować danych PNG do udostępnienia."
+          }
         }
       }
     },
@@ -2662,6 +3262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De routevideo kon niet worden voorbereid. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przygotować filmu z trasą. Spróbuj ponownie."
           }
         }
       }
@@ -2692,6 +3298,12 @@
             "state" : "translated",
             "value" : "Exporteren is mislukt. Probeer het opnieuw."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać eksportu. Spróbuj ponownie."
+          }
         }
       }
     },
@@ -2720,6 +3332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finish"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta"
           }
         }
       }
@@ -2751,6 +3369,12 @@
             "state" : "translated",
             "value" : "Rit beëindigen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ przejazd"
+          }
         }
       }
     },
@@ -2779,6 +3403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rit beëindigen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ przejazd"
           }
         }
       }
@@ -2810,6 +3440,12 @@
             "state" : "translated",
             "value" : "Opname van een rit beëindigen."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ nagrywanie przejazdu."
+          }
         }
       }
     },
@@ -2839,6 +3475,12 @@
             "state" : "translated",
             "value" : "Voor echt handsfree opnemen stel je twee automatiseringen in de app Opdrachten in. Ze starten en stoppen Driveline zodra je iPhone verbinding maakt met je auto — via CarPlay of bluetooth."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby rejestrowanie działało całkowicie bez użycia rąk, skonfiguruj dwie automatyzacje w aplikacji Skróty. Uruchomią i zatrzymają Driveline, gdy tylko iPhone połączy się z samochodem przez CarPlay lub Bluetooth."
+          }
         }
       }
     },
@@ -2867,6 +3509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaart op volledig scherm"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa pełnoekranowa"
           }
         }
       }
@@ -2898,6 +3546,12 @@
             "state" : "translated",
             "value" : "Nieuwste GPX-bestand van rit ophalen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobierz plik GPX z ostatniego przejazdu"
+          }
         }
       }
     },
@@ -2928,6 +3582,12 @@
             "state" : "translated",
             "value" : "Haal het nieuwste GPX-bestand op"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobierz najnowszy plik GPX"
+          }
         }
       }
     },
@@ -2956,6 +3616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan de slag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij"
           }
         }
       }
@@ -2987,6 +3653,12 @@
             "state" : "translated",
             "value" : "GPS-nauwkeurigheid"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokładność GPS"
+          }
         }
       }
     },
@@ -3015,6 +3687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Handsfree opnemen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie bez użycia rąk"
           }
         }
       }
@@ -3045,6 +3723,12 @@
             "state" : "translated",
             "value" : "laatste 30 dagen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ostatnie 30 dni"
+          }
         }
       }
     },
@@ -3073,6 +3757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locatietoegang verleend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyznano dostęp do lokalizacji"
           }
         }
       }
@@ -3103,6 +3793,12 @@
             "state" : "translated",
             "value" : "Locatietoegang is geweigerd. Open Instellingen en kies Altijd om opnemen op de achtergrond in te schakelen."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odmówiono dostępu do lokalizacji. Otwórz Ustawienia i wybierz opcję Zawsze, aby włączyć nagrywanie w tle."
+          }
         }
       }
     },
@@ -3131,6 +3827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locatietoegang is geweigerd. Open Instellingen om dit in te schakelen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odmówiono dostępu do lokalizacji. Otwórz Ustawienia, aby go włączyć."
           }
         }
       }
@@ -3161,6 +3863,12 @@
             "state" : "translated",
             "value" : "Locatiebron"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Źródło lokalizacji"
+          }
         }
       }
     },
@@ -3189,6 +3897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "geregistreerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zapisano"
           }
         }
       }
@@ -3219,6 +3933,12 @@
             "state" : "translated",
             "value" : "Handmatig"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ręcznie"
+          }
         }
       }
     },
@@ -3247,6 +3967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Samenvoegen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scal"
           }
         }
       }
@@ -3277,6 +4003,12 @@
             "state" : "translated",
             "value" : "Ritten samenvoegen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scal przejazdy"
+          }
         }
       }
     },
@@ -3305,6 +4037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naam van de samengevoegde rit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa połączonego przejazdu"
           }
         }
       }
@@ -3335,6 +4073,12 @@
             "state" : "translated",
             "value" : "Ritten samenvoegen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączenie przejazdów"
+          }
         }
       }
     },
@@ -3363,6 +4107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Samenvoegen…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączę…"
           }
         }
       }
@@ -3393,6 +4143,12 @@
             "state" : "translated",
             "value" : "Gemengd"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mieszana"
+          }
         }
       }
     },
@@ -3421,6 +4177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meer opties"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej opcji"
           }
         }
       }
@@ -3451,6 +4213,12 @@
             "state" : "translated",
             "value" : "Ochtend"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rano"
+          }
         }
       }
     },
@@ -3479,6 +4247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ochtendrit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poranny przejazd"
           }
         }
       }
@@ -3509,6 +4283,12 @@
             "state" : "translated",
             "value" : "Nacht"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nocą"
+          }
         }
       }
     },
@@ -3538,6 +4318,12 @@
             "state" : "translated",
             "value" : "Nachtrit"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nocny przejazd"
+          }
         }
       }
     },
@@ -3566,6 +4352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen knoppen om te onthouden. Driveline legt elke rit van begin tot eind vast."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie musisz pamiętać o żadnych przyciskach. Driveline rejestruje każdy przejazd od początku do końca."
           }
         }
       }
@@ -3597,6 +4389,12 @@
             "state" : "translated",
             "value" : "Geen ritten"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak przejazdów"
+          }
         }
       }
     },
@@ -3626,6 +4424,12 @@
             "state" : "translated",
             "value" : "Geen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak"
+          }
         }
       }
     },
@@ -3651,6 +4455,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -3685,6 +4495,12 @@
             "state" : "translated",
             "value" : "Kies op het volgende scherm **Sta toe tijdens gebruik van app** om door te gaan."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na następnym ekranie wybierz **Pozwalaj podczas używania aplikacji**, aby kontynuować."
+          }
         }
       }
     },
@@ -3715,6 +4531,12 @@
             "state" : "translated",
             "value" : "Kies op het volgende scherm **Wijzig naar Altijd toestaan**. Hierdoor kan een rit beginnen met opnemen zodra je instapt."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na następnym ekranie wybierz **Zmień na Zawsze zezwalaj**. Dzięki temu nagrywanie przejazdu rozpocznie się, gdy tylko wsiądziesz do samochodu."
+          }
         }
       }
     },
@@ -3743,6 +4565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia"
           }
         }
       }
@@ -3773,6 +4601,12 @@
             "state" : "translated",
             "value" : "Open Opdrachten"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Skróty"
+          }
         }
       }
     },
@@ -3801,6 +4635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open de app **Opdrachten**"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz aplikację **Skróty**"
           }
         }
       }
@@ -3831,6 +4671,12 @@
             "state" : "translated",
             "value" : "Volgorde"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolejność"
+          }
         }
       }
     },
@@ -3859,6 +4705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telefoon"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon"
           }
         }
       }
@@ -3889,6 +4741,12 @@
             "state" : "translated",
             "value" : "Video voorbereiden"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowywanie wideo"
+          }
         }
       }
     },
@@ -3917,6 +4775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privé door ontwerp"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prywatność z założenia"
           }
         }
       }
@@ -3948,6 +4812,12 @@
             "state" : "translated",
             "value" : "Klaar om te gaan rijden?"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz już ruszać?"
+          }
         }
       }
     },
@@ -3976,6 +4846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rit opnemen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagraj przejazd"
           }
         }
       }
@@ -4006,6 +4882,12 @@
             "state" : "translated",
             "value" : "Neem ritten handsfree op zodra bluetooth of CarPlay verbinding maakt."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywaj przejazdy bez użycia rąk po połączeniu przez Bluetooth lub CarPlay."
+          }
         }
       }
     },
@@ -4034,6 +4916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neem je eerste rit op"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagraj pierwszy przejazd"
           }
         }
       }
@@ -4064,6 +4952,12 @@
             "state" : "translated",
             "value" : "OPNAME"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAGRYWANIE"
+          }
         }
       }
     },
@@ -4092,6 +4986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opname bezig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trwa nagrywanie"
           }
         }
       }
@@ -4122,6 +5022,12 @@
             "state" : "translated",
             "value" : "Neemt elke rit automatisch op"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie rejestruje każdy przejazd"
+          }
         }
       }
     },
@@ -4150,6 +5056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Roadtrip"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podróż samochodem"
           }
         }
       }
@@ -4186,6 +5098,12 @@
             "state" : "translated",
             "value" : "Route van %@ naar %@, %@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasa z %1$@ do %2$@, %3$@"
+          }
         }
       }
     },
@@ -4220,6 +5138,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Route vanaf %@, %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasa z %1$@, %2$@"
           }
         }
       }
@@ -4256,6 +5180,12 @@
             "state" : "translated",
             "value" : "Route naar %@, %@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasa do %1$@, %2$@"
+          }
         }
       }
     },
@@ -4284,6 +5214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Route, %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasa, %@"
           }
         }
       }
@@ -4314,6 +5250,12 @@
             "state" : "translated",
             "value" : "Loopt op de achtergrond om batterij te sparen. Uw volledige ritkaart verschijnt hier wanneer de rit eindigt."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja działa w tle, aby oszczędzać baterię. Pełna mapa przejazdu pojawi się tutaj po jego zakończeniu."
+          }
         }
       }
     },
@@ -4343,6 +5285,12 @@
             "state" : "translated",
             "value" : "Opslaan"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj"
+          }
         }
       }
     },
@@ -4371,6 +5319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schilderachtig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widokowa"
           }
         }
       }
@@ -4402,6 +5356,12 @@
             "state" : "translated",
             "value" : "Zoeken"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj"
+          }
         }
       }
     },
@@ -4430,6 +5390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selecteer 2 ritten om samen te voegen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz 2 przejazdy do połączenia"
           }
         }
       }
@@ -4461,6 +5427,12 @@
             "state" : "translated",
             "value" : "Selecteer een rit"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz przejazd"
+          }
         }
       }
     },
@@ -4489,6 +5461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritten selecteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz przejazdy"
           }
         }
       }
@@ -4519,6 +5497,12 @@
             "state" : "translated",
             "value" : "“Rit beëindigen” instellen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj „Zakończ przejazd”"
+          }
         }
       }
     },
@@ -4547,6 +5531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Rit starten” instellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj „Rozpocznij przejazd”"
           }
         }
       }
@@ -4577,6 +5567,12 @@
             "state" : "translated",
             "value" : "Automatisch opnemen instellen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurowanie automatycznego nagrywania"
+          }
         }
       }
     },
@@ -4605,6 +5601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatiseringen instellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj automatyzacje"
           }
         }
       }
@@ -4635,6 +5637,12 @@
             "state" : "translated",
             "value" : "Instellingen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia"
+          }
         }
       }
     },
@@ -4663,6 +5671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deel als GPX"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij jako GPX"
           }
         }
       }
@@ -4693,6 +5707,12 @@
             "state" : "translated",
             "value" : "Deel als afbeelding"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij jako obraz"
+          }
         }
       }
     },
@@ -4721,6 +5741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deel als video"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij jako wideo"
           }
         }
       }
@@ -4751,6 +5777,12 @@
             "state" : "translated",
             "value" : "Rit delen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij przejazd"
+          }
         }
       }
     },
@@ -4780,6 +5812,12 @@
             "state" : "translated",
             "value" : "Start"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Początek"
+          }
         }
       }
     },
@@ -4808,6 +5846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een nieuwe rit starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij nowy przejazd"
           }
         }
       }
@@ -4839,6 +5883,12 @@
             "state" : "translated",
             "value" : "Rit starten"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij przejazd"
+          }
         }
       }
     },
@@ -4869,6 +5919,12 @@
             "state" : "translated",
             "value" : "Rit starten"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij przejazd"
+          }
         }
       }
     },
@@ -4898,6 +5954,12 @@
             "state" : "translated",
             "value" : "Startlocatie"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miejsce rozpoczęcia"
+          }
         }
       }
     },
@@ -4926,6 +5988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naam startlocatie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa miejsca rozpoczęcia"
           }
         }
       }
@@ -4957,6 +6025,12 @@
             "state" : "translated",
             "value" : "Opname van een rit starten."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij nagrywanie przejazdu"
+          }
         }
       }
     },
@@ -4985,6 +6059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Driveline gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij korzystać z Driveline"
           }
         }
       }
@@ -5015,6 +6095,12 @@
             "state" : "translated",
             "value" : "gestart"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "od"
+          }
         }
       }
     },
@@ -5043,6 +6129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gestart door"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchomiono przez"
           }
         }
       }
@@ -5073,6 +6165,12 @@
             "state" : "translated",
             "value" : "Start wanneer je auto verbinding maakt"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamia się po połączeniu z samochodem"
+          }
         }
       }
     },
@@ -5101,6 +6199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volgorde omwisselen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamień kolejność"
           }
         }
       }
@@ -5131,6 +6235,12 @@
             "state" : "translated",
             "value" : "Statistieken wisselen"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz widok statystyk"
+          }
         }
       }
     },
@@ -5159,6 +6269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik op **+** en daarna op **Nieuwe automatisering**"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij **+**, a następnie **Nowa automatyzacja**"
           }
         }
       }
@@ -5189,6 +6305,12 @@
             "state" : "translated",
             "value" : "Tik op **Actie toevoegen**, zoek **Rit beëindigen** en selecteer deze"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij **Dodaj czynność**, wyszukaj **Zakończ przejazd** i wybierz tę opcję"
+          }
         }
       }
     },
@@ -5217,6 +6339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik op **Actie toevoegen**, zoek **Rit starten** en selecteer deze"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij **Dodaj czynność**, wyszukaj **Rozpocznij przejazd** i wybierz tę opcję"
           }
         }
       }
@@ -5247,6 +6375,12 @@
             "state" : "translated",
             "value" : "Tik onderaan op **Automatisering**"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij **Automatyzacja** na dole"
+          }
         }
       }
     },
@@ -5275,6 +6409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik op **Gereed**"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij **Gotowe**"
           }
         }
       }
@@ -5306,6 +6446,12 @@
             "state" : "translated",
             "value" : "Tik op 'Rit starten' om je rit op te nemen en hier live statistieken te bekijken."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij opcję Rozpocznij przejazd, aby rejestrować trasę i wyświetlać tutaj statystyki na żywo"
+          }
         }
       }
     },
@@ -5334,6 +6480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik op de bewerkknop om de naam en andere details te wijzigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij przycisk edycji, aby zmienić nazwę i inne szczegóły"
           }
         }
       }
@@ -5364,6 +6516,12 @@
             "state" : "translated",
             "value" : "Tik om handmatig een nieuwe rit op te nemen."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij, aby ręcznie rozpocząć śledzenie nowej trasy"
+          }
         }
       }
     },
@@ -5392,6 +6550,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik om te wisselen tussen de laatste 30 dagen en alle ritten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij, aby przełączać między ostatnimi 30 dniami a całym okresem"
           }
         }
       }
@@ -5423,6 +6587,12 @@
             "state" : "translated",
             "value" : "De nieuwste rit bevat geen opgenomen coördinaten."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatni przejazd nie zawiera zarejestrowanych współrzędnych"
+          }
         }
       }
     },
@@ -5451,6 +6621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De twee ritten worden in deze volgorde aaneengesloten. De originele ritten worden verwijderd en kunnen niet worden hersteld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwa przejazdy zostaną połączone w podanej kolejności, jeden po drugim. Oryginalne przejazdy zostaną usunięte i nie będzie można ich przywrócić"
           }
         }
       }
@@ -5482,6 +6658,12 @@
             "state" : "translated",
             "value" : "Er is geen voltooide rit om te exporteren."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma ukończonego przejazdu do wyeksportowania"
+          }
         }
       }
     },
@@ -5510,6 +6692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deze automatisering start de opname zodra CarPlay verbinding maakt — of de bluetooth van je auto koppelt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta automatyzacja rozpoczyna rejestrowanie w chwili połączenia CarPlay lub sparowania Bluetooth samochodu"
           }
         }
       }
@@ -5540,6 +6728,12 @@
             "state" : "translated",
             "value" : "Deze automatisering stopt en bewaart je rit zodra CarPlay de verbinding verbreekt — of de bluetooth van je auto wegvalt."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta automatyzacja zatrzymuje i zapisuje przejazd w chwili rozłączenia CarPlay lub zerwania połączenia Bluetooth samochodu"
+          }
         }
       }
     },
@@ -5569,6 +6763,12 @@
             "state" : "translated",
             "value" : "Deze rit en al haar gegevens worden permanent verwijderd."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten przejazd i wszystkie jego dane zostaną trwale usunięte"
+          }
         }
       }
     },
@@ -5597,6 +6797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Om ritten automatisch op te nemen — ook wanneer Driveline niet open is — moet je locatie op de achtergrond beschikbaar zijn."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby automatycznie rejestrować przejazdy, nawet gdy aplikacja Driveline nie jest otwarta, lokalizacja musi być dostępna w tle"
           }
         }
       }
@@ -5628,6 +6834,12 @@
             "state" : "translated",
             "value" : "Vandaag"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś"
+          }
         }
       }
     },
@@ -5658,6 +6870,12 @@
             "state" : "translated",
             "value" : "Topsnelheid"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prędkość maksymalna"
+          }
         }
       }
     },
@@ -5686,6 +6904,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Topsnelheid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prędkość maksymalna"
           }
         }
       }
@@ -5716,6 +6940,12 @@
             "state" : "translated",
             "value" : "Totale afstand"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączny dystans"
+          }
         }
       }
     },
@@ -5744,6 +6974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Totale duur"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączny czas"
           }
         }
       }
@@ -5774,6 +7010,12 @@
             "state" : "translated",
             "value" : "Trackpunten"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkty trasy"
+          }
         }
       }
     },
@@ -5802,6 +7044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trackpunten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkty trasy"
           }
         }
       }
@@ -5832,6 +7080,12 @@
             "state" : "translated",
             "value" : "Schakel **Vraag voor uitvoering** uit"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz **Pytaj przed uruchomieniem**"
+          }
         }
       }
     },
@@ -5860,6 +7114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Twee snelle automatiseringen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwie szybkie automatyzacje"
           }
         }
       }
@@ -5890,6 +7150,12 @@
             "state" : "translated",
             "value" : "Onbekend"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieznane"
+          }
         }
       }
     },
@@ -5918,6 +7184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stedelijk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miejska"
           }
         }
       }
@@ -5948,6 +7220,12 @@
             "state" : "translated",
             "value" : "Alleen gebruikt tijdens het rijden"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używane tylko podczas jazdy"
+          }
         }
       }
     },
@@ -5976,6 +7254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weergegevens aangeboden door Apple Weather"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane pogodowe dostarczane przez Apple Weather"
           }
         }
       }
@@ -6006,6 +7290,12 @@
             "state" : "translated",
             "value" : "Welkom bij Driveline"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Witamy w Driveline"
+          }
         }
       }
     },
@@ -6035,6 +7325,12 @@
             "state" : "translated",
             "value" : "Wanneer je auto verbinding maakt"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy samochód się połączy"
+          }
         }
       }
     },
@@ -6063,6 +7359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wanneer je auto de verbinding verbreekt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy samochód się rozłączy"
           }
         }
       }
@@ -6094,6 +7396,12 @@
             "state" : "translated",
             "value" : "Gisteren"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczoraj"
+          }
         }
       }
     },
@@ -6123,6 +7431,12 @@
             "state" : "translated",
             "value" : "Uw opgenomen ritten verschijnen hier."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarejestrowane przejazdy pojawią się tutaj."
+          }
         }
       }
     },
@@ -6151,6 +7465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je routes blijven op je apparaat. Locatie wordt alleen gebruikt om ritten op te nemen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasy pozostają na Twoim urządzeniu. Lokalizacja jest używana wyłącznie do rejestrowania przejazdów."
           }
         }
       }
