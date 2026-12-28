@@ -37,6 +37,29 @@ final class DriveRecordingServiceTests: SwiftDataBaseTestCase {
     #expect(service.isRecording == true)
   }
 
+  @Test
+  func duplicateStartKeepsRecordingAndFinishingTheSameDrive() async throws {
+    let preferences = makePreferences(
+      continueDriveIfRecentlyFinished: false,
+      automaticallyMergeSameDayDrives: false
+    )
+    let (service, locationService, recorder) = await makeServices(userPreferences: preferences)
+
+    service.startDrive(trigger: .automatic)
+    let original = try #require(service.drive)
+    service.startDrive(trigger: .automatic)
+    locationService.locationPublisher.send(CLLocation(latitude: 53.37, longitude: -6.37))
+    locationService.locationPublisher.send(CLLocation(latitude: 53.31, longitude: -6.45))
+
+    #expect(service.drive === original)
+    #expect(recorder.drive === original)
+    #expect(await service.finishDrive())
+    #expect(original.status == .finished)
+    #expect(original.orderedPositions.count == 2)
+    #expect(original.accumulatedDistanceMetres > 0)
+    #expect(try count(where: #Predicate<Drive> { _ in true }) == 1)
+  }
+
   // MARK: - finishDrive
 
   @Test
