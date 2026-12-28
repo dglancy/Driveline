@@ -1686,6 +1686,9 @@
         }
       }
     },
+    "Copy of %@" : {
+      "comment" : "Name of a duplicated drive"
+    },
     "Couldn't Share Drive" : {
       "comment" : "Export failure alert title",
       "localizations" : {
@@ -2604,6 +2607,9 @@
           }
         }
       }
+    },
+    "Duplicate Drive" : {
+      "comment" : "Drive detail toolbar action"
     },
     "Duration" : {
       "comment" : "Stat tile label",

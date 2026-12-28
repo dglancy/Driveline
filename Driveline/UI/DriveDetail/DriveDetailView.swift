@@ -93,6 +93,7 @@ struct DriveDetailView: View {
             renameDriveTip.invalidate(reason: .actionPerformed)
             showingEditDrive = true
           },
+          onDuplicate: duplicateDrive,
           onDelete: { showingDeleteConfirmation = true },
           onShowFullScreenMap: showFullScreenMap
         )
@@ -136,6 +137,12 @@ struct DriveDetailView: View {
     } message: {
       Text(driveState.exportErrorMessage ?? "")
     }
+  }
+
+  private func duplicateDrive() {
+    guard let copy = DriveDuplication.duplicate(driveState.drive, in: modelContext) else { return }
+    Task { await spotlightIndexingService.indexDrive(copy) }
+    close()
   }
 
   private func close() {
@@ -315,6 +322,7 @@ private struct DriveDetailActionToolbar: ToolbarContent {
   let renameDriveTip: EditDriveTip
   let onBack: () -> Void
   let onEdit: () -> Void
+  let onDuplicate: () -> Void
   let onDelete: () -> Void
   let onShowFullScreenMap: () -> Void
 
@@ -345,6 +353,10 @@ private struct DriveDetailActionToolbar: ToolbarContent {
 
     Button(action: onShowFullScreenMap) {
       Label(String(localized: "Full screen map", comment: "Drive detail toolbar action"), systemImage: Icons.Options.map)
+    }
+
+    Button(action: onDuplicate) {
+      Label(String(localized: "Duplicate Drive", comment: "Drive detail toolbar action"), systemImage: "plus.square.on.square")
     }
 
     Button(role: .destructive, action: onDelete) {
