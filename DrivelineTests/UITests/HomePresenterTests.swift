@@ -28,8 +28,8 @@ struct HomePresenterTests {
   // MARK: - selectionCountText
 
   @Test
-  func selectionCountTextShowsPlaceholderWhenZero() {
-    #expect(HomePresenter.selectionCountText(0) == "Select 2 drives to merge")
+  func selectionCountTextShowsCountWhenZero() {
+    #expect(HomePresenter.selectionCountText(0) == "0 selected")
   }
 
   @Test

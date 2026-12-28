@@ -14,8 +14,25 @@ enum DriveDuplication {
 
   @MainActor
   static func duplicate(_ drive: Drive, in context: ModelContext) -> Drive? {
-    guard drive.status == .finished else { return nil }
+    duplicate([drive], in: context)?.first
+  }
 
+  @MainActor
+  static func duplicate(_ drives: [Drive], in context: ModelContext) -> [Drive]? {
+    guard !drives.isEmpty, drives.allSatisfy({ $0.status == .finished }) else { return nil }
+
+    let copies = drives.map(makeCopy)
+    copies.forEach { context.insert($0) }
+    guard context.saveChanges("duplicate drives") else {
+      copies.forEach { context.delete($0) }
+      return nil
+    }
+    return copies
+  }
+
+  // MARK: - Private
+
+  private static func makeCopy(_ drive: Drive) -> Drive {
     let copy = Drive(
       name: String(localized: "Copy of \(drive.displayName)", comment: "Name of a duplicated drive"),
       trigger: drive.trigger
@@ -31,15 +48,8 @@ enum DriveDuplication {
     copy.positions = drive.positions?.map(duplicatePosition)
     copy.weatherReadings = drive.weatherReadings?.map(duplicateWeather)
 
-    context.insert(copy)
-    guard context.saveChanges("duplicate drive") else {
-      context.delete(copy)
-      return nil
-    }
     return copy
   }
-
-  // MARK: - Private
 
   private static func duplicatePosition(_ position: Position) -> Position {
     let copy = Position(

@@ -75,6 +75,35 @@ final class DriveDuplicationTests: SwiftDataBaseTestCase {
   }
 
   @Test
+  func duplicatePersistsAllSelectedDrives() throws {
+    let context = try #require(self.context)
+    let first = Drive(name: "First")
+    let second = Drive(name: "Second")
+    first.status = .finished
+    second.status = .finished
+    context.insert(first)
+    context.insert(second)
+
+    let copies = try #require(DriveDuplication.duplicate([first, second], in: context))
+    #expect(copies.count == 2)
+    #expect(Set(copies.map(\.id)).isDisjoint(with: [first.id, second.id]))
+    #expect(try ModelContext(context.container).fetchCount(FetchDescriptor<Drive>()) == 4)
+  }
+
+  @Test
+  func duplicateRejectsMixedSelectionWithoutCreatingPartialCopies() throws {
+    let context = try #require(self.context)
+    let finished = Drive()
+    finished.status = .finished
+    let recording = Drive()
+    context.insert(finished)
+    context.insert(recording)
+
+    #expect(DriveDuplication.duplicate([finished, recording], in: context) == nil)
+    #expect(try context.fetchCount(FetchDescriptor<Drive>()) == 2)
+  }
+
+  @Test
   func duplicateRejectsActiveRecording() throws {
     let context = try #require(context)
     let drive = Drive()
