@@ -85,6 +85,7 @@ final class DriveRecordingService {
   // MARK: - Actions
 
   func startDrive(trigger: Drive.RecordingTrigger = .manual) {
+    guard !isRecording else { return }
     cancelFinishTasks()
 
     if trigger == .automatic && userPreferences.continueDriveIfRecentlyFinished,

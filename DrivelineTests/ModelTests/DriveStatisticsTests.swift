@@ -50,6 +50,17 @@ final class DriveStatisticsTests: SwiftDataBaseTestCase {
     return drive
   }
 
+  @Test
+  func finishedDriveRecoversMissingDistanceAndAverageSpeedFromRoute() {
+    let positions = [position(offset: 0), position(offset: 60, latitude: 0.01)]
+    let drive = drive(with: positions, duration: 60)
+
+    #expect(drive.accumulatedDistanceMetres == 0)
+    #expect(drive.displayDistanceMetres > 0)
+    #expect(drive.displayDistanceMetres == drive.distanceMetres)
+    #expect(drive.displayAvgSpeedMetresPerSecond == drive.avgSpeedMetresPerSecond)
+  }
+
   // MARK: - Mean / Variance / Standard Deviation
 
   @Test

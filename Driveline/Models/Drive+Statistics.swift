@@ -17,7 +17,10 @@ extension Drive {
   }
 
   var displayDistanceMetres: Double {
-    status == .finished ? accumulatedDistanceMetres : distanceMetres
+    if status == .finished, accumulatedDistanceMetres > 0 {
+      return accumulatedDistanceMetres
+    }
+    return distanceMetres
   }
 
   var activeDurationSeconds: Double {
@@ -200,7 +203,7 @@ extension Drive {
     Self.sustainedSegments(in: orderedPositions, matching: predicate, minimumSeconds: minimumSeconds)
   }
 
-  private static func distanceMetres(for positions: [Position]) -> Double {
+  static func distanceMetres(for positions: [Position]) -> Double {
     zip(positions, positions.dropFirst()).reduce(0.0) { total, pair in
       let from = CLLocation(latitude: pair.0.latitude, longitude: pair.0.longitude)
       let to = CLLocation(latitude: pair.1.latitude, longitude: pair.1.longitude)

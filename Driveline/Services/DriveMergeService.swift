@@ -38,6 +38,9 @@ actor DriveMergeService {
     let drives = uniqueIDs.compactMap { modelContext.model(for: $0) as? Drive }
       .sorted { $0.startedAt < $1.startedAt }
     guard drives.count == uniqueIDs.count, let first = drives.first, let last = drives.last else { return nil }
+    let arrival = drives.reversed().max {
+      ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast)
+    } ?? last
 
     let combinedPositions = drives
       .flatMap { positions(forDriveID: $0.id) }
@@ -45,12 +48,12 @@ actor DriveMergeService {
 
     let merged = Drive(name: mergedName)
     merged.startedAt = first.startedAt
-    merged.endedAt = last.endedAt ?? first.endedAt
+    merged.endedAt = arrival.endedAt
     merged.trigger = drives.contains { $0.trigger == .automatic } ? .automatic : .manual
     merged.status = .finished
     merged.startPlaceName = first.startPlaceName
-    merged.endPlaceName = last.endPlaceName
-    merged.weatherReadings = [first.startWeather, last.endWeather].compactMap { $0 }
+    merged.endPlaceName = arrival.endPlaceName
+    merged.weatherReadings = [first.startWeather, arrival.endWeather].compactMap { $0 }
     modelContext.insert(merged)
 
     let total = combinedPositions.count
@@ -67,7 +70,7 @@ actor DriveMergeService {
       }
     }
 
-    merged.accumulatedDistanceMetres = merged.distanceMetres
+    merged.accumulatedDistanceMetres = Drive.distanceMetres(for: combinedPositions)
 
     let deletedIDs = drives.map(\.id)
     drives.forEach { modelContext.delete($0) }

@@ -52,6 +52,27 @@ final class DriveMergeServiceTests: SwiftDataBaseTestCase {
     #expect(merged?.endedAt == end)
   }
 
+  @Test
+  func mergeKeepsLatestArrivalWhenDrivesOverlap() async throws {
+    let latestEnd = Date(timeIntervalSinceReferenceDate: 5000)
+    let (first, second) = try makeDrivePair(firstEndedAt: latestEnd)
+    first.endPlaceName = "Destination"
+    second.endPlaceName = "Shorter drive"
+    try context!.save()
+
+    let result = await makeService().merge(
+      driveIDs: [first.persistentModelID, second.persistentModelID],
+      mergedName: nil,
+      onProgress: { _ in }
+    )
+
+    #expect(result != nil)
+    let fetchedDrive = try fetchMerged(excluding: [first.id, second.id])
+    let merged = try #require(fetchedDrive)
+    #expect(merged.endedAt == latestEnd)
+    #expect(merged.endPlaceName == "Destination")
+  }
+
   // MARK: - merge status
 
   @Test
