@@ -145,11 +145,37 @@ final class HomeScreenUITests: BaseXCTestCase {
     app.buttons["Select Drives"].tap()
     app.buttons["Drive row 0"].tap()
     app.buttons["Drive row 1"].tap()
+    app.buttons["Actions"].tap()
     app.buttons["Merge"].tap()
 
     XCTAssertTrue(app.navigationBars["Merge Drives"].waitForExistence(timeout: 5))
     XCTAssertTrue(app.staticTexts["Order"].exists)
     XCTAssertTrue(app.textFields["Drive name"].exists)
+  }
+
+  @MainActor
+  func testDuplicateSelectedDriveReturnsToListWithCopy() {
+    navigateToHomeScreen()
+
+    app.buttons["More options"].tap()
+    app.buttons["Select Drives"].tap()
+    let actions = app.buttons["Actions"]
+    let drive = app.buttons["Drive row 0"]
+    XCTAssertTrue(drive.waitForExistence(timeout: 5))
+    XCTAssertFalse(actions.isEnabled)
+
+    drive.tap()
+    XCTAssertTrue(app.staticTexts["1 selected"].exists)
+    drive.tap()
+    XCTAssertFalse(actions.isEnabled)
+    drive.tap()
+
+    actions.tap()
+    app.buttons["Duplicate"].tap()
+
+    let copy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy of ")).firstMatch
+    XCTAssertTrue(copy.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["More options"].exists)
   }
 
   @MainActor

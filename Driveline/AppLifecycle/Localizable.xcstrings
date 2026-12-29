@@ -738,6 +738,9 @@
         }
       }
     },
+    "Actions" : {
+      "comment" : "Menu for actions on selected drives"
+    },
     "active" : {
       "comment" : "Label for the active driving duration stat",
       "localizations" : {
@@ -2607,6 +2610,9 @@
           }
         }
       }
+    },
+    "Duplicate" : {
+      "comment" : "Duplicate selected drives menu action"
     },
     "Duplicate Drive" : {
       "comment" : "Drive detail toolbar action"
@@ -5373,6 +5379,7 @@
     },
     "Select 2 drives to merge" : {
       "comment" : "Multiselect placeholder when nothing is selected",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

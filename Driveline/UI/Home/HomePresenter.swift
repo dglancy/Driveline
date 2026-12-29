@@ -22,9 +22,6 @@ enum HomePresenter {
   }
 
   static func selectionCountText(_ count: Int) -> String {
-    if count == 0 {
-      return String(localized: "Select 2 drives to merge", comment: "Multiselect placeholder when nothing is selected")
-    }
     return String(localized: "\(count) selected", comment: "Multiselect count of selected drives")
   }
 

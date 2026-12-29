@@ -53,8 +53,11 @@ struct HomeView: View {
   private var activeStatsPresenter: HomeStatsPresenter { HomeStatsPresenter(stats: activeStats) }
 
   private var isSearchActive: Bool { !searchText.isEmpty }
-  private var canMerge: Bool { selectedDriveIDs.count == 2 }
-  private var canDelete: Bool { !selectedDriveIDs.isEmpty }
+  private var selectedDrives: [Drive] {
+    sections.flatMap(\.rows).map(\.drive).filter {
+      $0.status == .finished && selectedDriveIDs.contains($0.id)
+    }
+  }
   private var selectedDrive: Drive? { drives.first { $0.id == selectedDriveID } }
 
   // MARK: - Body
@@ -68,6 +71,7 @@ struct HomeView: View {
         .navigationTitle("Drives")
         .searchable(text: $searchText, prompt: "Search")
         .searchDictationBehavior(.inline(activation: .onSelect))
+        .onChange(of: searchText) { selectedDriveIDs.removeAll() }
         .toolbar {
           HomeToolbar(
             isSelectMode: isSelectMode,
@@ -132,7 +136,7 @@ struct HomeView: View {
   }
 
   private func deleteConfirmationMessage() -> some View {
-    Text(HomePresenter.deleteConfirmationMessage(selectedDriveIDs.count))
+    Text(HomePresenter.deleteConfirmationMessage(selectedDrives.count))
   }
 
   private func mergeSheet(selection: MergeSelection) -> some View {
@@ -211,6 +215,7 @@ struct HomeView: View {
                 DriveRowView(drive: row.drive, display: row.display, style: .list(isSelected: selectedDriveIDs.contains(row.drive.id)))
               }
               .buttonStyle(.plain)
+              .disabled(row.drive.status != .finished)
               .accessibilityIdentifier("Drive row \(index)")
             } else {
               NavigationLink(value: row.drive.id) {
@@ -228,15 +233,14 @@ struct HomeView: View {
     .contentMargins(.top, 0, for: .scrollContent)
     .safeAreaInset(edge: .bottom, spacing: 0) {
       if isSelectMode {
+        let selectionCount = selectedDrives.count
         SelectionToolbar(
-          canMerge: canMerge,
-          canDelete: canDelete,
-          selectionCountText: HomePresenter.selectionCountText(selectedDriveIDs.count)
-        ) {
-          triggerMerge()
-        } onDelete: {
-          showingDeleteConfirmation = true
-        }
+          selectionCount: selectionCount,
+          selectionCountText: HomePresenter.selectionCountText(selectionCount),
+          onMerge: triggerMerge,
+          onDuplicate: duplicateSelectedDrives,
+          onDelete: { showingDeleteConfirmation = true }
+        )
       }
     }
   }
@@ -291,7 +295,7 @@ struct HomeView: View {
   }
 
   private func triggerMerge() {
-    let selectedDrives = selectedDrives().sorted { $0.startedAt < $1.startedAt }
+    let selectedDrives = selectedDrives.sorted { $0.startedAt < $1.startedAt }
     guard selectedDrives.count == 2 else { return }
     mergeSelection = MergeSelection(drives: selectedDrives)
   }
@@ -304,8 +308,14 @@ struct HomeView: View {
     }
   }
 
-  private func selectedDrives() -> [Drive] {
-    sections.flatMap(\.rows).map(\.drive).filter { selectedDriveIDs.contains($0.id) }
+  private func duplicateSelectedDrives() {
+    guard let copies = DriveDuplication.duplicate(selectedDrives, in: modelContext) else { return }
+    exitSelectMode()
+    Task {
+      for copy in copies {
+        await spotlightIndexingService.indexDrive(copy)
+      }
+    }
   }
 
   private func deleteDrives(_ drives: [Drive]) {
@@ -313,7 +323,7 @@ struct HomeView: View {
   }
 
   private func deleteSelectedDrives() {
-    let selected = selectedDrives()
+    let selected = selectedDrives
     exitSelectMode()
     deleteDrives(selected)
   }

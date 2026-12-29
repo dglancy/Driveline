@@ -39,10 +39,10 @@ struct ResizableLayoutTests {
   @Test
   func selectionToolbarFitsNarrowWindowWithLargeText() {
     let toolbar = SelectionToolbar(
-      canMerge: true,
-      canDelete: true,
+      selectionCount: 2,
       selectionCountText: "2 selected",
       onMerge: {},
+      onDuplicate: {},
       onDelete: {}
     )
     .environment(\.dynamicTypeSize, .accessibility1)
