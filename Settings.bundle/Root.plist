@@ -110,6 +110,30 @@
 			<key>DefaultValue</key>
 			<false/>
 		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Remove Items from Bin After</string>
+			<key>Key</key>
+			<string>BinRetentionDays</string>
+			<key>Titles</key>
+			<array>
+				<string>1 Day</string>
+				<string>7 Days</string>
+				<string>30 Days</string>
+				<string>Never</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>1</string>
+				<string>7</string>
+				<string>30</string>
+				<string>never</string>
+			</array>
+			<key>DefaultValue</key>
+			<string>30</string>
+		</dict>
 	</array>
 </dict>
 </plist>

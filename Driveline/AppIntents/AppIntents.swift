@@ -158,6 +158,7 @@ struct LatestDriveGPXExporter {
 
   func export() async throws -> URL {
     let descriptor = FetchDescriptor<Drive>(
+      predicate: #Predicate { $0.deletedAt == nil },
       sortBy: [SortDescriptor(\Drive.endedAt, order: .reverse)]
     )
     let drives = try modelContext.fetch(descriptor)

@@ -82,6 +82,7 @@ final class Drive {
   var name: String?
   var startedAt: Date = Date.now
   var endedAt: Date?
+  var deletedAt: Date?
 
   var startPlaceName: String?
   var endPlaceName: String?

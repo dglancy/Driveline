@@ -21,6 +21,25 @@ struct UserPreferencesTests {
     return UserPreferences(defaults: defaults)
   }
 
+  @Test func binRetentionDefaultsToThirtyDays() {
+    #expect(makePreferences().binRetention == .thirtyDays)
+  }
+
+  @Test(arguments: [
+    ("1", UserPreferences.BinRetention.oneDay),
+    ("7", .sevenDays),
+    ("30", .thirtyDays),
+    ("never", .never),
+    ("invalid", .thirtyDays)
+  ])
+  func binRetentionReadsSettings(value: String, expected: UserPreferences.BinRetention) {
+    let suiteName = "com.targatrips.Driveline.test-\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    defaults.set(value, forKey: "BinRetentionDays")
+    #expect(UserPreferences(defaults: defaults).binRetention == expected)
+  }
+
   // MARK: - Onboarding
 
   @Test func hasCompletedOnboardingDefaultsToFalse() {

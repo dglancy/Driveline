@@ -43,6 +43,7 @@ final class SpotlightIndexingService {
   // MARK: - Actions
 
   func indexDrive(_ drive: Drive) async {
+    guard drive.deletedAt == nil else { return }
     await indexItems([Self.searchableItem(for: drive)])
   }
 

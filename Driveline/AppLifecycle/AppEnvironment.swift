@@ -19,5 +19,6 @@ struct AppEnvironment {
   let weatherSweepService: WeatherSweepService
   let categoryPredictionSweepService: CategoryPredictionSweepService
   let spotlightIndexingService: SpotlightIndexingService
+  let driveBinService: DriveBinService
   let metricKitService: MetricKitService
 }

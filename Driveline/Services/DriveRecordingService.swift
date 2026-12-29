@@ -195,6 +195,7 @@ final class DriveRecordingService {
   private func findRecentlyFinishedDrive() -> Drive? {
     let cutoff = Date().addingTimeInterval(-Constants.Configuration.recentDriveInterval)
     var descriptor = FetchDescriptor<Drive>(
+      predicate: #Predicate { $0.deletedAt == nil },
       sortBy: [SortDescriptor(\Drive.endedAt, order: .reverse)]
     )
     descriptor.fetchLimit = 10

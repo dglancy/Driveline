@@ -12,6 +12,22 @@ import CoreLocation
 
 struct UserPreferences {
 
+  enum BinRetention: String, Sendable {
+    case oneDay = "1"
+    case sevenDays = "7"
+    case thirtyDays = "30"
+    case never
+
+    nonisolated var interval: TimeInterval? {
+      guard let days = Double(rawValue) else { return nil }
+      return days * 86_400
+    }
+  }
+
+  var binRetention: BinRetention {
+    defaults.string(forKey: "BinRetentionDays").flatMap(BinRetention.init(rawValue:)) ?? .thirtyDays
+  }
+
   struct PendingAutomaticMerge: Equatable, Sendable {
     let day: Date
     let deadline: Date

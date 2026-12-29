@@ -22,7 +22,8 @@ struct HomeView: View {
   @Environment(\.openURL) private var openURL
   let isOnboardingPresented: Bool
 
-  @Query(sort: \Drive.startedAt, order: .reverse)
+  @Environment(DriveBinService.self) private var driveBinService
+  @Query(filter: #Predicate<Drive> { $0.deletedAt == nil }, sort: \Drive.startedAt, order: .reverse)
   private var drives: [Drive]
 
   @State private var selectedDriveID: UUID?
@@ -36,6 +37,7 @@ struct HomeView: View {
   @State private var isSelectMode: Bool = false
   @State private var selectedDriveIDs: Set<UUID> = []
   @State private var mergeSelection: MergeSelection?
+  @State private var showingBin = false
   @State private var showingDeleteConfirmation: Bool = false
   @State private var showingLocationPrimer: Bool = false
   @State private var showingAutomationSetup: Bool = false
@@ -79,6 +81,7 @@ struct HomeView: View {
             onExitSelectMode: exitSelectMode,
             onEnterSelectMode: enterSelectMode,
             onOpenSettings: openSettings,
+            onOpenBin: { showingBin = true },
             onRecord: attemptManualRecord
           )
         }
@@ -107,6 +110,7 @@ struct HomeView: View {
         message: deleteConfirmationMessage
       )
       .sheet(item: $mergeSelection, content: mergeSheet)
+      .sheet(isPresented: $showingBin) { DriveBinView() }
   }
 
   // MARK: - Private Views
@@ -319,7 +323,8 @@ struct HomeView: View {
   }
 
   private func deleteDrives(_ drives: [Drive]) {
-    DriveDeletion.delete(drives, in: modelContext, deindexing: spotlightIndexingService)
+    let ids = drives.map(\.persistentModelID)
+    Task { _ = await driveBinService.moveToBin(ids) }
   }
 
   private func deleteSelectedDrives() {
@@ -406,6 +411,7 @@ private struct HomeToolbar: ToolbarContent {
   let onExitSelectMode: () -> Void
   let onEnterSelectMode: () -> Void
   let onOpenSettings: () -> Void
+  let onOpenBin: () -> Void
   let onRecord: () -> Void
 
   // MARK: - Body
@@ -440,6 +446,8 @@ private struct HomeToolbar: ToolbarContent {
             onEnterSelectMode()
           }
           .disabled(isSectionsEmpty)
+
+          Button("Bin", systemImage: "trash", action: onOpenBin)
 
           Button(
             String(localized: "Settings", comment: "Menu item to open settings"),
@@ -545,4 +553,5 @@ private struct AutomationSetupModifier: ViewModifier {
     .environment(driveService)
     .environment(locationService)
     .environment(SpotlightIndexingService())
+    .environment(DriveBinService(modelContainer: container, spotlight: SpotlightIndexingService()))
 }
