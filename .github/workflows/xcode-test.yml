@@ -38,7 +38,7 @@ on:
 jobs:
   test:
     name: ${{ inputs.job_name }}
-    runs-on: xcode-27
+    runs-on: xcode-latest
 
     steps:
       - name: Checkout
