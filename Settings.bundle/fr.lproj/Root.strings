@@ -31,3 +31,10 @@
 /* Recording */
 "Continue Drive If Recently Finished" = "Continuer le trajet si récemment terminé";
 "Automatically Merge Same-Day Drives" = "Fusionner automatiquement les trajets du même jour";
+
+/* Bin retention */
+"Remove items from the Bin after" = "Supprimer les éléments de la corbeille après";
+"1 Day" = "1 jour";
+"7 Days" = "7 jours";
+"30 Days" = "30 jours";
+"Never" = "Jamais";

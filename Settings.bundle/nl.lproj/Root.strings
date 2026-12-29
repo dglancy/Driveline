@@ -31,3 +31,10 @@
 /* Recording */
 "Continue Drive If Recently Finished" = "Rit hervatten als recent beëindigd";
 "Automatically Merge Same-Day Drives" = "Ritten van dezelfde dag automatisch samenvoegen";
+
+/* Bin retention */
+"Remove items from the Bin after" = "Onderdelen na deze periode uit de prullenmand verwijderen";
+"1 Day" = "1 dag";
+"7 Days" = "7 dagen";
+"30 Days" = "30 dagen";
+"Never" = "Nooit";

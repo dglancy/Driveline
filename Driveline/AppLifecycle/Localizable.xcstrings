@@ -491,7 +491,159 @@
       }
     },
     "%lld drives will move to the Bin, where you can restore them." : {
-      "comment" : "Confirmation message for deleting selected drives."
+      "comment" : "Confirmation message for deleting selected drives.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld Fahrt wird in den Papierkorb verschoben und kann dort wiederhergestellt werden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld Fahrten werden in den Papierkorb verschoben und können dort wiederhergestellt werden."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld Fahrten werden in den Papierkorb verschoben und können dort wiederhergestellt werden."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld drive will move to the Bin, where you can restore it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld drives will move to the Bin, where you can restore them."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld drives will move to the Bin, where you can restore them."
+                }
+              }
+            }
+          }
+        },
+        "en-GB" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld drive will move to the Bin, where you can restore it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld drives will move to the Bin, where you can restore them."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld drives will move to the Bin, where you can restore them."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld trajet sera placé dans la corbeille. Vous pourrez le restaurer."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld trajets seront placés dans la corbeille. Vous pourrez les restaurer."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld trajet sera placé dans la corbeille. Vous pourrez le restaurer."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld rit gaat naar de prullenmand. Je kunt deze daar herstellen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld ritten gaan naar de prullenmand. Je kunt ze daar herstellen."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld przejazdy trafią do Kosza. Możesz je stamtąd przywrócić."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld przejazdów trafi do Kosza. Możesz je stamtąd przywrócić."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld przejazd trafi do Kosza. Możesz go stamtąd przywrócić."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld przejazdu trafi do Kosza. Możesz je stamtąd przywrócić."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld przejazdów trafi do Kosza. Możesz je stamtąd przywrócić."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld drives, %@" : {
       "comment" : "Accessibility label for drives stats card",
@@ -708,7 +860,39 @@
       }
     },
     "1 drive will move to the Bin, where you can restore it." : {
-      "comment" : "Confirmation message for deleting one selected drive."
+      "comment" : "Confirmation message for deleting one selected drive.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "1 Fahrt wird in den Papierkorb verschoben und kann dort wiederhergestellt werden."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "1 drive will move to the Bin, where you can restore it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "1 trajet sera placé dans la corbeille. Vous pourrez le restaurer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "1 rit gaat naar de prullenmand. Je kunt deze daar herstellen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "1 przejazd trafi do Kosza. Możesz go stamtąd przywrócić."
+          }
+        }
+      }
     },
     "A Shortcut fires the moment you join CarPlay or your car's Bluetooth." : {
       "comment" : "Onboarding welcome feature row 2 body",
@@ -746,7 +930,39 @@
       }
     },
     "Actions" : {
-      "comment" : "Menu for actions on selected drives"
+      "comment" : "Menu for actions on selected drives",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aktionen"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Actions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Actions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Acties"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Czynności"
+          }
+        }
+      }
     },
     "active" : {
       "comment" : "Label for the active driving duration stat",
@@ -855,7 +1071,39 @@
     },
     "All drives in the Bin and their data will be permanently deleted." : {
       "comment" : "The body of a confirmation alert that appears when the user attempts to empty the bin.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Alle Fahrten im Papierkorb und ihre Daten werden endgültig gelöscht."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "All drives in the Bin and their data will be permanently deleted."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Tous les trajets de la corbeille et leurs données seront définitivement supprimés."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Alle ritten in de prullenmand en de bijbehorende gegevens worden permanent verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Wszystkie przejazdy w Koszu i ich dane zostaną trwale usunięte."
+          }
+        }
+      }
     },
     "all time" : {
       "comment" : "Stats scope label for all drives",
@@ -1316,7 +1564,39 @@
     },
     "Bin" : {
       "comment" : "The title of the screen that displays the user's deleted drives.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Papierkorb"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Corbeille"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Prullenmand"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kosz"
+          }
+        }
+      }
     },
     "Cancel" : {
       "comment" : "Cancel or dismiss",
@@ -1705,7 +1985,39 @@
       }
     },
     "Copy of %@" : {
-      "comment" : "Name of a duplicated drive"
+      "comment" : "Name of a duplicated drive",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kopie von %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copy of %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copie de %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kopie van %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kopia %@"
+          }
+        }
+      }
     },
     "Couldn't Share Drive" : {
       "comment" : "Export failure alert title",
@@ -2627,10 +2939,74 @@
       }
     },
     "Duplicate" : {
-      "comment" : "Duplicate selected drives menu action"
+      "comment" : "Duplicate selected drives menu action",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Duplizieren"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Duplicate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dupliquer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dupliceer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Powiel"
+          }
+        }
+      }
     },
     "Duplicate Drive" : {
-      "comment" : "Drive detail toolbar action"
+      "comment" : "Drive detail toolbar action",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fahrt duplizieren"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Duplicate Drive"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dupliquer le trajet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dupliceer rit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Powiel przejazd"
+          }
+        }
+      }
     },
     "Duration" : {
       "comment" : "Stat tile label",
@@ -2880,11 +3256,75 @@
     },
     "Empty Bin" : {
       "comment" : "A button that empties the bin.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Papierkorb leeren"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Empty Bin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vider la corbeille"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Leeg prullenmand"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Opróżnij Kosz"
+          }
+        }
+      }
     },
     "Empty Bin?" : {
       "comment" : "A confirmation dialog for emptying the bin.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Papierkorb leeren?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Empty Bin?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vider la corbeille ?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Prullenmand legen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Opróżnić Kosz?"
+          }
+        }
+      }
     },
     "End Drive" : {
       "comment" : "Title for the \"End Drive\" button in the CarPlay interface.",
@@ -5068,7 +5508,39 @@
     },
     "Restore" : {
       "comment" : "A button that restores a drive from the bin.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Wiederherstellen"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Restore"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Restaurer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Herstel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Przywróć"
+          }
+        }
+      }
     },
     "Road Trip" : {
       "comment" : "Drive category: long-distance journey",
@@ -6602,7 +7074,39 @@
     },
     "The Bin Is Empty" : {
       "comment" : "The title of a view that displays when the bin is empty.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Der Papierkorb ist leer"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "The Bin Is Empty"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Corbeille vide"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "De prullenmand is leeg"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kosz jest pusty"
+          }
+        }
+      }
     },
     "The latest drive doesn't contain any recorded coordinates." : {
       "comment" : "Error message displayed when the latest drive doesn't contain any recorded coordinates.",
@@ -6818,7 +7322,39 @@
       }
     },
     "This drive will move to the Bin, where you can restore it." : {
-      "comment" : "Delete drive confirmation message"
+      "comment" : "Delete drive confirmation message",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Diese Fahrt wird in den Papierkorb verschoben und kann dort wiederhergestellt werden."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "This drive will move to the Bin, where you can restore it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ce trajet sera placé dans la corbeille. Vous pourrez le restaurer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deze rit gaat naar de prullenmand. Je kunt deze daar herstellen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ten przejazd trafi do Kosza. Możesz go stamtąd przywrócić."
+          }
+        }
+      }
     },
     "To record drives automatically — even when Driveline isn't open — your location needs to be available in the background." : {
       "comment" : "Onboarding Always-location primer body paragraph 1",

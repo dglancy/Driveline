@@ -31,3 +31,10 @@
 /* Recording */
 "Continue Drive If Recently Finished" = "Continue Drive If Recently Finished";
 "Automatically Merge Same-Day Drives" = "Automatically Merge Same-Day Drives";
+
+/* Bin retention */
+"Remove items from the Bin after" = "Remove items from the Bin after";
+"1 Day" = "1 Day";
+"7 Days" = "7 Days";
+"30 Days" = "30 Days";
+"Never" = "Never";
