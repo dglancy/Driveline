@@ -46,13 +46,19 @@ actor PlaceNameSweepService: SweepServiceProtocol {
       if drive.startPlaceName == nil, let first = drive.orderedPositions.first {
         let location = CLLocation(latitude: first.latitude, longitude: first.longitude)
         let placeName = await geocodingService.reverseGeocode(location: location)
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else {
+          modelContext.rollback()
+          continue
+        }
         drive.startPlaceName = placeName
       }
       if drive.endPlaceName == nil, let last = drive.orderedPositions.last {
         let location = CLLocation(latitude: last.latitude, longitude: last.longitude)
         let placeName = await geocodingService.reverseGeocode(location: location)
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else {
+          modelContext.rollback()
+          continue
+        }
         drive.endPlaceName = placeName
       }
       modelContext.saveChanges("place name sweep")

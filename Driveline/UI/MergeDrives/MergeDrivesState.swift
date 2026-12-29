@@ -69,7 +69,7 @@ final class MergeDrivesState {
   // MARK: - Private
 
   private func fetchDrive(_ id: UUID, in context: ModelContext) -> Drive? {
-    let descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.id == id })
+    let descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.id == id && $0.deletedAt == nil })
     return try? context.fetch(descriptor).first
   }
 }

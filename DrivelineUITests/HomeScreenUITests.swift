@@ -179,6 +179,78 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
+  func testDeletingFromDetailAndRestoringFromBin() {
+    navigateToHomeScreen()
+
+    let row = app.buttons["Drive row 0"]
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    row.tap()
+    app.buttons["Delete Drive"].tap()
+    app.alerts.buttons["Delete"].tap()
+    XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+
+    let more = app.buttons["More options"]
+    XCTAssertTrue(more.waitForExistence(timeout: 5))
+    more.tap()
+    app.buttons["Bin"].tap()
+    let restore = app.buttons["Restore"]
+    XCTAssertTrue(restore.waitForExistence(timeout: 5))
+    XCTAssertFalse(restore.isEnabled)
+    let binRow = app.buttons["Bin drive row 0"]
+    binRow.tap()
+    XCTAssertTrue(restore.isEnabled)
+    XCTAssertGreaterThan(restore.frame.midY, binRow.frame.maxY)
+    restore.tap()
+    XCTAssertTrue(app.staticTexts["The Bin Is Empty"].waitForExistence(timeout: 5))
+    app.buttons["Done"].tap()
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+  }
+
+  @MainActor
+  func testSwipeAndBulkDeletionCanBeEmptiedFromBin() {
+    navigateToHomeScreen()
+
+    let row = app.buttons["Drive row 0"]
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    row.swipeLeft(velocity: .slow)
+    let swipeDelete = app.buttons["Delete"]
+    XCTAssertTrue(swipeDelete.waitForExistence(timeout: 5))
+    swipeDelete.tap()
+    XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+
+    navigateToHomeScreen()
+    let more = app.buttons["More options"]
+    more.tap()
+    app.buttons["Select Drives"].tap()
+    row.tap()
+    app.buttons["Actions"].tap()
+    app.buttons["Delete"].tap()
+    app.alerts.buttons["Delete"].tap()
+    XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+
+    more.tap()
+    app.buttons["Bin"].tap()
+    XCTAssertTrue(app.buttons["Bin drive row 1"].waitForExistence(timeout: 5))
+    let restore = app.buttons["Restore"]
+    XCTAssertFalse(restore.isEnabled)
+    app.buttons["Bin drive row 0"].tap()
+    app.buttons["Bin drive row 1"].tap()
+    XCTAssertTrue(restore.isEnabled)
+    restore.tap()
+    XCTAssertTrue(app.staticTexts["The Bin Is Empty"].waitForExistence(timeout: 5))
+    app.buttons["Done"].tap()
+    XCTAssertTrue(app.buttons["Drive row 1"].waitForExistence(timeout: 5))
+    row.swipeLeft(velocity: .slow)
+    swipeDelete.tap()
+    more.tap()
+    app.buttons["Bin"].tap()
+    XCTAssertTrue(app.buttons["Bin drive row 0"].waitForExistence(timeout: 5))
+    app.buttons["Empty Bin"].tap()
+    app.alerts.buttons["Empty Bin"].tap()
+    XCTAssertTrue(app.staticTexts["The Bin Is Empty"].waitForExistence(timeout: 5))
+  }
+
+  @MainActor
   func testSearchNoResults() throws {
     navigateToHomeScreen()
     

@@ -26,8 +26,12 @@ enum HomePresenter {
   }
 
   static func deleteConfirmationMessage(_ count: Int) -> String {
-    String(
-      localized: "\(count) drives and all their data will be permanently deleted.",
+    if count == 1 {
+      return String(localized: "1 drive will move to the Bin, where you can restore it.",
+                    comment: "Confirmation message for deleting one selected drive.")
+    }
+    return String(
+      localized: "\(count) drives will move to the Bin, where you can restore them.",
       comment: "Confirmation message for deleting selected drives."
     )
   }

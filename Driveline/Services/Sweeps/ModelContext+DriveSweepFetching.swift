@@ -12,11 +12,17 @@ extension ModelContext {
   
   // MARK: - Actions
 
+  nonisolated func isAvailableForSweep(_ drive: Drive) -> Bool {
+    let id = drive.id
+    let descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.id == id && $0.deletedAt == nil })
+    return (try? ModelContext(container).fetchCount(descriptor)) == 1
+  }
+
   nonisolated func finishedDrives(since cutoff: TimeInterval, needsProcessing: (Drive) -> Bool) -> [Drive] {
     let cutoffDate = Date().addingTimeInterval(cutoff)
     let descriptor = FetchDescriptor<Drive>(
       predicate: #Predicate<Drive> { drive in
-        drive.startedAt >= cutoffDate
+        drive.deletedAt == nil && drive.startedAt >= cutoffDate
       }
     )
     guard let drives = try? fetch(descriptor) else { return [] }

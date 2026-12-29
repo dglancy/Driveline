@@ -26,6 +26,7 @@ struct DriveDetailView: View {
 
   @Environment(\.dismiss) private var dismiss
   @Environment(\.colorScheme) private var colorScheme
+  @Environment(DriveBinService.self) private var driveBinService
   @Environment(SpotlightIndexingService.self) private var spotlightIndexingService
   @Environment(\.modelContext) private var modelContext
 
@@ -114,12 +115,14 @@ struct DriveDetailView: View {
       isPresented: $showingDeleteConfirmation
     ) {
       Button.delete {
-        DriveDeletion.delete([driveState.drive], in: modelContext, deindexing: spotlightIndexingService)
-        close()
+        let id = driveState.drive.persistentModelID
+        Task {
+          if await driveBinService.moveToBin([id]) { close() }
+        }
       }
       Button.cancel()
     } message: {
-      Text(String(localized: "This drive and all its data will be permanently deleted.", comment: "Delete drive confirmation message"))
+      Text(String(localized: "This drive will move to the Bin, where you can restore it.", comment: "Delete drive confirmation message"))
     }
     .sheet(isPresented: $showingEditDrive) {
       EditDriveView(drive: driveState.drive)
@@ -497,4 +500,5 @@ private struct DriveDetailMetadataCard: View {
   }
   .modelContainer(container)
   .environment(SpotlightIndexingService())
+  .environment(DriveBinService(modelContainer: container, spotlight: SpotlightIndexingService()))
 }

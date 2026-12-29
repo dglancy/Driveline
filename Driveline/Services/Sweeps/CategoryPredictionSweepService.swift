@@ -31,7 +31,7 @@ actor CategoryPredictionSweepService: SweepServiceProtocol {
     defer { isSweeping = false }
 
     let currentModelVersion = Constants.Configuration.driveCategoryModelVersion
-    let descriptor = FetchDescriptor<Drive>()
+    let descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.deletedAt == nil })
     guard let drives = try? modelContext.fetch(descriptor) else { return }
     let needsReclassification = drives.filter {
       $0.status == .finished && $0.categoryModelVersion != currentModelVersion
@@ -49,7 +49,7 @@ actor CategoryPredictionSweepService: SweepServiceProtocol {
   }
 
   func classify(driveID: PersistentIdentifier) async {
-    let descriptor = FetchDescriptor<Drive>()
+    let descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.deletedAt == nil })
     guard let drive = (try? modelContext.fetch(descriptor))?.first(where: { $0.persistentModelID == driveID }) else { return }
     let classifierService = await resolvedClassifierService()
     await reclassify(drive, using: classifierService)
@@ -60,7 +60,9 @@ actor CategoryPredictionSweepService: SweepServiceProtocol {
 
   private func reclassify(_ drive: Drive, using classifierService: any DriveClassifierServiceProtocol) async {
     let input = DriveClassificationInput(drive: drive)
-    drive.category = await classifierService.classify(input)
+    let category = await classifierService.classify(input)
+    guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else { return }
+    drive.category = category
     drive.categoryModelVersion = Constants.Configuration.driveCategoryModelVersion
   }
 

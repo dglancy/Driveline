@@ -58,3 +58,9 @@
 /* (No Comment) */
 "Thin" = "Thin";
 
+
+"Remove Items from Bin After" = "Remove Items from Bin After";
+"1 Day" = "1 Day";
+"7 Days" = "7 Days";
+"30 Days" = "30 Days";
+"Never" = "Never";

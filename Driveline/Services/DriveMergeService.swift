@@ -35,7 +35,10 @@ actor DriveMergeService {
   ) async -> DriveMergeResult? {
     let uniqueIDs = Array(Set(driveIDs))
     guard uniqueIDs.count >= 2 else { return nil }
-    let drives = uniqueIDs.compactMap { modelContext.model(for: $0) as? Drive }
+    let descriptor = FetchDescriptor<Drive>(predicate: #Predicate {
+      uniqueIDs.contains($0.persistentModelID) && $0.deletedAt == nil
+    })
+    let drives = ((try? modelContext.fetch(descriptor)) ?? [])
       .sorted { $0.startedAt < $1.startedAt }
     guard drives.count == uniqueIDs.count, let first = drives.first, let last = drives.last else { return nil }
     let arrival = drives.reversed().max {
@@ -72,6 +75,11 @@ actor DriveMergeService {
 
     merged.accumulatedDistanceMetres = Drive.distanceMetres(for: combinedPositions)
 
+    let currentContext = ModelContext(modelContainer)
+    guard (try? currentContext.fetchCount(descriptor)) == uniqueIDs.count else {
+      modelContext.rollback()
+      return nil
+    }
     let deletedIDs = drives.map(\.id)
     drives.forEach { modelContext.delete($0) }
     guard modelContext.saveChanges("drive merge") else { return nil }
@@ -87,7 +95,7 @@ actor DriveMergeService {
     let interval = calendar.dateInterval(of: .day, for: date)
     guard let interval else { return nil }
     let descriptor = FetchDescriptor<Drive>(
-      predicate: #Predicate { $0.startedAt >= interval.start && $0.startedAt < interval.end },
+      predicate: #Predicate { $0.deletedAt == nil && $0.startedAt >= interval.start && $0.startedAt < interval.end },
       sortBy: [SortDescriptor(\.startedAt, order: .forward)]
     )
     guard let candidates = try? modelContext.fetch(descriptor) else { return nil }

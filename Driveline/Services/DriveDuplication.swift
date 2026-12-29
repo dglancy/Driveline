@@ -19,7 +19,7 @@ enum DriveDuplication {
 
   @MainActor
   static func duplicate(_ drives: [Drive], in context: ModelContext) -> [Drive]? {
-    guard !drives.isEmpty, drives.allSatisfy({ $0.status == .finished }) else { return nil }
+    guard !drives.isEmpty, drives.allSatisfy({ $0.status == .finished && $0.deletedAt == nil }) else { return nil }
 
     let copies = drives.map(makeCopy)
     copies.forEach { context.insert($0) }

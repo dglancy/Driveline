@@ -24,6 +24,10 @@ enum AppBootstrap {
       modelContext: modelContainer.mainContext
     )
     let spotlightIndexingService = SpotlightIndexingService()
+    let driveBinService = DriveBinService(modelContainer: modelContainer, spotlight: spotlightIndexingService)
+    if !Driveline.isUITesting() {
+      registerBinCleanup(driveBinService)
+    }
     let placeNameSweepService = PlaceNameSweepService(modelContainer: modelContainer)
     Task { await placeNameSweepService.configure(spotlightIndexingService: spotlightIndexingService) }
     let weatherSweepService = WeatherSweepService(modelContainer: modelContainer)
@@ -61,7 +65,7 @@ enum AppBootstrap {
     configureOnboarding(isOnboardingTesting: Driveline.isOnboardingTesting())
 
     Log.lifecycle.info("App started")
-    return AppEnvironment(modelContainer: modelContainer, locationService: locationService, driveService: driveService, placeNameSweepService: placeNameSweepService, weatherSweepService: weatherSweepService, categoryPredictionSweepService: categoryPredictionSweepService, spotlightIndexingService: spotlightIndexingService, metricKitService: metricKitService)
+    return AppEnvironment(modelContainer: modelContainer, locationService: locationService, driveService: driveService, placeNameSweepService: placeNameSweepService, weatherSweepService: weatherSweepService, categoryPredictionSweepService: categoryPredictionSweepService, spotlightIndexingService: spotlightIndexingService, driveBinService: driveBinService, metricKitService: metricKitService)
   }
 
   // MARK: - Private
@@ -114,9 +118,20 @@ enum AppBootstrap {
 
   private static func findActiveDrive(in modelContext: ModelContext) -> Drive? {
     Log.lifecycle.info("Finding active drive")
-    var descriptor = FetchDescriptor<Drive>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
+    var descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.deletedAt == nil }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
     descriptor.fetchLimit = 1
     return (try? modelContext.fetch(descriptor))?.first.flatMap { $0.status != .finished ? $0 : nil }
+  }
+
+  nonisolated private static func registerBinCleanup(_ service: DriveBinService) {
+    BGTaskScheduler.shared.register(forTaskWithIdentifier: DriveDeletion.taskIdentifier, using: nil) { task in
+      let cleanup = Task {
+        let success = await service.cleanUp()
+        await service.scheduleCleanup()
+        task.setTaskCompleted(success: success && !Task.isCancelled)
+      }
+      task.expirationHandler = { cleanup.cancel() }
+    }
   }
 
   nonisolated private static func registerBGTasks(_ services: [any SweepServiceProtocol]) {

@@ -24,6 +24,7 @@ struct Driveline: App {
   @State private var isOnboardingPresented: Bool
   @Environment(\.scenePhase) private var scenePhase
 
+  private let driveBinService: DriveBinService
   private let modelContainer: ModelContainer
 
   // MARK: - Computed Properties
@@ -39,6 +40,7 @@ struct Driveline: App {
     let isOnboardingPresented = (!Driveline.isUITesting() || Driveline.isOnboardingTesting())
       && !UserPreferences().hasSeenWelcome
     self.modelContainer = env.modelContainer
+    self.driveBinService = env.driveBinService
     _isOnboardingPresented = State(initialValue: isOnboardingPresented)
     _locationService = State(initialValue: env.locationService)
     _driveService = State(initialValue: env.driveService)
@@ -60,6 +62,7 @@ struct Driveline: App {
         .environment(locationService)
         .environment(driveService)
         .environment(spotlightIndexingService)
+        .environment(driveBinService)
         .sheet(isPresented: $isOnboardingPresented) {
           OnboardingWelcomeView {
             var prefs = UserPreferences()
@@ -73,11 +76,16 @@ struct Driveline: App {
           StatsPanelTip.isOnboardingPresented = isPresented
           EditDriveTip.isOnboardingPresented = isPresented
         }
-        .onChange(of: scenePhase) {
+        .onChange(of: scenePhase, initial: true) {
           switch scenePhase {
           case .active:
+            Task {
+              _ = await driveBinService.cleanUp()
+              await driveBinService.scheduleCleanup()
+            }
             sweepServices.forEach { service in Task { await service.sweep() } }
           case .background:
+            Task { await driveBinService.scheduleCleanup() }
             sweepServices.forEach { scheduleSweepTask(for: $0) }
           default:
             break

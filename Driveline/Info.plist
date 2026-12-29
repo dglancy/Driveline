@@ -6,6 +6,7 @@
 	<array>
 		<string>com.targatrips.Driveline.placename-sweep</string>
 		<string>com.targatrips.Driveline.weather-sweep</string>
+		<string>com.targatrips.Driveline.bin-cleanup</string>
 	</array>
 	<key>INIntentsSupported</key>
 	<array>

@@ -41,7 +41,10 @@ actor WeatherSweepService: SweepServiceProtocol {
       if drive.startWeather == nil, let first = drive.orderedPositions.first {
         let location = CLLocation(latitude: first.latitude, longitude: first.longitude)
         let weather = try? await weatherService.fetchWeather(at: location, type: .start, date: drive.startedAt)
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else {
+          modelContext.rollback()
+          continue
+        }
         if let weather {
           drive.weatherReadings = (drive.weatherReadings ?? []) + [weather]
         }
@@ -49,7 +52,10 @@ actor WeatherSweepService: SweepServiceProtocol {
       if drive.endWeather == nil, let last = drive.orderedPositions.last, let endedAt = drive.endedAt {
         let location = CLLocation(latitude: last.latitude, longitude: last.longitude)
         let weather = try? await weatherService.fetchWeather(at: location, type: .end, date: endedAt)
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else {
+          modelContext.rollback()
+          continue
+        }
         if let weather {
           drive.weatherReadings = (drive.weatherReadings ?? []) + [weather]
         }
