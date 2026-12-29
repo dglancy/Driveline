@@ -117,7 +117,7 @@ Long-running background work (place name and weather backfill, drive category pr
 
 **Development tooling**
 - SwiftLint for style enforcement.
-- GitHub Actions uses the `xcode-latest` runner for tests.
+- GitHub Actions uses the `xcode-27` runner for tests.
 
 **Testing**
 - Swift Testing framework (`import Testing`) for unit tests
