@@ -13,6 +13,21 @@ import Foundation
 @MainActor
 struct HomePresenterTests {
 
+  // MARK: - Route category
+
+  @Test(arguments: [Route.Category.errand, .urban, .roadTrip, .scenic, .mixed, .walk])
+  func `Home row uses the localized route category`(category: Route.Category) {
+    let route = Route()
+    route.category = category
+
+    #expect(RouteRow(route: route).categoryLabel == category.displayName)
+  }
+
+  @Test
+  func `Uncategorized routes have no badge`() {
+    #expect(RouteRow(route: Route()).categoryLabel == nil)
+  }
+
   // MARK: - statsScopeLabel
 
   @Test

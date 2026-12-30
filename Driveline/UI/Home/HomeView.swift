@@ -217,14 +217,19 @@ struct HomeView: View {
               Button {
                 toggleSelection(for: row.route.id)
               } label: {
-                RouteRowView(route: row.route, display: row.display, style: .list(isSelected: selectedDriveIDs.contains(row.route.id)))
+                RouteRowView(
+                  route: row.route,
+                  display: row.display,
+                  style: .list(isSelected: selectedDriveIDs.contains(row.route.id)),
+                  categoryLabel: row.categoryLabel
+                )
               }
               .buttonStyle(.plain)
               .disabled(row.route.status != .finished)
               .accessibilityIdentifier("Drive row \(index)")
             } else {
               NavigationLink(value: row.route.id) {
-                RouteRowView(route: row.route, display: row.display)
+                RouteRowView(route: row.route, display: row.display, categoryLabel: row.categoryLabel)
               }.accessibilityIdentifier("Drive row \(index)")
             }
           }

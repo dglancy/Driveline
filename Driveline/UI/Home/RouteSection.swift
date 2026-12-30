@@ -16,6 +16,10 @@ struct RouteRow: Identifiable {
 
   // MARK: - Computed Properties
 
+  var categoryLabel: String? {
+    route.category == .none ? nil : route.category.displayName
+  }
+
   @MainActor
   var display: RouteRowDisplay {
     let duration = route.endedAt != nil ? route.activeDurationSeconds.localizedHoursMinutesString() : nil
