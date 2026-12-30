@@ -177,12 +177,23 @@ struct HomeView: View {
     } description: {
       Text(activityFilter.emptyMessage)
     } actions: {
-      Menu {
-        RecordMenuActions(onRecord: attemptManualRecord)
-      } label: {
-        Text("Record", comment: "Opens the drive and walk recording options")
+      Group {
+        if activityFilter == .all {
+          Menu {
+            RecordMenuActions(onRecord: attemptManualRecord)
+          } label: {
+            Text("Record", comment: "Recording action label")
+          }
+        } else {
+          Button {
+            attemptManualRecord(isWalk: activityFilter == .walks)
+          } label: {
+            Text("Record", comment: "Recording action label")
+          }
+        }
       }
       .buttonStyle(.borderedProminent)
+      .accessibilityIdentifier("EmptyStateRecordButton")
     }
   }
 

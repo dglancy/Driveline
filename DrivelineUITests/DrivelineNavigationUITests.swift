@@ -22,6 +22,28 @@ final class DrivelineNavigationUITests: BaseXCTestCase {
   }
   
   @MainActor
+  func testScopedEmptyStatesStartMatchingRecordingDirectly() {
+    let picker = app.segmentedControls.firstMatch
+    let record = app.buttons["EmptyStateRecordButton"]
+    let finish = app.buttons["FinishDriveButton"]
+
+    picker.buttons["Walks"].tap()
+    XCTAssertTrue(app.staticTexts["No Walks"].waitForExistence(timeout: 5))
+    record.tap()
+    app.tap()
+    XCTAssertTrue(finish.waitForExistence(timeout: 5))
+    XCTAssertEqual(finish.label, "Finish Walk")
+    finish.tap()
+
+    XCTAssertTrue(picker.waitForExistence(timeout: 5))
+    picker.buttons["Drives"].tap()
+    XCTAssertTrue(app.staticTexts["No Drives"].waitForExistence(timeout: 5))
+    record.tap()
+    XCTAssertTrue(finish.waitForExistence(timeout: 5))
+    XCTAssertEqual(finish.label, "Finish Drive")
+  }
+
+  @MainActor
   func testShowRecordScreenFromEmptyScreen() throws {
     navigatePastEmptyState()
     app.buttons["FinishDriveButton"].tap()

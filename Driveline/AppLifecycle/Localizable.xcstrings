@@ -5325,7 +5325,7 @@
       }
     },
     "Record" : {
-      "comment" : "Opens the drive and walk recording options"
+      "comment" : "Opens the drive and walk recording options\nRecording action label"
     },
     "Record a Drive" : {
       "comment" : "TipKit tip title for the home screen record button",
