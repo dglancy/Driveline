@@ -43,6 +43,7 @@ class BaseXCTestCase: XCTestCase {
   
   func navigatePastEmptyState() {
     app.buttons["NewDriveButton"].tap()
+    app.buttons["Start Drive"].tap()
 
     // Starting a drive may trigger a location permission alert; tapping the
     // app flushes the interruption monitor registered in setUp() so it can

@@ -42,6 +42,7 @@ final class Drive {
     case roadTrip
     case scenic
     case mixed
+    case walk
 
     // MARK: - Computed properties
 
@@ -59,6 +60,8 @@ final class Drive {
         String(localized: "Scenic", comment: "Drive category: scenic or leisure drive")
       case .mixed:
         String(localized: "Mixed", comment: "Drive category: a mix of driving types")
+      case .walk:
+        String(localized: "Walk", comment: "Category for a recorded walk")
       }
     }
 
@@ -103,12 +106,22 @@ final class Drive {
 
   // MARK: - Computed Properties
 
+  var isWalk: Bool { category == .walk }
+
   var startWeather: Weather? { weatherReadings?.first { $0.type == .start } }
   var endWeather: Weather? { weatherReadings?.first { $0.type == .end } }
 
   var displayName: String {
     if let name { return name }
     let timeWord = Self.timeOfDayWord(for: startedAt)
+    if isWalk {
+      switch (startPlaceName, endPlaceName) {
+      case (let start?, let end?): return String(localized: "\(start) → \(end)", comment: "Walk name with both locations")
+      case (let start?, nil): return String(localized: "Walk from \(start)", comment: "Walk name with a start location")
+      case (nil, let end?): return String(localized: "Walk to \(end)", comment: "Walk name with an end location")
+      case (nil, nil): return Category.walk.displayName
+      }
+    }
     switch (startPlaceName, endPlaceName) {
     case (let start?, let end?): return String(localized: "\(start) → \(end)", comment: "Drive name with both start and end location")
     case (let start?, nil): return String(localized: "\(timeWord) drive from \(start)", comment: "Drive name with known start location only")

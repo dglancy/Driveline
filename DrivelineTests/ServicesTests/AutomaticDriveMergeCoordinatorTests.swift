@@ -13,6 +13,24 @@ import Testing
 @MainActor
 final class AutomaticDriveMergeCoordinatorTests: SwiftDataBaseTestCase {
 
+  @Test
+  func automaticMergeProducesSeparateDriveAndWalkRecords() async throws {
+    let (preferences, _) = makePreferences(automaticMerge: true, continueRecent: false)
+    let coordinator = await makeCoordinator(preferences: preferences)
+    let (drive, _) = try insertDrivePair()
+    let (firstWalk, secondWalk) = try insertDrivePair()
+    firstWalk.category = .walk
+    secondWalk.category = .walk
+    context?.saveChanges()
+
+    await coordinator.requestMerge(containing: drive.startedAt, deferred: false)
+
+    let merged = try freshContext().fetch(FetchDescriptor<Drive>())
+    #expect(merged.count == 2)
+    #expect(merged.filter(\.isWalk).count == 1)
+    #expect(merged.first(where: \.isWalk)?.categoryModelVersion == nil)
+  }
+
   // MARK: - Scheduling
 
   @Test

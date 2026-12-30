@@ -16,6 +16,17 @@ struct DriveStatsPresenterTests {
   // MARK: - distanceValue / distanceUnit
 
   @Test
+  func walkDoesNotPresentSpeed() {
+    let walk = Drive()
+    walk.category = .walk
+
+    let stats = DriveStatsPresenter(drive: walk)
+    #expect(stats.avgSpeedValue == "--")
+    #expect(stats.avgSpeedUnit.isEmpty)
+    #expect(!DriveDetailPresenter(drive: walk).showsTopSpeed)
+  }
+
+  @Test
   func distanceValueMatchesMeasurementFormatter() {
     let drive = makeDrive()
     let presenter = DriveStatsPresenter(drive: drive)

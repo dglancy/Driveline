@@ -108,7 +108,7 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
     }
 
     func endDrive() async {
-        guard !isFinishing, let driveService, driveService.isRecording else { return }
+        guard !isFinishing, let driveService, driveService.isRecording, driveService.drive?.isWalk == false else { return }
         isFinishing = true
         refresh()
         await driveService.finishDrive()
@@ -140,7 +140,7 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
     }
 
     private func updateEndDriveButton(on grid: CPGridTemplate, driveID: UUID?) {
-        guard !isFinishing else {
+        guard !isFinishing, driveService?.drive?.isWalk != true else {
             grid.trailingNavigationBarButtons = []
             return
         }

@@ -60,6 +60,52 @@ final class DriveRecordingServiceTests: SwiftDataBaseTestCase {
     #expect(try count(where: #Predicate<Drive> { _ in true }) == 1)
   }
 
+  @Test
+  func walkFinishesManuallyAndIsNeverContinuedAsADrive() async throws {
+    let preferences = makePreferences(
+      continueDriveIfRecentlyFinished: true,
+      automaticallyMergeSameDayDrives: true
+    )
+    let (service, _, _) = await makeServices(userPreferences: preferences)
+
+    service.startWalk()
+    let walk = try #require(service.drive)
+    #expect(walk.isWalk)
+    #expect(walk.trigger == .manual)
+
+    service.startDrive(trigger: .automatic)
+    await service.finishDrive()
+    #expect(service.drive === walk)
+    #expect(walk.status == .recording)
+
+    #expect(await service.finishWalk())
+    #expect(walk.status == .finished)
+    #expect(walk.category == .walk)
+
+    service.startDrive(trigger: .automatic)
+    #expect(service.drive?.isWalk == false)
+    #expect(service.drive?.id != walk.id)
+  }
+
+  @Test
+  func finishingWalkUsesSameDayMergePreference() async throws {
+    let preferences = makePreferences(
+      continueDriveIfRecentlyFinished: false,
+      automaticallyMergeSameDayDrives: true
+    )
+    let (service, _, _) = await makeServices(userPreferences: preferences)
+
+    service.startWalk()
+    #expect(await service.finishWalk())
+    service.startWalk()
+    #expect(await service.finishWalk())
+
+    let freshContext = ModelContext(try #require(container))
+    let walks = try freshContext.fetch(FetchDescriptor<Drive>())
+    #expect(walks.count == 1)
+    #expect(walks.first?.category == .walk)
+  }
+
   // MARK: - finishDrive
 
   @Test
@@ -171,6 +217,27 @@ final class DriveRecordingServiceTests: SwiftDataBaseTestCase {
   }
 
   // MARK: - initialDrive
+
+  @Test
+  func persistedWalkResumesAsWalk() async throws {
+    let (service, _, _) = await makeServices()
+    service.startWalk()
+    let started = try #require(service.drive)
+    let freshContext = ModelContext(try #require(container))
+    let restored = try #require(freshContext.model(for: started.persistentModelID) as? Drive)
+    let location = LocationService(streamProvider: MockLocationStreamProvider(), sessionProvider: MockBackgroundActivitySessionProvider())
+    let recorder = LocationDataRecorderService(locationService: location, modelContext: freshContext)
+    let resumed = DriveRecordingService(
+      modelContext: freshContext,
+      locationService: location,
+      locationDataRecorder: recorder,
+      initialDrive: restored
+    )
+
+    #expect(resumed.isRecording)
+    #expect(resumed.drive?.category == .walk)
+    #expect(await resumed.finishWalk())
+  }
 
   @Test
   func initialDriveIsSetOnInit() async throws {

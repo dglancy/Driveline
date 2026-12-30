@@ -108,6 +108,28 @@ struct FinishDriveIntent: LiveActivityIntent {
   }
 }
 
+struct FinishWalkIntent: LiveActivityIntent {
+
+  // MARK: - Properties
+
+  static var title: LocalizedStringResource { "Finish walk" }
+  static let description: IntentDescription = .init("Finish recording a walk.", categoryName: "Drive")
+
+  // MARK: - Actions
+
+  func perform() async throws -> some IntentResult {
+    Log.lifecycle.info("Running perform on FinishWalkIntent intent")
+
+    let driveService = try await resolveDriveRecordingService()
+    if await driveService.isRecording {
+      guard await driveService.finishWalk() else {
+        throw FinishDriveError.saveFailed
+      }
+    }
+    return .result()
+  }
+}
+
 // MARK: - Export Latest Drive GPX Intent
 
 struct ExportLatestDriveGPXIntent: AppIntent {

@@ -133,7 +133,9 @@ struct RecordingView: View {
       Image(systemName: Icons.Recording.battery)
         .font(.title2)
         .foregroundStyle(Color(.secondaryLabel))
-      Text(String(localized: "Running in the background to save battery. Your full drive map appears here when the drive ends.", comment: "Battery saving note shown on the recording screen while a drive is in progress"))
+      Text(driveService.drive?.isWalk == true
+        ? String(localized: "Running in the background to save battery. Your full walk map appears here when the walk ends.")
+        : String(localized: "Running in the background to save battery. Your full drive map appears here when the drive ends.", comment: "Battery saving note shown on the recording screen while a drive is in progress"))
         .font(.footnote)
         .foregroundStyle(Color(.secondaryLabel))
         .lineSpacing(4)
@@ -150,16 +152,21 @@ struct RecordingView: View {
   }
 
   private var controlButtons: some View {
-    RecordingControlButton(
+    let isWalk = driveService.drive?.isWalk == true
+    return RecordingControlButton(
       iconName: Icons.Recording.stop,
-      label: String(localized: "Finish Drive", comment: "Finish drive button label"),
+      label: isWalk ? String(localized: "Finish Walk") : String(localized: "Finish Drive", comment: "Finish drive button label"),
       labelAccessibilityIdentifier: "FinishDrive",
       buttonAccessibilityIdentifier: "FinishDriveButton",
       background: .red,
       iconColor: .white,
       action: {
         Task {
-          await driveService.finishDrive()
+          if isWalk {
+            await driveService.finishWalk()
+          } else {
+            await driveService.finishDrive()
+          }
         }
       }
     )

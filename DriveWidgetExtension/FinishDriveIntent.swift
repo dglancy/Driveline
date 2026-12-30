@@ -19,3 +19,16 @@ struct FinishDriveIntent: LiveActivityIntent {
     .result()
   }
 }
+
+struct FinishWalkIntent: LiveActivityIntent {
+
+  // MARK: - Computed Properties
+
+  static var title: LocalizedStringResource { "Finish walk" }
+
+  // MARK: - Actions
+
+  func perform() async throws -> some IntentResult {
+    .result()
+  }
+}

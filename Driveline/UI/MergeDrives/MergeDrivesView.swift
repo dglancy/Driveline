@@ -51,7 +51,7 @@ struct MergeDrivesView: View {
         .padding(.bottom, 20)
       }
       .background(Color(.systemGroupedBackground))
-      .navigationTitle(String(localized: "Merge Drives", comment: "Merge sheet navigation title"))
+      .navigationTitle(presenter.title)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -112,7 +112,7 @@ struct MergeDrivesView: View {
       .padding(.horizontal, 40)
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(String(localized: "Merging drives", comment: "Accessibility label for the merge progress indicator"))
+    .accessibilityLabel(presenter.progressLabel)
     .accessibilityValue(mergeState.progress.formatted(.percent.precision(.fractionLength(0))))
   }
 
@@ -154,9 +154,9 @@ struct MergeDrivesView: View {
 
   private var nameSection: some View {
     VStack(alignment: .leading, spacing: 0) {
-      sectionHeader(String(localized: "Merged Drive Name", comment: "Merge name section header"))
+      sectionHeader(presenter.nameTitle)
       TextField(
-        String(localized: "Drive name", comment: "Merge name text field placeholder"),
+        presenter.namePlaceholder,
         text: $mergedName
       )
       .font(.body)
@@ -196,10 +196,7 @@ struct MergeDrivesView: View {
   }
 
   private var disclaimerText: some View {
-    Text(
-      "The two drives are joined end-to-end in this order. The original drives are removed and can't be restored.",
-      comment: "Merge disclaimer about track joining and deletion"
-    )
+    Text(presenter.disclaimer)
     .font(.footnote)
     .foregroundStyle(.secondary)
     .padding(.horizontal, 22)

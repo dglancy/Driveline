@@ -119,6 +119,9 @@ Examples: `DriveSectionBuilder`, `DriveStats`, `DriveEditor`, `DriveDeletion`.
 - Do not write comments in generated code unless absolutely necessary to aid
   understanding.
 - Any hardcoded strings visible in the UI must be localisation/accessibility friendly.
+- When adding or changing user-facing strings, update their translations for every
+  supported locale in the same change. Sync string extraction and verify that the
+  affected strings have no missing translations before finishing.
 - Zero warnings on compile.
 - Always write new tests or update existing tests for any code change.
 

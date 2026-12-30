@@ -158,6 +158,7 @@ final class HomeScreenUITests: BaseXCTestCase {
     navigateToHomeScreen()
 
     app.buttons["NewDriveButton"].tap()
+    app.buttons["Start Drive"].tap()
     XCTAssertTrue(app.buttons["FinishDriveButton"].waitForExistence(timeout: 5))
     app.buttons["FinishDriveButton"].tap()
 
@@ -284,6 +285,63 @@ final class HomeScreenUITests: BaseXCTestCase {
     
     XCTAssertTrue(app.buttons["Clear text"].exists)
     XCTAssertTrue(app.buttons["close"].exists)
+  }
+
+  @MainActor
+  func testActivityFilterStaysAvailableWhenWalksAndSearchAreEmpty() {
+    navigateToHomeScreen()
+    let picker = app.segmentedControls.firstMatch
+    picker.buttons["Walks"].tap()
+    XCTAssertTrue(app.staticTexts["No Walks"].waitForExistence(timeout: 5))
+
+    let searchField = activateSearch()
+    searchField.tap()
+    searchField.typeText("No matching activity")
+    XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No Results")).firstMatch.waitForExistence(timeout: 5))
+    XCTAssertTrue(picker.buttons["Walks"].isSelected)
+  }
+
+  @MainActor
+  func testDuoActivityFilterKeepsOpenDetail() throws {
+    let originalOrientation = XCUIDevice.shared.orientation
+    defer { XCUIDevice.shared.orientation = originalOrientation }
+
+    navigateToHomeScreen()
+    XCUIDevice.shared.orientation = .landscapeLeft
+    try requireExpandedWindow()
+
+    app.buttons["Drive row 0"].tap()
+    XCTAssertTrue(app.buttons["Edit Drive Details"].waitForExistence(timeout: 5))
+    app.segmentedControls.firstMatch.buttons["Walks"].tap()
+    XCTAssertTrue(app.staticTexts["No Walks"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Edit Drive Details"].exists)
+  }
+
+  @MainActor
+  func testMergeAllowsTwoWalksButDisablesMixedActivitySelection() {
+    navigateToHomeScreen()
+    for _ in 0..<2 {
+      app.buttons["NewDriveButton"].tap()
+      app.buttons["Start Walk"].tap()
+      app.buttons["FinishDriveButton"].tap()
+    }
+
+    app.buttons["More options"].tap()
+    app.buttons["Select Drives"].tap()
+    app.buttons["Drive row 0"].tap()
+    app.buttons["Drive row 2"].tap()
+    app.buttons["Actions"].tap()
+    XCTAssertFalse(app.buttons["Merge"].isEnabled)
+    app.buttons["Drive row 2"].tap()
+    if app.buttons["Drive row 2"].isSelected {
+      app.buttons["Drive row 2"].tap()
+    }
+    app.buttons["Drive row 1"].tap()
+    app.buttons["Actions"].tap()
+    XCTAssertTrue(app.buttons["Merge"].isEnabled)
+    app.buttons["Merge"].tap()
+
+    XCTAssertTrue(app.navigationBars["Merge Walks"].waitForExistence(timeout: 5))
   }
 
   // MARK: - Helpers

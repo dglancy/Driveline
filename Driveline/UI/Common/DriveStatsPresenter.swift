@@ -30,10 +30,12 @@ struct DriveStatsPresenter {
   var durationValue: String { drive.activeDurationSeconds.localizedHoursMinutesString() }
   var durationUnit: String { String(localized: "active", comment: "Label for the active driving duration stat") }
   var avgSpeedValue: String {
-    Measurement(value: drive.displayAvgSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond).localizedSpeedValueString()
+    guard !drive.isWalk else { return "--" }
+    return Measurement(value: drive.displayAvgSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond).localizedSpeedValueString()
   }
   var avgSpeedUnit: String {
-    Measurement(value: drive.displayAvgSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond).localizedSpeedUnitSymbol()
+    guard !drive.isWalk else { return "" }
+    return Measurement(value: drive.displayAvgSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond).localizedSpeedUnitSymbol()
   }
 
   var startTimeLabel: String {

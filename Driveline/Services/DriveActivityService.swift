@@ -40,7 +40,7 @@ final class DriveActivityService {
       Log.lifecycle.error("Live Activities are disabled — skipping request")
       return
     }
-    let attributes = DriveActivityAttributes(startedAt: drive.startedAt)
+    let attributes = DriveActivityAttributes(startedAt: drive.startedAt, isWalk: drive.isWalk)
     let contentState = DriveActivityAttributes.ContentState(
       startPlaceName: drive.startPlaceName,
       distanceMetres: 0,

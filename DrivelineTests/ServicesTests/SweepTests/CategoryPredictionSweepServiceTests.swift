@@ -30,6 +30,19 @@ final class CategoryPredictionSweepServiceTests: SwiftDataBaseTestCase {
   }
 
   @Test
+  func walkSkipsBothClassificationPaths() async throws {
+    let classifier = MockDriveClassifierService()
+    let service = await makeSweepService(classifierService: classifier)
+    let walk = try insertDrive(status: .finished, category: .walk)
+
+    await service.classify(driveID: walk.persistentModelID)
+    await service.sweep()
+
+    #expect(classifier.classifiedInputs.isEmpty)
+    #expect(walk.category == .walk)
+  }
+
+  @Test
   func sweepReclassifiesDrivesWithOutdatedModelVersion() async throws {
     let mockClassifier = MockDriveClassifierService()
     let service = await makeSweepService(classifierService: mockClassifier)

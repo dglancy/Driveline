@@ -5,7 +5,7 @@
 [![Build & Test](https://github.com/dglancy/Driveline/actions/workflows/ios.yml/badge.svg)](https://github.com/dglancy/Driveline/actions/workflows/ios.yml)
 
 
-A lightweight iOS app that records your drives in the background, then produces exportable maps, videos, and GPX files from each one. Start and finish drives automatically through Shortcuts automations, or use Driveline directly from your car’s CarPlay display.
+A lightweight iOS app that records drives and walks in the background and exports their routes as maps, videos, and GPX files. Start and finish drives automatically through Shortcuts automations, or use Driveline directly from your car’s CarPlay display.
 
 ## Background
 
@@ -15,35 +15,44 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 
 - **Automatic recording** via Apple Shortcuts and App Intents. Set up start and finish actions for Bluetooth or CarPlay connection automations, and Driveline records in the background.
 - **Native CarPlay interface** lets you start and end a drive from the car display and see live distance, driving time, average and top speed, elevation, and GPS accuracy while recording. Location points identify whether they came from the phone or a CarPlay accessory.
-- **Route list** showing all your drives grouped by date, with start and end place names, distance, and duration at a glance.
+- **Manual walk recording** from the Home record menu. Choose **Start Walk**, then tap **Finish Walk** in the app or on the Live Activity.
+- **Route list** showing drives and walks grouped by date, with start and end place names, distance, and duration at a glance. Use **All**, **Drives**, or **Walks** on Home or in the iPhone Duo list panel. Search queries apply within the selected filter.
 - **Duplicate drives** from a finished drive’s detail screen with **Duplicate Drive**, or choose **More → Select Drives**, select one or more drives, and choose **Actions → Duplicate**.
 - **Restore deleted drives** from **More → Bin**. Select one or more drives and tap **Restore** at the bottom to return them to your list. **Empty Bin** permanently removes all drives in the Bin after confirmation.
 - **Route map** that plots the full drive with pinch-to-zoom once a route is finished.
-- **Merge routes** to join two drives end-to-end into a single route, useful when you forget to start recording and pick it up partway through.
-- **Automatic same-day merging** can combine finished drives from the same day after a short grace period, while still allowing a recently finished drive to resume when driving continues.
-- **GPX export** in standard format, compatible with Strava, Komoot, or any other mapping tool that accepts GPX files.
+- **Merge routes** to join two drives or two walks end-to-end. Both recordings must be the same activity type.
+- **Automatic same-day merging** can combine finished drives and finished walks into separate routes. When recent-drive continuation is enabled, merging waits through the grace period.
+- **GPX export** with timestamped track points for mapping tools such as Strava and Komoot or for geotagging photos with ExifTool.
 - **PNG export** that renders a clean map snapshot with the route drawn on it, suitable for sharing.
 - **MP4 video export** animates the journey across an Apple Maps snapshot at 24 fps. Its distance-based cinematic timeline trims stationary time at the beginning and end, compresses stops, and scales longer journeys without imposing a fixed duration cap.
 - **Weather at departure and arrival** fetched via WeatherKit and shown on the drive detail screen, including condition, temperature, and a weather symbol. Apple Weather attribution is displayed as required.
 - **Minimal recording screen** showing elapsed time. There is no live map during recording; see below for why.
-- **Live Activity** on the Lock Screen and Dynamic Island showing elapsed time while a drive is in progress.
-- **Lock Screen controls** let you finish the current drive directly from its Live Activity.
+- **Live Activity** on the Lock Screen and Dynamic Island showing elapsed time during a drive or walk.
+- **Lock Screen controls** let you finish the current drive or walk directly from its Live Activity.
 - **Spotlight search** indexes finished drives outside the Bin so you can find it by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
-- **Shortcuts export action** returns the latest finished drive outside the Bin as a GPX file for saving, sharing, or passing into another automation.
+- **Shortcuts export action** returns the latest finished recording outside the Bin as a GPX file for saving, sharing, or passing into another automation.
 - **Adaptive layouts** support compact and wide windows, including split-screen use and foldable iPhone Duo configurations.
 - **Localized** into US English, British English (also used in Australia and Ireland), French, German, Dutch, and Polish.
+
+## Recording a walk
+
+1. Open the **Record** menu on Home and choose **Start Walk**. If the **Walks** filter shows an empty list, its **Record** button starts a walk directly.
+2. Tap **Finish Walk** in the app or on the Live Activity.
+3. Open the finished walk and export its GPX track. To geotag photos from a camera without GPS, use the track with ExifTool and make sure the camera timestamps align with the phone's clock.
+
+The detail screen shows `--` for average speed and omits Top Speed.
 
 ## Philosophy
 
 Driveline is built in the spirit of the [Unix philosophy](https://en.wikipedia.org/wiki/Unix_philosophy): do one thing well, produce output in standard formats, and let other tools take it from there. Doug McIlroy's [original formulation](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) put it plainly — write programs that do one thing and do it well, and write programs that work together.
 
-The app records drives and exports them. That is all it does. The GPX files it produces are a lingua franca understood by Strava, Komoot, RideWithGPS, QGIS, and dozens of other tools. The Shortcuts integration means Driveline can sit in the middle of a larger automation: a shortcut can start a recording, hand off the resulting export to a cloud-storage action, notify you, or chain into anything else the Shortcuts app supports. The app does not need to know about any of that; it just needs to do its part cleanly.
+The app records drives and walks and exports them. That is all it does. The GPX files it produces are a lingua franca understood by Strava, Komoot, RideWithGPS, QGIS, and dozens of other tools. The Shortcuts integration means Driveline can sit in the middle of a larger automation: a shortcut can start a recording, hand off the resulting export to a cloud-storage action, notify you, or chain into anything else the Shortcuts app supports. The app does not need to know about any of that; it just needs to do its part cleanly.
 
 Eric S. Raymond's [*The Art of Unix Programming*](http://www.catb.org/~esr/writings/taoup/html/ch01s06.html) describes this as the Rule of Modularity and the Rule of Composition — build simple parts connected by clean interfaces, and design programs to be connected with other programs. Driveline tries to follow both.
 
 ## Why no live map during recording?
 
-Driveline is built to run almost entirely in the background. Rendering a live map would require keeping a large coordinate buffer in memory and continuously redrawing the UI, which is not a good trade for a drive that could last several hours. Instead, the app writes GPS points directly to the database as they arrive and renders the full map only after the drive is complete.
+Driveline is built to run almost entirely in the background. Rendering a live map would require keeping a large coordinate buffer in memory and continuously redrawing the UI, which is not a good trade for a drive that could last several hours. Instead, the app writes GPS points directly to the database as they arrive and renders the full map only after the recording is complete.
 
 ## Project structure
 
@@ -125,7 +134,7 @@ Long-running background work (place name and weather backfill, drive category pr
 
 ## Machine Learning
 
-Driveline includes an on-device `DriveCategoryClassifier` CoreML model, used by `DriveClassifierService` to automatically assign each finished drive a category — `none`, `errand`, `urban`, `roadTrip`, `scenic`, or `mixed` — based on 14 computed driving statistics (distance, duration, speed averages and variance, time at high speed, stop counts, sinuosity, bearing change rate, and elevation gain/loss).
+Walks always use the **Walk** category. Driveline uses the on-device `DriveCategoryClassifier` CoreML model through `DriveClassifierService` to assign finished drives a category — `none`, `errand`, `urban`, `roadTrip`, `scenic`, or `mixed` — based on 14 computed driving statistics (distance, duration, speed averages and variance, time at high speed, stop counts, sinuosity, bearing change rate, and elevation gain/loss).
 
 The model is trained using the `DriveCategoryClassifier.mlproj` Create ML project, with training and testing datasets stored as CSV files in `MLTrainingData/`.
 
@@ -185,7 +194,7 @@ The app exposes three actions to the Shortcuts app: `Start drive`, `Finish drive
 
 Note: iOS does not allow apps to create Shortcuts automations on your behalf — they must be set up manually in the Shortcuts app.
 
-`Get latest drive GPX file` can run in the background and returns a file for the most recently finished drive outside the Bin. Follow it with a Save File, Share, or cloud-storage action to build an export workflow.
+`Get latest drive GPX file` can run in the background and returns a file for the most recently finished drive or walk outside the Bin. Follow it with a Save File, Share, or cloud-storage action to build an export workflow.
 
 If your car supports both Bluetooth and CarPlay, you can set up all four automations and they will each fire independently without interfering with each other.
 
@@ -193,7 +202,7 @@ If you stop the car and forget to end the route, Driveline will automatically fi
 
 You can also enable an option in the Settings app that automatically reopens a recently finished route if driving resumes within a short period — useful if you are briefly interrupted and want to keep the drive as a single continuous record.
 
-A separate Settings option automatically merges completed drives from the same day. Driveline waits through the recent-drive grace period before merging so a resumed recording can still reopen the previous drive first.
+The **Automatically Merge Same-Day Drives** setting also applies to walks. Driveline merges each activity type separately. If recent-drive continuation is enabled, Driveline waits through the grace period so it can still reopen a recently finished drive.
 
 ## Bin retention
 
