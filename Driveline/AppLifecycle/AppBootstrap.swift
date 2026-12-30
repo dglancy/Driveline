@@ -17,6 +17,7 @@ enum AppBootstrap {
 
   static func boot() -> AppEnvironment {
     Log.lifecycle.info("App starting")
+    migrateUserPreferences()
     let modelContainer = createModelContainer(inMemoryOnly: Driveline.isUITesting())
     let locationService = setupLocationService()
     let locationDataRecorder = setupLocationDataRecorderService(
@@ -69,6 +70,10 @@ enum AppBootstrap {
   }
 
   // MARK: - Private
+
+  private static func migrateUserPreferences() {
+    UserPreferences().removeLegacyActivityType()
+  }
 
   private static func configureOnboarding(isOnboardingTesting: Bool) {
     guard isOnboardingTesting else { return }

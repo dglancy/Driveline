@@ -18,11 +18,11 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 - **Manual walk recording** from the Home record menu. Choose **Start Walk**, then tap **Finish Walk** in the app or on the Live Activity.
 - **Route list** showing drives and walks grouped by date, with start and end place names, distance, and duration at a glance. Use **All**, **Drives**, or **Walks** on Home or in the iPhone Duo list panel. Search queries apply within the selected filter.
 - **Duplicate drives** from a finished drive’s detail screen with **Duplicate Drive**, or choose **More → Select Drives**, select one or more drives, and choose **Actions → Duplicate**.
-- **Restore deleted drives** from **More → Bin**. Select one or more drives and tap **Restore** at the bottom to return them to your list. **Empty Bin** permanently removes all drives in the Bin after confirmation.
+- **Move drives to the Bin** from the route list or detail screen. To recover them, open **More → Bin**. Select one or more drives and tap **Restore** at the bottom to return them to your list. **Empty Bin** permanently removes all drives in the Bin after confirmation.
 - **Route map** that plots the full drive with pinch-to-zoom once a route is finished.
 - **Merge routes** to join two drives or two walks end-to-end. Both recordings must be the same activity type.
 - **Automatic same-day merging** can combine finished drives and finished walks into separate routes. When recent-drive continuation is enabled, merging waits through the grace period.
-- **GPX export** with timestamped track points for mapping tools such as Strava and Komoot or for geotagging photos with ExifTool.
+- **GPX export** with timestamped track points for mapping tools such as Strava and Komoot or for geotagging photos with ExifTool. Driveline includes the route category in the track’s `<drv:category>` extension.
 - **PNG export** that renders a clean map snapshot with the route drawn on it, suitable for sharing.
 - **MP4 video export** animates the journey across an Apple Maps snapshot at 24 fps. Its distance-based cinematic timeline trims stationary time at the beginning and end, compresses stops, and scales longer journeys without imposing a fixed duration cap.
 - **Weather at departure and arrival** fetched via WeatherKit and shown on the drive detail screen, including condition, temperature, and a weather symbol. Apple Weather attribution is displayed as required.
@@ -110,7 +110,7 @@ Long-running background work (place name and weather backfill, drive category pr
 - SwiftData for persistence (three model types: `Drive`, `Position`, and `Weather`)
 
 **Apple frameworks**
-- CoreLocation with `allowsBackgroundLocationUpdates` and `kCLLocationAccuracyBestForNavigation`, including accessory location-source tracking for CarPlay
+- Core Location streams updates in the background using the automotive navigation configuration for drives and the fitness configuration for walks. It also tracks whether location points came from a CarPlay accessory.
 - MapKit for route rendering and map snapshots on export
 - AVFoundation and Core Video for hardware-efficient HEVC video export
 - WeatherKit for fetching weather conditions at the start and end of each drive
@@ -183,7 +183,7 @@ Run `./build-MLTrainingDataPrepTool.sh` from the repo root to build the tool and
 
 3. Select your development team under **Signing & Capabilities** for the `Driveline` target. The bundle identifier is `com.targatrips.Driveline`; you can change it to match your own prefix if you prefer.
 
-4. Build and run on a connected device. The first launch presents an onboarding flow that walks through location permissions and setting up the two required Shortcuts automations. Follow the steps in the app to grant "Always Allow" location access and create the CarPlay automations.
+4. Build and run on a connected device. The first launch presents an onboarding flow that walks through location permissions and setting up the Shortcuts automations for automatic drive recording. Follow the steps in the app to grant "Always Allow" location access and create the CarPlay automations.
 
 ## Setting up Shortcuts automations
 

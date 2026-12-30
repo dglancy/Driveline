@@ -38,11 +38,10 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
   // MARK: - Lifecycle
 
   init(
-    preferences: UserPreferences = UserPreferences(),
-    streamProvider: (any LocationStreaming)? = nil,
+    streamProvider: any LocationStreaming = LiveLocationStreamProvider(),
     sessionProvider: any BackgroundActivitySessionProviding = SystemBackgroundActivitySessionProvider()
   ) {
-    self.streamProvider = streamProvider ?? LiveLocationStreamProvider(configuration: preferences.activityType.liveConfiguration)
+    self.streamProvider = streamProvider
     self.sessionProvider = sessionProvider
     super.init()
     manager.delegate = self
@@ -60,7 +59,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     manager.requestAlwaysAuthorization()
   }
 
-  func start() {
+  func start(configuration: CLLocationUpdate.LiveConfiguration) {
     guard status != .started else {
       Log.location.info("Monitoring locations already started; ignoring.")
       return
@@ -75,10 +74,11 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     backgroundSession = sessionProvider.begin()
     status = .started
 
+    let locations = streamProvider.locations(configuration: configuration)
     streamTask = Task { @MainActor [weak self] in
       guard let self else { return }
       Log.location.info("Stream task started; awaiting locations")
-      for await location in self.streamProvider.locations() {
+      for await location in locations {
         Log.location.info("Stream task received a location")
         guard self.isUsable(location) else {
           Log.location.info("Location was not usable")

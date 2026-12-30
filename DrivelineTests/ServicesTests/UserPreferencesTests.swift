@@ -40,6 +40,25 @@ struct UserPreferencesTests {
     #expect(UserPreferences(defaults: defaults).binRetention == expected)
   }
 
+  // MARK: - Migration
+
+  @Test func removesLegacyActivityTypeWithoutChangingOtherPreferences() throws {
+    let suiteName = "com.targatrips.Driveline.test-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    defaults.set("fitness", forKey: "ActivityType")
+    defaults.set("7", forKey: "BinRetentionDays")
+    let preferences = UserPreferences(defaults: defaults)
+
+    preferences.removeLegacyActivityType()
+    #expect(defaults.object(forKey: "ActivityType") == nil)
+    #expect(preferences.binRetention == .sevenDays)
+
+    preferences.removeLegacyActivityType()
+    #expect(defaults.object(forKey: "ActivityType") == nil)
+    #expect(preferences.binRetention == .sevenDays)
+  }
+
   // MARK: - Onboarding
 
   @Test func hasCompletedOnboardingDefaultsToFalse() {

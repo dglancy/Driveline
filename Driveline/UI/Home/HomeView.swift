@@ -40,7 +40,6 @@ struct HomeView: View {
   @State private var selectedDriveIDs: Set<UUID> = []
   @State private var mergeSelection: MergeSelection?
   @State private var showingBin = false
-  @State private var showingDeleteConfirmation: Bool = false
   @State private var showingLocationPrimer: Bool = false
   @State private var showingAutomationSetup: Bool = false
   @State private var hasSeenAutomationSetup: Bool = UserPreferences().hasSeenAutomationSetup
@@ -110,12 +109,6 @@ struct HomeView: View {
         isPresented: $showingAutomationSetup,
         hasSeenAutomationSetup: $hasSeenAutomationSetup
       ))
-      .alert(
-        String(localized: "Delete Drives", comment: "Delete confirmation alert title"),
-        isPresented: $showingDeleteConfirmation,
-        actions: deleteConfirmationActions,
-        message: deleteConfirmationMessage
-      )
       .sheet(item: $mergeSelection, content: mergeSheet)
       .sheet(isPresented: $showingBin) { RouteBinView() }
   }
@@ -136,18 +129,6 @@ struct HomeView: View {
         HomeDetailPlaceholderView()
       }
     }
-  }
-
-  @ViewBuilder
-  private func deleteConfirmationActions() -> some View {
-      Button.delete {
-        deleteSelectedDrives()
-      }
-      Button.cancel()
-  }
-
-  private func deleteConfirmationMessage() -> some View {
-    Text(HomePresenter.deleteConfirmationMessage(selectedDrives.count))
   }
 
   private func mergeSheet(selection: MergeSelection) -> some View {
@@ -264,7 +245,7 @@ struct HomeView: View {
           onMerge: triggerMerge,
           hasMixedActivityTypes: hasMixedActivitySelection,
           onDuplicate: duplicateSelectedDrives,
-          onDelete: { showingDeleteConfirmation = true }
+          onDelete: deleteSelectedDrives
         )
       }
     }

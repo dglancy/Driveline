@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import CoreLocation
 
 // MARK: - UserPreferences
 
@@ -43,13 +42,13 @@ struct UserPreferences {
     self.defaults = defaults
   }
 
-  // MARK: - Computed Properties
+  // MARK: - Migration
 
-  var activityType: CLActivityType {
-    let rawValue = defaults.string(forKey: Keys.activityType) ?? ActivityTypeSetting.default.rawValue
-    Log.settings.debug("Location activity type set to \"\(rawValue)\" from user settings")
-    return CLActivityType(fromSettings: rawValue)
+  func removeLegacyActivityType() {
+    defaults.removeObject(forKey: "ActivityType")
   }
+
+  // MARK: - Computed Properties
 
   var exportMapSize: CGSize {
     let rawValue = defaults.string(forKey: Keys.exportMapSize) ?? "high2"
@@ -128,7 +127,6 @@ struct UserPreferences {
 
 private extension UserPreferences {
   enum Keys {
-    static let activityType = "ActivityType"
     static let exportMapSize = "ExportMapSize"
     static let alwaysUseLightMapAppearance = "AlwaysUseLightMapAppearance"
     static let driveWidth = "DriveWidth"

@@ -1,20 +1,8 @@
-/* Picker title */
-"Activity" = "Activity";
-
-/* Group title */
-"Activity Type" = "Activity Type";
-
 /* Map appearance */
 "Always Use Light Map Appearance" = "Always Use Light Map Appearance";
 
-/* Picker options */
-"Automatic" = "Automatic";
-
 /* (No Comment) */
 "Automatically Merge Same-Day Drives" = "Automatically Merge Same-Day Drives";
-
-/* (No Comment) */
-"Automotive" = "Automotive";
 
 /* Recording */
 "Continue Drive If Recently Finished" = "Continue Drive If Recently Finished";
@@ -24,12 +12,6 @@
 
 /* Export route width */
 "Export Route Width" = "Export Route Width";
-
-/* (No Comment) */
-"Fitness" = "Fitness";
-
-/* (No Comment) */
-"Flight" = "Flight";
 
 /* (No Comment) */
 "Full HD (1920×1080)" = "Full HD (1920×1080)";
@@ -50,14 +32,10 @@
 "Medium (1024×768)" = "Medium (1024×768)";
 
 /* (No Comment) */
-"Other" = "Other";
-
-/* (No Comment) */
 "Thick" = "Thick";
 
 /* (No Comment) */
 "Thin" = "Thin";
-
 
 "Remove items from the Bin after" = "Remove items from the Bin after";
 "1 Day" = "1 Day";

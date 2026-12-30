@@ -25,7 +25,7 @@ struct LocationServiceTests {
 
     #expect(service.status == .stopped)
 
-    service.start()
+    service.start(configuration: .automotiveNavigation)
     #expect(service.status == .started)
     #expect(sessionProvider.beginCallCount == 1)
 
@@ -48,7 +48,7 @@ struct LocationServiceTests {
       course: 0, courseAccuracy: 1, speed: 10, speedAccuracy: 0.5, timestamp: Date()
     )
 
-    service.start()
+    service.start(configuration: .automotiveNavigation)
     streamProvider.send(validLocation)
     try await Task.sleep(for: .milliseconds(200))
 
@@ -72,7 +72,7 @@ struct LocationServiceTests {
       course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
     )
 
-    service.start()
+    service.start(configuration: .automotiveNavigation)
     streamProvider.send(staleLocation)
     try await Task.sleep(for: .milliseconds(200))
 
@@ -95,7 +95,7 @@ struct LocationServiceTests {
       course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
     )
 
-    service.start()
+    service.start(configuration: .automotiveNavigation)
     streamProvider.send(poorLocation)
     try await Task.sleep(for: .milliseconds(200))
 
@@ -119,7 +119,7 @@ struct LocationServiceTests {
       course: 0, courseAccuracy: 1, speed: 10, speedAccuracy: 0.5, timestamp: staleTimestamp
     )
 
-    service.start()
+    service.start(configuration: .automotiveNavigation)
     streamProvider.send(staleLocation)
     try await Task.sleep(for: .milliseconds(200))
 

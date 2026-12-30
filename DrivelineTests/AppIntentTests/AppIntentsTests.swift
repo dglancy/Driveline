@@ -109,7 +109,7 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
 
   @Test
   func routeIntentsDefaultToAnAutomaticDrive() async throws {
-    var start = StartDriveIntent()
+    let start = StartDriveIntent()
     start.routeType = nil
     _ = try await start.perform()
 
@@ -117,7 +117,7 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
     #expect(!route.isWalk)
     #expect(route.trigger == .automatic)
 
-    var finish = FinishDriveIntent()
+    let finish = FinishDriveIntent()
     finish.routeType = nil
     _ = try await finish.perform()
     #expect(!driveService.isRecording)
@@ -126,7 +126,7 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
 
   @Test
   func routeIntentsRecordAWalkWithoutDriveAutomationsInterruptingIt() async throws {
-    var start = StartDriveIntent()
+    let start = StartDriveIntent()
     start.routeType = .walk
     _ = try await start.perform()
 
@@ -139,7 +139,7 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
     #expect(driveService.drive?.id == route.id)
     #expect(driveService.isRecording)
 
-    var finish = FinishDriveIntent()
+    let finish = FinishDriveIntent()
     finish.routeType = .walk
     _ = try await finish.perform()
     #expect(!driveService.isRecording)
@@ -150,7 +150,7 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
   @Test
   func finishWalkSelectionLeavesAnActiveDriveRecording() async throws {
     driveService.startDrive()
-    var finish = FinishDriveIntent()
+    let finish = FinishDriveIntent()
     finish.routeType = .walk
     _ = try await finish.perform()
     #expect(driveService.isRecording)

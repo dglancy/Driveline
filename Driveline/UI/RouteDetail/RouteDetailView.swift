@@ -17,7 +17,6 @@ struct RouteDetailView: View {
 
   @State private var routeState: RouteDetailState
   @State private var showingFullScreenMap = false
-  @State private var showingDeleteConfirmation = false
   @State private var showingEditDrive = false
 
   private let renameDriveTip = EditDriveTip()
@@ -95,7 +94,7 @@ struct RouteDetailView: View {
             showingEditDrive = true
           },
           onDuplicate: duplicateDrive,
-          onDelete: { showingDeleteConfirmation = true },
+          onDelete: deleteDrive,
           onShowFullScreenMap: showFullScreenMap
         )
     }
@@ -109,20 +108,6 @@ struct RouteDetailView: View {
     }
     .onChange(of: showingFullScreenMap, initial: false) { _, isPresented in
       onFullScreenMapPresentationChanged?(isPresented)
-    }
-    .alert(
-      String(localized: "Delete Drive", comment: "Delete confirmation alert title"),
-      isPresented: $showingDeleteConfirmation
-    ) {
-      Button.delete {
-        let id = routeState.drive.persistentModelID
-        Task {
-          if await driveBinService.moveToBin([id]) { close() }
-        }
-      }
-      Button.cancel()
-    } message: {
-      Text(String(localized: "This drive will move to the Bin, where you can restore it.", comment: "Delete drive confirmation message"))
     }
     .sheet(isPresented: $showingEditDrive) {
       EditRouteView(route: routeState.drive)
@@ -146,6 +131,13 @@ struct RouteDetailView: View {
     guard let copy = RouteDuplication.duplicate(routeState.drive, in: modelContext) else { return }
     Task { await spotlightIndexingService.indexDrive(copy) }
     close()
+  }
+
+  private func deleteDrive() {
+    let id = routeState.drive.persistentModelID
+    Task {
+      if await driveBinService.moveToBin([id]) { close() }
+    }
   }
 
   private func close() {

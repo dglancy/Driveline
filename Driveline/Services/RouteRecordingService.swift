@@ -181,7 +181,7 @@ final class RouteRecordingService {
   }
 
   private func beginTracking(_ route: Route) {
-    locationService.start()
+    locationService.start(configuration: route.isWalk ? .fitness : .automotiveNavigation)
 
     liveActivityCancellable = locationService.locationPublisher
       .sink { [weak self] _ in

@@ -1,16 +1,3 @@
-/* Group title */
-"Activity Type" = "Activiteitstype";
-
-/* Picker title */
-"Activity" = "Activiteit";
-
-/* Picker options */
-"Automatic" = "Automatisch";
-"Automotive" = "Voertuig";
-"Fitness" = "Fitness";
-"Flight" = "Vlucht";
-"Other" = "Anders";
-
 /* Export map size */
 "Export Map Size" = "Kaartgrootte exporteren";
 "Low (800×600)" = "Laag (800×600)";
