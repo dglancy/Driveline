@@ -1,5 +1,5 @@
 //
-//  ExportDriveFileNamingServiceTests.swift
+//  ExportRouteFileNamingServiceTests.swift
 //  DrivelineTests
 //
 //  Created by Damien Glancy on 31/05/2026.
@@ -9,27 +9,27 @@
 import Foundation
 import Testing
 
-@Suite("ExportDriveFileNamingService")
+@Suite("ExportRouteFileNamingService")
 @MainActor
-final class ExportDriveFileNamingServiceTests: SwiftDataBaseTestCase {
+final class ExportRouteFileNamingServiceTests: SwiftDataBaseTestCase {
 
   // MARK: - File extension
 
   @Test
   func gpxFileURLHasCorrectExtension() {
-    let url = ExportDriveFileNamingService.fileURL(for: makeDrive(), type: .gpx)
+    let url = ExportRouteFileNamingService.fileURL(for: makeDrive(), type: .gpx)
     #expect(url.pathExtension == "gpx")
   }
 
   @Test
   func pngFileURLHasCorrectExtension() {
-    let url = ExportDriveFileNamingService.fileURL(for: makeDrive(), type: .png)
+    let url = ExportRouteFileNamingService.fileURL(for: makeDrive(), type: .png)
     #expect(url.pathExtension == "png")
   }
 
   @Test
   func mp4FileURLHasCorrectExtension() {
-    let url = ExportDriveFileNamingService.fileURL(for: makeDrive(), type: .mp4)
+    let url = ExportRouteFileNamingService.fileURL(for: makeDrive(), type: .mp4)
     #expect(url.pathExtension == "mp4")
   }
 
@@ -38,8 +38,8 @@ final class ExportDriveFileNamingServiceTests: SwiftDataBaseTestCase {
   @Test
   func filenamePrefixMatchesFormattedStartedAt() {
     let drive = makeDrive()
-    let expectedPrefix = ExportDriveFileNamingService.startedAtFormatter.string(from: drive.startedAt)
-    let url = ExportDriveFileNamingService.fileURL(for: drive, type: .gpx)
+    let expectedPrefix = ExportRouteFileNamingService.startedAtFormatter.string(from: drive.startedAt)
+    let url = ExportRouteFileNamingService.fileURL(for: drive, type: .gpx)
     #expect(url.lastPathComponent.hasPrefix(expectedPrefix))
   }
 
@@ -51,15 +51,15 @@ final class ExportDriveFileNamingServiceTests: SwiftDataBaseTestCase {
     germanFormatter.timeZone = .current
     germanFormatter.locale = Locale(identifier: "de_DE")
     #expect(germanFormatter.string(from: drive.startedAt).contains("Mai"))
-    let formatted = ExportDriveFileNamingService.startedAtFormatter.string(from: drive.startedAt)
+    let formatted = ExportRouteFileNamingService.startedAtFormatter.string(from: drive.startedAt)
     #expect(formatted.contains("May"))
   }
 
   @Test
   func filenamesForSameDriveDifferOnlyByExtension() {
     let drive = makeDrive()
-    let gpxURL = ExportDriveFileNamingService.fileURL(for: drive, type: .gpx)
-    let pngURL = ExportDriveFileNamingService.fileURL(for: drive, type: .png)
+    let gpxURL = ExportRouteFileNamingService.fileURL(for: drive, type: .gpx)
+    let pngURL = ExportRouteFileNamingService.fileURL(for: drive, type: .png)
     #expect(gpxURL.deletingPathExtension().lastPathComponent == pngURL.deletingPathExtension().lastPathComponent)
   }
 
@@ -67,7 +67,7 @@ final class ExportDriveFileNamingServiceTests: SwiftDataBaseTestCase {
 
   @Test
   func fileURLIsInTemporaryDirectory() {
-    let url = ExportDriveFileNamingService.fileURL(for: makeDrive(), type: .gpx)
+    let url = ExportRouteFileNamingService.fileURL(for: makeDrive(), type: .gpx)
     #expect(url.path.hasPrefix(FileManager.default.temporaryDirectory.path))
   }
 
@@ -76,15 +76,15 @@ final class ExportDriveFileNamingServiceTests: SwiftDataBaseTestCase {
   @Test
   func filenameIncludesDisplayNameAfterDate() {
     let drive = makeDrive()
-    let datePart = ExportDriveFileNamingService.startedAtFormatter.string(from: drive.startedAt)
-    let url = ExportDriveFileNamingService.fileURL(for: drive, type: .gpx)
+    let datePart = ExportRouteFileNamingService.startedAtFormatter.string(from: drive.startedAt)
+    let url = ExportRouteFileNamingService.fileURL(for: drive, type: .gpx)
     #expect(url.deletingPathExtension().lastPathComponent == "\(datePart) - Test Drive")
   }
 
   @Test
   func filenameSanitizesReservedCharactersInDisplayName() {
     let drive = makeDrive(name: "Home / Work: A *Quick* Trip?")
-    let url = ExportDriveFileNamingService.fileURL(for: drive, type: .gpx)
+    let url = ExportRouteFileNamingService.fileURL(for: drive, type: .gpx)
     let name = url.deletingPathExtension().lastPathComponent
     let reserved = CharacterSet(charactersIn: "/\\:*?\"<>|→")
     #expect(name.unicodeScalars.allSatisfy { !reserved.contains($0) })
@@ -96,7 +96,7 @@ final class ExportDriveFileNamingServiceTests: SwiftDataBaseTestCase {
     let drive = makeDrive(name: nil)
     drive.startPlaceName = "Home"
     drive.endPlaceName = "Work"
-    let url = ExportDriveFileNamingService.fileURL(for: drive, type: .gpx)
+    let url = ExportRouteFileNamingService.fileURL(for: drive, type: .gpx)
     let name = url.deletingPathExtension().lastPathComponent
     #expect(!name.contains("→"))
     #expect(name.hasSuffix("Home - Work"))
@@ -105,7 +105,7 @@ final class ExportDriveFileNamingServiceTests: SwiftDataBaseTestCase {
   @Test
   func filenameTruncatesLongDisplayNames() {
     let drive = makeDrive(name: String(repeating: "a", count: 200))
-    let url = ExportDriveFileNamingService.fileURL(for: drive, type: .gpx)
+    let url = ExportRouteFileNamingService.fileURL(for: drive, type: .gpx)
     let namePart = url.deletingPathExtension().lastPathComponent
       .components(separatedBy: " - ")
       .last ?? ""

@@ -24,7 +24,7 @@ final class DriveClassifierServiceTests: SwiftDataBaseTestCase {
     context!.insert(drive)
     try context!.save()
 
-    let category = service.classify(DriveClassificationInput(drive: drive))
+    let category = service.classify(DriveClassificationInput(route: drive))
 
     #expect(category != .none)
   }
@@ -38,7 +38,7 @@ final class DriveClassifierServiceTests: SwiftDataBaseTestCase {
     context!.insert(drive)
     try context!.save()
 
-    _ = service.classify(DriveClassificationInput(drive: drive))
+    _ = service.classify(DriveClassificationInput(route: drive))
 
     #expect(drive.category == .none)
   }

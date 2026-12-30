@@ -34,8 +34,8 @@ class SwiftDataBaseTestCase {
     return try context!.fetchCount(descriptor)
   }
 
-  func reload(_ drive: Drive) throws -> Drive {
-    let driveID = drive.id
+  func reload(_ route: Drive) throws -> Drive {
+    let driveID = route.id
     let descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.id == driveID })
     guard let reloaded = try ModelContext(container!).fetch(descriptor).first else {
       throw TestError.driveNotFound
@@ -43,10 +43,10 @@ class SwiftDataBaseTestCase {
     return reloaded
   }
 
-  func reload(_ drive: Drive, until predicate: (Drive) -> Bool, timeout: Duration = .seconds(30)) async throws -> Drive {
+  func reload(_ route: Drive, until predicate: (Drive) -> Bool, timeout: Duration = .seconds(30)) async throws -> Drive {
     let deadline = ContinuousClock.now + timeout
     while true {
-      let reloaded = try reload(drive)
+      let reloaded = try reload(route)
       if predicate(reloaded) || ContinuousClock.now >= deadline {
         return reloaded
       }

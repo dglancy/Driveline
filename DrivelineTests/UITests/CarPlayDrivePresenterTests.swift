@@ -16,12 +16,12 @@ struct CarPlayDrivePresenterTests {
 
     @Test
     func idleAndFinishedDrivesDoNotShowRecordingStats() {
-        let idle = CarPlayDrivePresenter(drive: nil)
+        let idle = CarPlayDrivePresenter(route: nil)
         #expect(!idle.isRecording)
         #expect(idle.items.count == 1)
         let drive = Drive()
         drive.status = .finished
-        #expect(CarPlayDrivePresenter(drive: drive).items == idle.items)
+        #expect(CarPlayDrivePresenter(route: drive).items == idle.items)
     }
 
     @Test
@@ -35,7 +35,7 @@ struct CarPlayDrivePresenterTests {
             position(at: now.addingTimeInterval(-20), altitude: 100),
             position(at: now.addingTimeInterval(-10), altitude: 120)
         ]
-        let presenter = CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_IE"))
+        let presenter = CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_IE"))
         #expect(presenter.isRecording)
         #expect(presenter.items.count == 8)
         #expect(presenter.items[0].detail.contains("12.0"))
@@ -52,13 +52,13 @@ struct CarPlayDrivePresenterTests {
     func missingOrInvalidGPSDataUsesPlaceholders() {
         let now = Date()
         let drive = Drive()
-        var presenter = CarPlayDrivePresenter(drive: drive, now: now)
+        var presenter = CarPlayDrivePresenter(route: drive, now: now)
         #expect(presenter.items.suffix(4).allSatisfy { $0.detail == Constants.App.dashString })
         let invalid = position(at: now, altitude: 100)
         invalid.verticalAccuracy = -1
         invalid.horizontalAccuracy = -1
         drive.positions = [invalid]
-        presenter = CarPlayDrivePresenter(drive: drive, now: now)
+        presenter = CarPlayDrivePresenter(route: drive, now: now)
         #expect(presenter.items.suffix(4).allSatisfy { $0.detail == Constants.App.dashString })
     }
 
@@ -67,7 +67,7 @@ struct CarPlayDrivePresenterTests {
         let now = Date()
         let drive = Drive()
         drive.positions = [position(at: now.addingTimeInterval(-3600), altitude: 100)]
-        #expect(CarPlayDrivePresenter(drive: drive, now: now).items[7].detail == Constants.App.dashString)
+        #expect(CarPlayDrivePresenter(route: drive, now: now).items[7].detail == Constants.App.dashString)
     }
 
     @Test
@@ -77,7 +77,7 @@ struct CarPlayDrivePresenterTests {
         drive.startedAt = now.addingTimeInterval(-3600)
         drive.accumulatedDistanceMetres = 1609.344
         drive.positions = [position(at: now, altitude: 30.48)]
-        let presenter = CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_US"))
+        let presenter = CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_US"))
         #expect(presenter.items[0].detail.contains("mi"))
         #expect(presenter.items[2].detail.contains("mph"))
         #expect(presenter.items[4].detail == "100 ft")
@@ -89,7 +89,7 @@ struct CarPlayDrivePresenterTests {
         let drive = Drive()
         drive.startedAt = now.addingTimeInterval(60)
         drive.accumulatedDistanceMetres = 100
-        let presenter = CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_IE"))
+        let presenter = CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_IE"))
         #expect(presenter.items[1].detail == TimeInterval(0).elapsedTimeString())
         #expect(presenter.items[2].detail == "0 km/h")
     }
@@ -105,8 +105,8 @@ struct CarPlayDrivePresenterTests {
         let invalid = position(at: now.addingTimeInterval(-20), altitude: 0)
         invalid.speed = -1
         drive.positions = [slow, invalid, fast]
-        let metric = CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_IE"))
-        let imperial = CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_US"))
+        let metric = CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_IE"))
+        let imperial = CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_US"))
         #expect(metric.items[3].title == String(localized: "Top speed"))
         #expect(metric.items[2].symbolName == "speedometer")
         #expect(metric.items[3].symbolName == "flag.pattern.checkered")
@@ -114,9 +114,9 @@ struct CarPlayDrivePresenterTests {
         #expect(imperial.items[3].detail == "45 mph")
         #expect(metric.items[5].title == String(localized: "Ascended"))
         drive.positions = [invalid]
-        #expect(CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_IE")).items[3].detail == "0 km/h")
+        #expect(CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_IE")).items[3].detail == "0 km/h")
         drive.positions = []
-        #expect(CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_IE")).items[3].detail == "0 km/h")
+        #expect(CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_IE")).items[3].detail == "0 km/h")
     }
 
     @Test
@@ -133,17 +133,17 @@ struct CarPlayDrivePresenterTests {
             invalid,
             position(at: now, altitude: 0)
         ]
-        let metric = CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_IE"))
-        let imperial = CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_US"))
+        let metric = CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_IE"))
+        let imperial = CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_US"))
         #expect(metric.items[6].detail == "61 m")
         #expect(imperial.items[6].detail == "200 ft")
         drive.positions = [position(at: now, altitude: 100)]
-        #expect(CarPlayDrivePresenter(drive: drive, now: now, locale: Locale(identifier: "en_IE")).items[6].detail == "0 m")
+        #expect(CarPlayDrivePresenter(route: drive, now: now, locale: Locale(identifier: "en_IE")).items[6].detail == "0 m")
     }
 
     @Test
     func relatedStatsShareColorGroups() {
-        let presenter = CarPlayDrivePresenter(drive: Drive())
+        let presenter = CarPlayDrivePresenter(route: Drive())
         #expect(presenter.items.map(\.group) == [
             .journey, .journey, .speed, .speed, .elevation, .elevation, .elevation, .location
         ])

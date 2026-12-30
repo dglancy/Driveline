@@ -1,5 +1,5 @@
 //
-//  ExportDriveGPXTests.swift
+//  ExportRouteGPXTests.swift
 //  DrivelineTests
 //
 //  Created by Damien Glancy on 31/05/2026.
@@ -9,9 +9,9 @@
 import Foundation
 import Testing
 
-@Suite("ExportDriveGPX")
+@Suite("ExportRouteGPX")
 @MainActor
-final class ExportDriveGPXTests: SwiftDataBaseTestCase {
+final class ExportRouteGPXTests: SwiftDataBaseTestCase {
 
   // MARK: - Error descriptions
 
@@ -34,7 +34,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
     let drive = Drive(name: "Empty Drive")
 
     await #expect(throws: ExportError.emptyDrive) {
-      _ = try await ExportDriveGPX().export(drive: drive)
+      _ = try await ExportRouteGPX().export(route: drive)
     }
   }
 
@@ -44,7 +44,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func createsGPXFileAtReturnedURL() async throws {
     let drive = driveWithOnePosition()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     #expect(FileManager.default.fileExists(atPath: outputURL.path))
@@ -55,7 +55,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
     let walk = driveWithOnePosition()
     walk.category = .walk
     let position = try #require(walk.orderedPositions.first)
-    let outputURL = try await ExportDriveGPX().export(drive: walk)
+    let outputURL = try await ExportRouteGPX().export(route: walk)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -68,7 +68,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileRemainsAccessibleWhileDeviceIsLocked() async throws {
     let drive = driveWithOnePosition()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let values = try outputURL.resourceValues(forKeys: [.fileProtectionKey])
@@ -79,7 +79,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileIsNonEmpty() async throws {
     let drive = driveWithOnePosition()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let data = try Data(contentsOf: outputURL)
@@ -90,7 +90,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileIsValidXML() async throws {
     let drive = driveWithOnePosition()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -101,7 +101,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileContainsTrackPointElements() async throws {
     let drive = driveWithOnePosition()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -125,7 +125,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
     )
     drive.positions = (drive.positions ?? []) + [position]
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -153,7 +153,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
       drive.positions = (drive.positions ?? []) + [position]
     }
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -172,7 +172,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
     ]
     drive.positions = positions
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -190,7 +190,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
     ]
     drive.positions = positions
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -201,7 +201,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxURLExtensionIsGpx() async throws {
     let drive = driveWithOnePosition()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     #expect(outputURL.pathExtension == "gpx")
@@ -210,10 +210,10 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   @Test
   func subsequentExportsOverwritePreviousFile() async throws {
     let drive = driveWithOnePosition()
-    let service = ExportDriveGPX()
+    let service = ExportRouteGPX()
 
-    let firstURL = try await service.export(drive: drive)
-    let secondURL = try await service.export(drive: drive)
+    let firstURL = try await service.export(route: drive)
+    let secondURL = try await service.export(route: drive)
     defer {
       try? FileManager.default.removeItem(at: firstURL)
     }
@@ -228,7 +228,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileDeclaresCustomNamespaces() async throws {
     let drive = driveWithOnePosition()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -240,7 +240,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileWritesPerPointSpeedInGpxtpxNamespace() async throws {
     let drive = driveWithOnePosition()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -255,7 +255,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileContainsStatsBlock() async throws {
     let drive = driveWithMultiplePositions()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -267,7 +267,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileContainsAllStatElements() async throws {
     let drive = driveWithMultiplePositions()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -298,7 +298,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
     drive.startedAt = Date(timeIntervalSinceReferenceDate: 0)
     drive.endedAt = Date(timeIntervalSinceReferenceDate: 40)
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -309,7 +309,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxStatsUseLocaleIndependentDecimalSeparator() async throws {
     let drive = driveWithMultiplePositions()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -330,7 +330,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
       arrivalTemperatureCelsius: 16.2
     )
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -348,7 +348,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   func gpxFileOmitsWeatherBlockWhenNoWeatherData() async throws {
     let drive = driveWithMultiplePositions()
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -366,7 +366,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
       arrivalTemperatureCelsius: 12
     )
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -387,7 +387,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
       arrivalTemperatureCelsius: 1234.5
     )
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -412,7 +412,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
     )
     drive.positions = (drive.positions ?? []) + [position]
 
-    let outputURL = try await ExportDriveGPX().export(drive: drive)
+    let outputURL = try await ExportRouteGPX().export(route: drive)
     defer { try? FileManager.default.removeItem(at: outputURL) }
 
     let content = try String(contentsOf: outputURL, encoding: .utf8)
@@ -448,7 +448,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   }
 
   private func attachWeather(
-    to drive: Drive,
+    to route: Drive,
     departureDescription: String,
     departureTemperatureCelsius: Double,
     arrivalDescription: String,
@@ -466,7 +466,7 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
       symbolName: "sun.max",
       type: .end
     )
-    drive.weatherReadings = (drive.weatherReadings ?? []) + [startWeather, endWeather]
+    route.weatherReadings = (route.weatherReadings ?? []) + [startWeather, endWeather]
   }
 
   private func driveWithOnePosition() -> Drive {

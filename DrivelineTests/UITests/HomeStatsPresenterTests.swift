@@ -17,14 +17,14 @@ struct HomeStatsPresenterTests {
 
   @Test
   func driveCountPassesThroughStats() {
-    let stats = DriveStats(drives: [makeDrive(daysAgo: 0), makeDrive(daysAgo: 1)])
+    let stats = RouteStats(routes: [makeDrive(daysAgo: 0), makeDrive(daysAgo: 1)])
     let presenter = HomeStatsPresenter(stats: stats)
     #expect(presenter.driveCount == 2)
   }
 
   @Test
   func distanceUnitMatchesLocale() {
-    let stats = DriveStats(drives: [makeDrive(daysAgo: 0)])
+    let stats = RouteStats(routes: [makeDrive(daysAgo: 0)])
     let presenter = HomeStatsPresenter(stats: stats)
     let expected = Measurement(value: 0.0, unit: UnitLength.meters).localizedDistanceUnitSymbol()
     #expect(presenter.distanceUnit == expected)
@@ -36,7 +36,7 @@ struct HomeStatsPresenterTests {
     drive.status = .finished
     drive.endedAt = drive.startedAt.addingTimeInterval(600)
     drive.accumulatedDistanceMetres = 12_345
-    let presenter = HomeStatsPresenter(stats: DriveStats(drives: [drive]))
+    let presenter = HomeStatsPresenter(stats: RouteStats(routes: [drive]))
     let expected = Measurement(value: 12_345, unit: UnitLength.meters).localizedDistanceValueString()
     #expect(presenter.distanceValue == expected)
   }

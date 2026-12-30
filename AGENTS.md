@@ -40,12 +40,12 @@ types for all formatted output and pass the resulting strings into subviews as p
 `String` or `String?` parameters.
 
 Presenter types in this project:
-- `DriveStatsPresenter(drive:)` — formats per-drive distance, duration, speed, time.
-- `DriveRowDisplay` — formatted strings for a single list row.
-- `DriveDetailPresenter(drive:)` — formats all strings for the drive detail screen.
+- `RouteStatsPresenter(route:)` — formats route distance, duration, speed, time.
+- `RouteRowDisplay` — formatted strings for a single list row.
+- `RouteDetailPresenter(route:)` — formats all strings for the route detail screen.
 - `HomePresenter` — static label and confirmation-message strings for the home screen.
 - `RecordingStatsPresenter(driveService:)` — snapshots and formats live recording stats.
-- `MergeDrivesPresenter(drives:)` — formats merge-preview strings and combined totals.
+- `MergeRoutesPresenter(routes:)` — formats merge-preview strings and combined totals.
 
 ### Extracted subviews
 
@@ -58,15 +58,15 @@ file — they don't count toward the parent type's body length.
 
 ### When to extract a separate `@Observable` object
 
-Name these view-state objects with a `State` suffix (e.g. `DriveDetailState`,
-`FullScreenMapState`, `MergeDrivesState`), and name the property that holds them with a
-matching `State` suffix (e.g. `driveState`, `mapState`, `mergeState`). Reserve the `Model`
+Name these view-state objects with a `State` suffix (e.g. `RouteDetailState`,
+`FullScreenMapState`, `MergeRoutesState`), and name the property that holds them with a
+matching `State` suffix (e.g. `routeState`, `mapState`, `mergeState`). Reserve the `Model`
 suffix for actual SwiftData `@Model` data types — never for `@Observable` view state.
 
 Extract a `@MainActor @Observable final class` when one or more of the following apply:
 
 1. **Async state that changes independently of the view's inputs** — an ongoing async
-   task, live timer, or streaming location updates (e.g. `DriveDetailState`,
+   task, live timer, or streaming location updates (e.g. `RouteDetailState`,
    `FullScreenMapState`).
 2. **State shared across multiple views** that are not in a direct parent-child
    relationship.
@@ -81,8 +81,8 @@ be read inside `init`. Pass `modelContainer` as an `init` parameter and store th
 in `@State`:
 
 ```swift
-init(drive: Drive, modelContainer: ModelContainer) {
-  _driveState = State(initialValue: DriveDetailState(drive: drive, modelContainer: modelContainer))
+init(route: Route, modelContainer: ModelContainer) {
+  _routeState = State(initialValue: RouteDetailState(route: route, modelContainer: modelContainer))
 }
 ```
 
@@ -97,7 +97,7 @@ Test these with plain inputs — no View or SwiftData container needed.
 Use a caseless `enum` (not a `struct`) for namespaces of static functions — it is
 uninhabitable by design, making it clear the type is not meant to be instantiated.
 
-Examples: `DriveSectionBuilder`, `DriveStats`, `DriveEditor`, `DriveDeletion`.
+Examples: `RouteSectionBuilder`, `RouteStats`, `RouteEditor`, `RouteDeletion`.
 
 ---
 

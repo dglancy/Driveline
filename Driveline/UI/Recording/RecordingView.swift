@@ -12,7 +12,7 @@ struct RecordingView: View {
 
   // MARK: - Properties
 
-  @Environment(DriveRecordingService.self) private var driveService
+  @Environment(RouteRecordingService.self) private var driveService
 
   // MARK: - Body
 
@@ -269,12 +269,12 @@ private struct StatColumn: View {
   let container = PreviewSampleData.previewContainer()
   let locationService = LocationService()
   let locationDataRecorder = LocationDataRecorderService(locationService: locationService, modelContext: container.mainContext)
-  let drive = Drive(name: "Morning Drive", trigger: .automatic)
-  let driveService = DriveRecordingService(
+  let drive = Route(name: "Morning Drive", trigger: .automatic)
+  let driveService = RouteRecordingService(
     modelContext: container.mainContext,
     locationService: locationService,
     locationDataRecorder: locationDataRecorder,
-    initialDrive: drive
+    initialRoute: drive
   )
   RecordingView()
     .modelContainer(container)

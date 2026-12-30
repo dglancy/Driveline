@@ -14,11 +14,11 @@ struct AppEnvironment {
 
   let modelContainer: ModelContainer
   let locationService: LocationService
-  let driveService: DriveRecordingService
+  let driveService: RouteRecordingService
   let placeNameSweepService: PlaceNameSweepService
   let weatherSweepService: WeatherSweepService
   let categoryPredictionSweepService: CategoryPredictionSweepService
   let spotlightIndexingService: SpotlightIndexingService
-  let driveBinService: DriveBinService
+  let driveBinService: RouteBinService
   let metricKitService: MetricKitService
 }

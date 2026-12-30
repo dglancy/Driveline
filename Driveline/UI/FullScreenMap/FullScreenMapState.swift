@@ -18,7 +18,7 @@ final class FullScreenMapState {
 
   // MARK: - Properties
 
-  @ObservationIgnored let drive: Drive
+  @ObservationIgnored let drive: Route
   @ObservationIgnored private let modelContainer: ModelContainer
   @ObservationIgnored private var didLoadRoute = false
 
@@ -27,8 +27,8 @@ final class FullScreenMapState {
 
   // MARK: - Lifecycle
 
-  init(drive: Drive, modelContainer: ModelContainer) {
-    self.drive = drive
+  init(route: Route, modelContainer: ModelContainer) {
+    self.drive = route
     self.modelContainer = modelContainer
   }
 
@@ -37,7 +37,7 @@ final class FullScreenMapState {
   func loadRoute() async {
     guard !didLoadRoute else { return }
     didLoadRoute = true
-    let loader = DrivePositionsLoader(modelContainer: modelContainer)
+    let loader = RoutePositionsLoader(modelContainer: modelContainer)
     let segments = await loader.simplifiedCoordinates(forDriveID: drive.id, toleranceMeters: 5)
     coordinateSegments = segments
     cameraPosition = .fit(to: segments, paddingMultiplier: 2.0)

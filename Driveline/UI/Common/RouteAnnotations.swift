@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct DriveStartAnnotation: View {
+struct RouteStartAnnotation: View {
 
   // MARK: - Body
 
@@ -21,7 +21,7 @@ struct DriveStartAnnotation: View {
   }
 }
 
-struct DriveEndAnnotation: View {
+struct RouteEndAnnotation: View {
 
   // MARK: - Body
 

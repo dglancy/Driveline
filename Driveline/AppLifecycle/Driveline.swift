@@ -15,7 +15,7 @@ struct Driveline: App {
   // MARK: - Properties
 
   @State private var locationService: LocationService
-  @State private var driveService: DriveRecordingService
+  @State private var driveService: RouteRecordingService
   @State private var placeNameSweepService: PlaceNameSweepService
   @State private var weatherSweepService: WeatherSweepService
   @State private var categoryPredictionSweepService: CategoryPredictionSweepService
@@ -24,7 +24,7 @@ struct Driveline: App {
   @State private var isOnboardingPresented: Bool
   @Environment(\.scenePhase) private var scenePhase
 
-  private let driveBinService: DriveBinService
+  private let driveBinService: RouteBinService
   private let modelContainer: ModelContainer
 
   // MARK: - Computed Properties

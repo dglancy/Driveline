@@ -19,7 +19,7 @@ struct RecordingStatsPresenter {
 
   // MARK: - Lifecycle
 
-  init(driveService: DriveRecordingService) {
+  init(driveService: RouteRecordingService) {
     elapsedSeconds = Int(driveService.drive?.activeDurationSeconds ?? 0)
     distanceMetres = driveService.drive?.accumulatedDistanceMetres ?? 0.0
     positionCount = driveService.drive?.positions?.count ?? 0

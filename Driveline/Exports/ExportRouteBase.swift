@@ -11,30 +11,30 @@ import CoreLocation
 // MARK: - Exporting drive protocol
 
 @MainActor
-protocol ExportingDrive {
+protocol ExportingRoute {
 
   // MARK: - Actions
 
-  func export(drive: Drive) async throws -> URL
+  func export(route: Route) async throws -> URL
 }
 
-extension ExportingDrive {
+extension ExportingRoute {
 
   // MARK: - Actions
 
-  func validatedCoordinates(for drive: Drive) throws -> [CLLocationCoordinate2D] {
-    let coords = drive.orderedPositions.map(\.location.coordinate)
+  func validatedCoordinates(for route: Route) throws -> [CLLocationCoordinate2D] {
+    let coords = route.orderedPositions.map(\.location.coordinate)
     guard !coords.isEmpty else { throw ExportError.emptyDrive }
     return coords
   }
 
-  func write(_ data: Data, for drive: Drive, type: ExportFileType) throws -> URL {
-    let fileURL = ExportDriveFileNamingService.fileURL(for: drive, type: type)
+  func write(_ data: Data, for route: Route, type: ExportFileType) throws -> URL {
+    let fileURL = ExportRouteFileNamingService.fileURL(for: route, type: type)
     do {
       try data.write(to: fileURL, options: [.atomic, type.fileProtectionOption])
       return fileURL
     } catch {
-      Log.ui.error("Failed to write \(type.fileExtension) export for drive: \(drive.startedAt) — error: \(error.localizedDescription)")
+      Log.ui.error("Failed to write \(type.fileExtension) export for drive: \(route.startedAt) — error: \(error.localizedDescription)")
       throw ExportError.fileWriteFailure
     }
   }
@@ -105,7 +105,7 @@ enum ExportFileType {
 
 // MARK: - Export drive file naming service
 
-struct ExportDriveFileNamingService {
+struct ExportRouteFileNamingService {
 
   // MARK: - Properties
 
@@ -122,9 +122,9 @@ struct ExportDriveFileNamingService {
 
   // MARK: - Actions
 
-  static func fileURL(for drive: Drive, type: ExportFileType) -> URL {
-    let datePart = startedAtFormatter.string(from: drive.startedAt)
-    let namePart = sanitizedDisplayName(for: drive)
+  static func fileURL(for route: Route, type: ExportFileType) -> URL {
+    let datePart = startedAtFormatter.string(from: route.startedAt)
+    let namePart = sanitizedDisplayName(for: route)
     let filename = namePart.isEmpty
       ? "\(datePart).\(type.fileExtension)"
       : "\(datePart) - \(namePart).\(type.fileExtension)"
@@ -133,8 +133,8 @@ struct ExportDriveFileNamingService {
 
   // MARK: - Private
 
-  private static func sanitizedDisplayName(for drive: Drive) -> String {
-    let replaced = drive.displayName.unicodeScalars.map { scalar -> String in
+  private static func sanitizedDisplayName(for route: Route) -> String {
+    let replaced = route.displayName.unicodeScalars.map { scalar -> String in
       reservedFilenameCharacters.contains(scalar) ? "-" : String(scalar)
     }.joined()
 

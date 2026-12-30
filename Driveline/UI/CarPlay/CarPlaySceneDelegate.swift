@@ -13,9 +13,9 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
 
     // MARK: - Properties
 
-    static var driveServiceProvider: (() -> DriveRecordingService)?
+    static var driveServiceProvider: (() -> RouteRecordingService)?
 
-    private var driveService: DriveRecordingService?
+    private var driveService: RouteRecordingService?
     private var interfaceController: CPInterfaceController?
     private(set) var informationTemplate: CPInformationTemplate?
     private(set) var gridTemplate: CPGridTemplate?
@@ -50,7 +50,7 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
 
     // MARK: - Actions
 
-    func connect(driveService: DriveRecordingService) {
+    func connect(driveService: RouteRecordingService) {
         disconnect()
         self.driveService = driveService
         refresh()
@@ -80,7 +80,7 @@ final class CarPlaySceneDelegate: NSObject, CPTemplateApplicationSceneDelegate {
 
     func refresh() {
         guard let driveService else { return }
-        let presenter = CarPlayDrivePresenter(drive: driveService.drive)
+        let presenter = CarPlayDrivePresenter(route: driveService.drive)
         guard presenter.isRecording else {
             showIdle(presenter)
             return

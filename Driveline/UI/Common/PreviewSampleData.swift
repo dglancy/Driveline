@@ -19,8 +19,8 @@ enum PreviewSampleData {
   }
 
   @MainActor
-  static func sampleDrive(in context: ModelContext) -> Drive {
-    let drive = Drive(name: "My happy long weekend to Tahoe in California", trigger: .automatic)
+  static func sampleDrive(in context: ModelContext) -> Route {
+    let drive = Route(name: "My happy long weekend to Tahoe in California", trigger: .automatic)
     drive.startedAt = date(daysAgo: 6, hour: 7, minute: 5)
     drive.endedAt = drive.startedAt.addingTimeInterval(3 * 3600 + 28 * 60)
     drive.status = .finished
@@ -55,7 +55,7 @@ enum PreviewSampleData {
     let home: Coords = (51.440, -0.102)
 
     let samples: [(name: String, daysAgo: Int, hour: Int, minute: Int, duration: TimeInterval?,
-                   place: String?, end: Coords?, category: Drive.Category)] = [
+                   place: String?, end: Coords?, category: Route.Category)] = [
       ("Morning Commute", 0, 8, 12, 1_740, "Home", (51.514, -0.093), .urban),
       ("School Run", 0, 15, 30, nil, nil, nil, .errand),
       ("Evening Errand", 1, 18, 45, 1_200, "Tesco Extra", (51.452, -0.091), .errand),
@@ -67,7 +67,7 @@ enum PreviewSampleData {
     ]
 
     for (name, daysAgo, hour, minute, duration, place, end, category) in samples {
-      let drive = Drive(name: name)
+      let drive = Route(name: name)
       drive.startedAt = date(daysAgo: daysAgo, hour: hour, minute: minute)
       drive.startPlaceName = place
       drive.category = category

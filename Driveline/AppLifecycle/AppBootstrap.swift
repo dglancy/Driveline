@@ -24,7 +24,7 @@ enum AppBootstrap {
       modelContext: modelContainer.mainContext
     )
     let spotlightIndexingService = SpotlightIndexingService()
-    let driveBinService = DriveBinService(modelContainer: modelContainer, spotlight: spotlightIndexingService)
+    let driveBinService = RouteBinService(modelContainer: modelContainer, spotlight: spotlightIndexingService)
     if !Driveline.isUITesting() {
       registerBinCleanup(driveBinService)
     }
@@ -32,14 +32,14 @@ enum AppBootstrap {
     Task { await placeNameSweepService.configure(spotlightIndexingService: spotlightIndexingService) }
     let weatherSweepService = WeatherSweepService(modelContainer: modelContainer)
     let categoryPredictionSweepService = CategoryPredictionSweepService(modelContainer: modelContainer)
-    let automaticMergeCoordinator = AutomaticDriveMergeCoordinator(
+    let automaticMergeCoordinator = AutomaticRouteMergeCoordinator(
       modelContainer: modelContainer,
       spotlightIndexingService: spotlightIndexingService,
       categoryPredictionSweepService: categoryPredictionSweepService
     )
     Task { await automaticMergeCoordinator.restorePendingMerge() }
     let activeDrive = findActiveDrive(in: modelContainer.mainContext)
-    let driveService = DriveRecordingService(
+    let driveService = RouteRecordingService(
       modelContext: modelContainer.mainContext,
       locationService: locationService,
       locationDataRecorder: locationDataRecorder,
@@ -47,7 +47,7 @@ enum AppBootstrap {
       spotlightIndexingService: spotlightIndexingService,
       categoryPredictionSweepService: categoryPredictionSweepService,
       automaticMergeCoordinator: automaticMergeCoordinator,
-      initialDrive: activeDrive
+      initialRoute: activeDrive
     )
     
     #if os(iOS)
@@ -116,15 +116,15 @@ enum AppBootstrap {
     return LocationDataRecorderService(locationService: locationService, modelContext: modelContext)
   }
 
-  private static func findActiveDrive(in modelContext: ModelContext) -> Drive? {
+  private static func findActiveDrive(in modelContext: ModelContext) -> Route? {
     Log.lifecycle.info("Finding active drive")
-    var descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.deletedAt == nil }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
+    var descriptor = FetchDescriptor<Route>(predicate: #Predicate { $0.deletedAt == nil }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
     descriptor.fetchLimit = 1
     return (try? modelContext.fetch(descriptor))?.first.flatMap { $0.status != .finished ? $0 : nil }
   }
 
-  nonisolated private static func registerBinCleanup(_ service: DriveBinService) {
-    BGTaskScheduler.shared.register(forTaskWithIdentifier: DriveDeletion.taskIdentifier, using: nil) { task in
+  nonisolated private static func registerBinCleanup(_ service: RouteBinService) {
+    BGTaskScheduler.shared.register(forTaskWithIdentifier: RouteDeletion.taskIdentifier, using: nil) { task in
       let cleanup = Task {
         let success = await service.cleanUp()
         await service.scheduleCleanup()
@@ -157,7 +157,7 @@ enum AppBootstrap {
   }
 
   private static func registerIntentDependencies(
-    driveService: DriveRecordingService,
+    driveService: RouteRecordingService,
     modelContainer: ModelContainer
   ) {
     Log.lifecycle.info("Registering dependencies for App Intents")

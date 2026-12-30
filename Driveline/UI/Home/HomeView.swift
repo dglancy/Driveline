@@ -15,16 +15,16 @@ struct HomeView: View {
 
   // MARK: - Properties
 
-  @Environment(DriveRecordingService.self) private var driveService
+  @Environment(RouteRecordingService.self) private var driveService
   @Environment(SpotlightIndexingService.self) private var spotlightIndexingService
   @Environment(LocationService.self) private var locationService
   @Environment(\.modelContext) private var modelContext
   @Environment(\.openURL) private var openURL
   let isOnboardingPresented: Bool
 
-  @Environment(DriveBinService.self) private var driveBinService
-  @Query(filter: #Predicate<Drive> { $0.deletedAt == nil }, sort: \Drive.startedAt, order: .reverse)
-  private var drives: [Drive]
+  @Environment(RouteBinService.self) private var driveBinService
+  @Query(filter: #Predicate<Route> { $0.deletedAt == nil }, sort: \Route.startedAt, order: .reverse)
+  private var drives: [Route]
 
   @State private var selectedDriveID: UUID?
   @State private var columnVisibility: NavigationSplitViewVisibility = .all
@@ -47,23 +47,23 @@ struct HomeView: View {
 
   // MARK: - Computed Properties
 
-  private var sections: [DriveSection] {
-    DriveSectionBuilder.sections(from: drives.filter { activityFilter.includes(isWalk: $0.isWalk) }, searchText: searchText)
+  private var sections: [RouteSection] {
+    RouteSectionBuilder.sections(from: drives.filter { activityFilter.includes(isWalk: $0.isWalk) }, searchText: searchText)
   }
 
-  private var recentStats: DriveStats { DriveStats.recent(from: drives) }
-  private var allTimeStats: DriveStats { DriveStats.allTime(from: drives) }
-  private var activeStats: DriveStats { statsScope == .last30Days ? recentStats : allTimeStats }
+  private var recentStats: RouteStats { RouteStats.recent(from: drives) }
+  private var allTimeStats: RouteStats { RouteStats.allTime(from: drives) }
+  private var activeStats: RouteStats { statsScope == .last30Days ? recentStats : allTimeStats }
   private var activeStatsPresenter: HomeStatsPresenter { HomeStatsPresenter(stats: activeStats) }
 
   private var isSearchActive: Bool { !searchText.isEmpty }
-  private var selectedDrives: [Drive] {
-    sections.flatMap(\.rows).map(\.drive).filter {
+  private var selectedDrives: [Route] {
+    sections.flatMap(\.rows).map(\.route).filter {
       $0.status == .finished && selectedDriveIDs.contains($0.id)
     }
   }
   private var hasMixedActivitySelection: Bool { Set(selectedDrives.map(\.isWalk)).count > 1 }
-  private var selectedDrive: Drive? { drives.first { $0.id == selectedDriveID } }
+  private var selectedDrive: Route? { drives.first { $0.id == selectedDriveID } }
 
   // MARK: - Body
 
@@ -117,7 +117,7 @@ struct HomeView: View {
         message: deleteConfirmationMessage
       )
       .sheet(item: $mergeSelection, content: mergeSheet)
-      .sheet(isPresented: $showingBin) { DriveBinView() }
+      .sheet(isPresented: $showingBin) { RouteBinView() }
   }
 
   // MARK: - Private Views
@@ -125,8 +125,8 @@ struct HomeView: View {
   private var detail: some View {
     NavigationStack {
       if let selectedDrive {
-        DriveDetailView(
-          drive: selectedDrive,
+        RouteDetailView(
+          route: selectedDrive,
           modelContainer: modelContext.container,
           onClose: closeSelectedDrive,
           onFullScreenMapPresentationChanged: updateFullScreenMapPresentation
@@ -151,8 +151,8 @@ struct HomeView: View {
   }
 
   private func mergeSheet(selection: MergeSelection) -> some View {
-    MergeDrivesView(
-      drives: selection.drives,
+    MergeRoutesView(
+      routes: selection.routes,
       modelContainer: modelContext.container,
       spotlight: spotlightIndexingService,
       onMerged: exitSelectMode
@@ -234,16 +234,16 @@ struct HomeView: View {
           ForEach(Array(section.rows.enumerated()), id: \.element.id) { index, row in
             if isSelectMode {
               Button {
-                toggleSelection(for: row.drive.id)
+                toggleSelection(for: row.route.id)
               } label: {
-                DriveRowView(drive: row.drive, display: row.display, style: .list(isSelected: selectedDriveIDs.contains(row.drive.id)))
+                RouteRowView(route: row.route, display: row.display, style: .list(isSelected: selectedDriveIDs.contains(row.route.id)))
               }
               .buttonStyle(.plain)
-              .disabled(row.drive.status != .finished)
+              .disabled(row.route.status != .finished)
               .accessibilityIdentifier("Drive row \(index)")
             } else {
-              NavigationLink(value: row.drive.id) {
-                DriveRowView(drive: row.drive, display: row.display)
+              NavigationLink(value: row.route.id) {
+                RouteRowView(route: row.route, display: row.display)
               }.accessibilityIdentifier("Drive row \(index)")
             }
           }
@@ -323,7 +323,7 @@ struct HomeView: View {
   private func triggerMerge() {
     let selectedDrives = selectedDrives.sorted { $0.startedAt < $1.startedAt }
     guard selectedDrives.count == 2, !hasMixedActivitySelection else { return }
-    mergeSelection = MergeSelection(drives: selectedDrives)
+    mergeSelection = MergeSelection(routes: selectedDrives)
   }
 
   private func toggleSelection(for id: UUID) {
@@ -335,7 +335,7 @@ struct HomeView: View {
   }
 
   private func duplicateSelectedDrives() {
-    guard let copies = DriveDuplication.duplicate(selectedDrives, in: modelContext) else { return }
+    guard let copies = RouteDuplication.duplicate(selectedDrives, in: modelContext) else { return }
     exitSelectMode()
     Task {
       for copy in copies {
@@ -344,8 +344,8 @@ struct HomeView: View {
     }
   }
 
-  private func deleteDrives(_ drives: [Drive]) {
-    let ids = drives.map(\.persistentModelID)
+  private func deleteDrives(_ routes: [Route]) {
+    let ids = routes.map(\.persistentModelID)
     Task { _ = await driveBinService.moveToBin(ids) }
   }
 
@@ -355,8 +355,8 @@ struct HomeView: View {
     deleteDrives(selected)
   }
 
-  private func deleteDrives(at indexSet: IndexSet, in section: DriveSection) {
-    deleteDrives(indexSet.map { section.rows[$0].drive })
+  private func deleteDrives(at indexSet: IndexSet, in section: RouteSection) {
+    deleteDrives(indexSet.map { section.rows[$0].route })
   }
 
   private func openDrive(fromSpotlightIdentifier identifier: String) {
@@ -419,7 +419,7 @@ private struct MergeSelection: Identifiable {
   // MARK: - Properties
 
   let id = UUID()
-  let drives: [Drive]
+  let routes: [Route]
 }
 
 // MARK: - HomeToolbar
@@ -494,7 +494,7 @@ private struct RecordingScreenModifier: ViewModifier {
 
   // MARK: - Properties
 
-  @Environment(DriveRecordingService.self) private var driveService
+  @Environment(RouteRecordingService.self) private var driveService
 
   // MARK: - Body
 
@@ -568,12 +568,12 @@ private struct AutomationSetupModifier: ViewModifier {
 
   let locationService = LocationService()
   let locationDataRecorder = LocationDataRecorderService(locationService: locationService, modelContext: container.mainContext)
-  let driveService = DriveRecordingService(modelContext: container.mainContext, locationService: locationService, locationDataRecorder: locationDataRecorder)
+  let driveService = RouteRecordingService(modelContext: container.mainContext, locationService: locationService, locationDataRecorder: locationDataRecorder)
 
   return HomeView(isOnboardingPresented: false)
     .modelContainer(container)
     .environment(driveService)
     .environment(locationService)
     .environment(SpotlightIndexingService())
-    .environment(DriveBinService(modelContainer: container, spotlight: SpotlightIndexingService()))
+    .environment(RouteBinService(modelContainer: container, spotlight: SpotlightIndexingService()))
 }

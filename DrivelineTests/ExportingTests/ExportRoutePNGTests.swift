@@ -1,5 +1,5 @@
 //
-//  ExportDrivePNGTests.swift
+//  ExportRoutePNGTests.swift
 //  DrivelineTests
 //
 //  Created by Damien Glancy on 31/05/2026.
@@ -10,9 +10,9 @@ import Foundation
 import SwiftData
 import Testing
 
-@Suite("ExportDrivePNG")
+@Suite("ExportRoutePNG")
 @MainActor
-final class ExportDrivePNGTests: SwiftDataBaseTestCase {
+final class ExportRoutePNGTests: SwiftDataBaseTestCase {
 
   // MARK: - Error descriptions
 
@@ -142,7 +142,7 @@ final class ExportDrivePNGTests: SwiftDataBaseTestCase {
     let drive = Drive(name: "Empty Drive")
 
     await #expect(throws: ExportError.emptyDrive) {
-      _ = try await ExportDrivePNG().export(drive: drive)
+      _ = try await ExportRoutePNG().export(route: drive)
     }
   }
 
@@ -156,7 +156,7 @@ final class ExportDrivePNGTests: SwiftDataBaseTestCase {
     context!.insert(position)
     position.drive = drive
 
-    let url = try await ExportDrivePNG().export(drive: drive)
+    let url = try await ExportRoutePNG().export(route: drive)
     #expect(FileManager.default.fileExists(atPath: url.path))
   }
 
@@ -170,7 +170,7 @@ final class ExportDrivePNGTests: SwiftDataBaseTestCase {
     context!.insert(position)
     position.drive = drive
 
-    let url = try await ExportDrivePNG().export(drive: drive)
+    let url = try await ExportRoutePNG().export(route: drive)
     #expect(FileManager.default.fileExists(atPath: url.path))
   }
 
@@ -183,7 +183,7 @@ final class ExportDrivePNGTests: SwiftDataBaseTestCase {
     context!.insert(position)
     position.drive = drive
 
-    let url = try await ExportDrivePNG().export(drive: drive)
+    let url = try await ExportRoutePNG().export(route: drive)
     #expect(FileManager.default.fileExists(atPath: url.path))
   }
 
@@ -196,7 +196,7 @@ final class ExportDrivePNGTests: SwiftDataBaseTestCase {
     context!.insert(position)
     position.drive = drive
 
-    let url = try await ExportDrivePNG().export(drive: drive)
+    let url = try await ExportRoutePNG().export(route: drive)
     #expect(FileManager.default.fileExists(atPath: url.path))
   }
 }

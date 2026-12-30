@@ -9,6 +9,9 @@ import CoreLocation
 import Foundation
 import SwiftData
 
+// Keep Drive as the persisted entity name for existing local stores and CloudKit records.
+typealias Route = Drive
+
 @Model
 final class Drive {
 

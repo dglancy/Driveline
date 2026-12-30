@@ -33,11 +33,11 @@ struct DriveClassificationInput: Sendable {
 
   // MARK: - Lifecycle
 
-  nonisolated init(drive: Drive) {
-    let stats = drive.routeStatistics()
-    let activeDuration = drive.activeDurationSeconds
+  nonisolated init(route: Route) {
+    let stats = route.routeStatistics()
+    let activeDuration = route.activeDurationSeconds
 
-    distanceMetres = drive.displayDistanceMetres
+    distanceMetres = route.displayDistanceMetres
     durationSeconds = Int64(activeDuration)
     averageSpeedKilometresPerHour = (activeDuration > 0 ? stats.distanceMetres / activeDuration : 0) * Constants.Statistics.metresPerSecondToKilometresPerHour
     meanSpeedKilometresPerHour = stats.meanSpeedMetresPerSecond * Constants.Statistics.metresPerSecondToKilometresPerHour
@@ -60,7 +60,7 @@ protocol DriveClassifierServiceProtocol: Sendable {
 
   // MARK: - Actions
 
-  func classify(_ input: DriveClassificationInput) -> Drive.Category
+  func classify(_ input: DriveClassificationInput) -> Route.Category
 }
 
 // MARK: - DriveClassifierService
@@ -79,7 +79,7 @@ final class DriveClassifierService: DriveClassifierServiceProtocol, @unchecked S
 
   // MARK: - Actions
 
-  func classify(_ input: DriveClassificationInput) -> Drive.Category {
+  func classify(_ input: DriveClassificationInput) -> Route.Category {
     guard let model else { return .none }
 
     let mlInput = DriveCategoryClassifierInput(
@@ -101,7 +101,7 @@ final class DriveClassifierService: DriveClassifierServiceProtocol, @unchecked S
 
     do {
       let output = try predict(model, input: mlInput)
-      return Drive.Category.from(string: output.Category)
+      return Route.Category.from(string: output.Category)
     } catch {
       Log.data.error("Drive classification failed: \(error.localizedDescription)")
       return .none

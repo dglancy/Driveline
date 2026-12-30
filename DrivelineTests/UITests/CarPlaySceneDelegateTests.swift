@@ -95,7 +95,7 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
         #expect(grid.gridButtons.first !== button)
         #expect(grid.gridButtons.first?.titleVariants != originalTitle)
         #expect(grid.gridButtons.count <= CPGridTemplateMaximumItems)
-        let presenter = CarPlayDrivePresenter(drive: service.drive)
+        let presenter = CarPlayDrivePresenter(route: service.drive)
         for (index, item) in presenter.items.enumerated() {
             #expect(UIImage(systemName: item.symbolName) != nil)
             #expect(CarPlayStatIcon.image(for: item).renderingMode == .alwaysOriginal)
@@ -115,12 +115,12 @@ final class CarPlaySceneDelegateTests: SwiftDataBaseTestCase {
 
     // MARK: - Helpers
 
-    private func makeService() -> DriveRecordingService {
+    private func makeService() -> RouteRecordingService {
         let locationService = LocationService(
             streamProvider: MockLocationStreamProvider(),
             sessionProvider: MockBackgroundActivitySessionProvider()
         )
-        return DriveRecordingService(
+        return RouteRecordingService(
             modelContext: context!,
             locationService: locationService,
             locationDataRecorder: MockLocationDataRecorderService(),

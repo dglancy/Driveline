@@ -38,8 +38,8 @@ struct CarPlayDrivePresenter {
 
     // MARK: - Lifecycle
 
-    init(drive: Drive?, now: Date = .now, locale: Locale = .current) {
-        guard let drive, drive.status == .recording else {
+    init(route: Route?, now: Date = .now, locale: Locale = .current) {
+        guard let route, route.status == .recording else {
             isRecording = false
             title = String(localized: "Driveline")
             items = [
@@ -53,9 +53,9 @@ struct CarPlayDrivePresenter {
 
         isRecording = true
         title = String(localized: "Driveline")
-        let duration = max(0, now.timeIntervalSince(drive.startedAt))
-        let distance = drive.accumulatedDistanceMetres
-        let positions = drive.orderedPositions
+        let duration = max(0, now.timeIntervalSince(route.startedAt))
+        let distance = route.accumulatedDistanceMetres
+        let positions = route.orderedPositions
         let latest = positions.last
         let (ascent, descent) = Self.elevationTotals(for: positions)
         let elevation = latest.flatMap { $0.verticalAccuracy >= 0 ? $0.altitude : nil }
@@ -67,13 +67,13 @@ struct CarPlayDrivePresenter {
         var recordingItems = [
             Item(title: String(localized: "Distance"),
                  detail: Measurement(value: distance, unit: UnitLength.meters).localizedDistanceString(locale: locale), symbolName: "point.topleft.down.to.point.bottomright.curvepath"),
-            Item(title: drive.isWalk ? String(localized: "Walking time") : String(localized: "Driving time"), detail: duration.elapsedTimeString(), symbolName: "clock"),
+            Item(title: route.isWalk ? String(localized: "Walking time") : String(localized: "Driving time"), detail: duration.elapsedTimeString(), symbolName: "clock"),
             Item(title: String(localized: "Average speed"),
                  detail: Measurement(value: duration > 0 ? distance / duration : 0, unit: UnitSpeed.metersPerSecond)
                     .localizedSpeedString(locale: locale), symbolName: "speedometer", group: .speed)
         ]
-        if !drive.isWalk {
-            recordingItems.append(Self.topSpeedItem(for: drive, locale: locale))
+        if !route.isWalk {
+            recordingItems.append(Self.topSpeedItem(for: route, locale: locale))
         }
         recordingItems += [
             Item(title: String(localized: "Elevation"),
@@ -90,10 +90,10 @@ struct CarPlayDrivePresenter {
         items = recordingItems
     }
 
-    private static func topSpeedItem(for drive: Drive, locale: Locale) -> Item {
+    private static func topSpeedItem(for route: Route, locale: Locale) -> Item {
         Item(
             title: String(localized: "Top speed"),
-            detail: Measurement(value: drive.maxSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond)
+            detail: Measurement(value: route.maxSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond)
                 .localizedSpeedString(locale: locale),
             symbolName: "flag.pattern.checkered",
             group: .speed
