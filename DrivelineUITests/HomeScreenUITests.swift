@@ -158,6 +158,7 @@ final class HomeScreenUITests: BaseXCTestCase {
     navigateToHomeScreen()
 
     app.buttons["NewDriveButton"].tap()
+    app.buttons["Start Drive"].tap()
     XCTAssertTrue(app.buttons["FinishDriveButton"].waitForExistence(timeout: 5))
     app.buttons["FinishDriveButton"].tap()
 
@@ -284,6 +285,36 @@ final class HomeScreenUITests: BaseXCTestCase {
     
     XCTAssertTrue(app.buttons["Clear text"].exists)
     XCTAssertTrue(app.buttons["close"].exists)
+  }
+
+  @MainActor
+  func testActivityFilterStaysAvailableWhenWalksAndSearchAreEmpty() {
+    navigateToHomeScreen()
+    let picker = app.segmentedControls.firstMatch
+    picker.buttons["Walks"].tap()
+    XCTAssertTrue(app.staticTexts["No Walks"].waitForExistence(timeout: 5))
+
+    let searchField = activateSearch()
+    searchField.tap()
+    searchField.typeText("No matching activity")
+    XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No Results")).firstMatch.waitForExistence(timeout: 5))
+    XCTAssertTrue(picker.buttons["Walks"].isSelected)
+  }
+
+  @MainActor
+  func testDuoActivityFilterKeepsOpenDetail() throws {
+    let originalOrientation = XCUIDevice.shared.orientation
+    defer { XCUIDevice.shared.orientation = originalOrientation }
+
+    navigateToHomeScreen()
+    XCUIDevice.shared.orientation = .landscapeLeft
+    try requireExpandedWindow()
+
+    app.buttons["Drive row 0"].tap()
+    XCTAssertTrue(app.buttons["Edit Drive Details"].waitForExistence(timeout: 5))
+    app.segmentedControls.firstMatch.buttons["Walks"].tap()
+    XCTAssertTrue(app.staticTexts["No Walks"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Edit Drive Details"].exists)
   }
 
   // MARK: - Helpers

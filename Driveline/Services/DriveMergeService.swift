@@ -40,7 +40,7 @@ actor DriveMergeService {
     })
     let drives = ((try? modelContext.fetch(descriptor)) ?? [])
       .sorted { $0.startedAt < $1.startedAt }
-    guard drives.count == uniqueIDs.count, let first = drives.first, let last = drives.last else { return nil }
+    guard drives.count == uniqueIDs.count, !drives.contains(where: \.isWalk), let first = drives.first, let last = drives.last else { return nil }
     let arrival = drives.reversed().max {
       ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast)
     } ?? last
@@ -100,7 +100,7 @@ actor DriveMergeService {
     )
     guard let candidates = try? modelContext.fetch(descriptor) else { return nil }
     let eligible = candidates.filter {
-      $0.status == .finished && $0.endedAt.map(interval.contains) == true
+      !$0.isWalk && $0.status == .finished && $0.endedAt.map(interval.contains) == true
     }
     guard eligible.count >= 2 else { return nil }
     return await merge(

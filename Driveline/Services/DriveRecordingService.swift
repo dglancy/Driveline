@@ -97,8 +97,25 @@ final class DriveRecordingService {
     }
   }
   
+  func startWalk() {
+    guard !isRecording else { return }
+    cancelFinishTasks()
+    createNewDrive(trigger: .manual, category: .walk)
+  }
+
   @discardableResult
   func finishDrive() async -> Bool {
+    guard isRecording, drive?.isWalk == false else { return true }
+    return await finishRecording()
+  }
+
+  @discardableResult
+  func finishWalk() async -> Bool {
+    guard isRecording, drive?.isWalk == true else { return true }
+    return await finishRecording()
+  }
+
+  private func finishRecording() async -> Bool {
     liveActivityCancellable = nil
     startGeocodeCancellable = nil
     startWeatherCancellable = nil
@@ -109,13 +126,15 @@ final class DriveRecordingService {
     if let drive {
       drive.endedAt = Date()
       drive.status = .finished
-      finishedDriveDate = drive.startedAt
+      if !drive.isWalk { finishedDriveDate = drive.startedAt }
       locationDataRecorder.stopRecording()
       savedSuccessfully = modelContext.saveChanges("finishing drive")
       fetchEndWeather(for: drive)
       finishTasks.append(Task { await spotlightIndexingService?.indexDrive(drive) })
-      let driveID = drive.persistentModelID
-      finishTasks.append(Task { await categoryPredictionSweepService.classify(driveID: driveID) })
+      if !drive.isWalk {
+        let driveID = drive.persistentModelID
+        finishTasks.append(Task { await categoryPredictionSweepService.classify(driveID: driveID) })
+      }
     }
 
     self.drive = nil
@@ -143,8 +162,9 @@ final class DriveRecordingService {
     finishTasks.removeAll()
   }
 
-  private func createNewDrive(trigger: Drive.RecordingTrigger) {
+  private func createNewDrive(trigger: Drive.RecordingTrigger, category: Drive.Category = .none) {
     let drive = Drive(trigger: trigger)
+    drive.category = category
     self.drive = drive
     locationDataRecorder.startRecording(with: drive)
     beginTracking(drive)
@@ -194,15 +214,13 @@ final class DriveRecordingService {
 
   private func findRecentlyFinishedDrive() -> Drive? {
     let cutoff = Date().addingTimeInterval(-Constants.Configuration.recentDriveInterval)
-    var descriptor = FetchDescriptor<Drive>(
-      predicate: #Predicate { $0.deletedAt == nil },
+    let noEndDate = Date.distantPast
+    let descriptor = FetchDescriptor<Drive>(
+      predicate: #Predicate { $0.deletedAt == nil && ($0.endedAt ?? noEndDate) >= cutoff },
       sortBy: [SortDescriptor(\Drive.endedAt, order: .reverse)]
     )
-    descriptor.fetchLimit = 10
     guard let drives = try? modelContext.fetch(descriptor) else { return nil }
-    return drives.first {
-      $0.status == .finished && ($0.endedAt.map { $0 >= cutoff } ?? false)
-    }
+    return drives.first { !$0.isWalk && $0.status == .finished }
   }
 
   private func updateLiveActivity() {

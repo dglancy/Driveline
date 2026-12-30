@@ -14,6 +14,12 @@ nonisolated struct DriveActivityAttributes: ActivityAttributes {
   // MARK: - Properties
 
   let startedAt: Date
+  let isWalk: Bool?
+
+  init(startedAt: Date, isWalk: Bool? = nil) {
+    self.startedAt = startedAt
+    self.isWalk = isWalk
+  }
 
   // MARK: - Content State
 

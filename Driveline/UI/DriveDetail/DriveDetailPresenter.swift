@@ -39,6 +39,7 @@ struct DriveDetailPresenter {
     progress.formatted(.percent.precision(.fractionLength(0)))
   }
 
+  var showsTopSpeed: Bool { !drive.isWalk }
   var hasCategory: Bool { drive.category != .none }
   var categoryDisplayName: String { drive.category.displayName }
   var triggerDisplayName: String { drive.trigger.displayName }

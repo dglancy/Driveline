@@ -51,6 +51,20 @@ final class ExportDriveGPXTests: SwiftDataBaseTestCase {
   }
 
   @Test
+  func walkExportsCoordinatesAndTimestamp() async throws {
+    let walk = driveWithOnePosition()
+    walk.category = .walk
+    let position = try #require(walk.orderedPositions.first)
+    let outputURL = try await ExportDriveGPX().export(drive: walk)
+    defer { try? FileManager.default.removeItem(at: outputURL) }
+
+    let content = try String(contentsOf: outputURL, encoding: .utf8)
+    let timestamp = ISO8601DateFormatter().string(from: position.timestamp)
+    #expect(content.contains("lat=\"\(position.latitude)\" lon=\"\(position.longitude)\""))
+    #expect(content.contains("<time>\(timestamp)</time>"))
+  }
+
+  @Test
   func gpxFileRemainsAccessibleWhileDeviceIsLocked() async throws {
     let drive = driveWithOnePosition()
 

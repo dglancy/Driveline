@@ -13,6 +13,24 @@ import Testing
 @MainActor
 final class DriveMergeServiceTests: SwiftDataBaseTestCase {
 
+  @Test
+  func manualAndAutomaticMergesExcludeWalks() async throws {
+    let (drive, walk) = try makeDrivePair()
+    walk.category = .walk
+    context?.saveChanges()
+
+    let service = makeService()
+    let manual = await service.merge(
+      driveIDs: [drive.persistentModelID, walk.persistentModelID],
+      mergedName: nil,
+      onProgress: { _ in }
+    )
+    let automatic = await service.mergeDay(containing: drive.startedAt)
+
+    #expect(manual == nil)
+    #expect(automatic == nil)
+  }
+
   // MARK: - merge name
 
   @Test

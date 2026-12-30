@@ -450,14 +450,16 @@ private struct DriveDetailMetadataCard: View {
         Divider().padding(.leading, 52)
       }
 
-      IconRow(title: String(localized: "Top Speed", comment: "Metadata row"), trailing: presenter.topSpeed(maxSpeedMPS: maxSpeedMPS)) {
-        Image(systemName: Icons.Stats.speed)
-          .font(.callout)
-          .foregroundStyle(.secondary)
-          .dynamicTypeSize(.xSmall ... .accessibility1)
-      }
+      if presenter.showsTopSpeed {
+        IconRow(title: String(localized: "Top Speed", comment: "Metadata row"), trailing: presenter.topSpeed(maxSpeedMPS: maxSpeedMPS)) {
+          Image(systemName: Icons.Stats.speed)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .dynamicTypeSize(.xSmall ... .accessibility1)
+        }
 
-      Divider().padding(.leading, 52)
+        Divider().padding(.leading, 52)
+      }
 
       IconRow(title: String(localized: "Track Points", comment: "Metadata row"), trailing: presenter.trackPoints(count: positionCount)) {
         Image(systemName: Icons.Stats.location)

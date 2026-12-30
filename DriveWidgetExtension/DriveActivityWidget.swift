@@ -95,8 +95,8 @@ struct DriveActivityLockScreenView: View {
   }
 
   private var finishButton: some View {
-    Button(intent: FinishDriveIntent()) {
-      Text(String(localized: "Finish Drive", comment: "Live Activity finish drive button"))
+    FinishRecordingActivityButton(isWalk: context.attributes.isWalk == true) { title in
+      Text(title)
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
@@ -192,8 +192,8 @@ struct DriveActivityExpandedBottomView: View {
           .foregroundStyle(.primary)
       }
       Spacer()
-      Button(intent: FinishDriveIntent()) {
-        Text(String(localized: "Finish Drive", comment: "Live Activity expanded finish drive button"))
+      FinishRecordingActivityButton(isWalk: context.attributes.isWalk == true) { title in
+        Text(title)
           .font(.caption.weight(.semibold))
           .foregroundStyle(.white)
           .padding(.horizontal, 12)
@@ -286,4 +286,18 @@ func formattedSpeed(_ metresPerSecond: Double) -> String {
 
 func speedUnitSymbol() -> String {
   Measurement<UnitSpeed>.localizedSpeedUnitSymbol()
+}
+
+
+private struct FinishRecordingActivityButton<Label: View>: View {
+  let isWalk: Bool
+  @ViewBuilder let label: (LocalizedStringResource) -> Label
+
+  var body: some View {
+    if isWalk {
+      Button(intent: FinishWalkIntent()) { label("Finish Walk") }
+    } else {
+      Button(intent: FinishDriveIntent()) { label("Finish Drive") }
+    }
+  }
 }

@@ -33,6 +33,8 @@ struct HomeView: View {
   @State private var wasSidebarHiddenBeforeFullScreenMap = false
   @State private var preferredCompactColumn: NavigationSplitViewColumn = .sidebar
   @State private var searchText: String = ""
+  @State private var activityFilter: HomeActivityFilter = .all
+  @State private var pendingWalk = false
   @State private var statsScope: StatsScope = .last30Days
   @State private var isSelectMode: Bool = false
   @State private var selectedDriveIDs: Set<UUID> = []
@@ -46,7 +48,7 @@ struct HomeView: View {
   // MARK: - Computed Properties
 
   private var sections: [DriveSection] {
-    DriveSectionBuilder.sections(from: drives, searchText: searchText)
+    DriveSectionBuilder.sections(from: drives.filter { activityFilter.includes(isWalk: $0.isWalk) }, searchText: searchText)
   }
 
   private var recentStats: DriveStats { DriveStats.recent(from: drives) }
@@ -69,11 +71,15 @@ struct HomeView: View {
       columnVisibility: $columnVisibility,
       preferredCompactColumn: $preferredCompactColumn
     ) {
-      content
+      VStack(spacing: 0) {
+        HomeActivityPicker(selection: $activityFilter)
+        content
+      }
         .navigationTitle("Drives")
         .searchable(text: $searchText, prompt: "Search")
         .searchDictationBehavior(.inline(activation: .onSelect))
         .onChange(of: searchText) { selectedDriveIDs.removeAll() }
+        .onChange(of: activityFilter) { selectedDriveIDs.removeAll() }
         .toolbar {
           HomeToolbar(
             isSelectMode: isSelectMode,
@@ -97,7 +103,7 @@ struct HomeView: View {
       .modifier(RecordingScreenModifier())
       .modifier(LocationPrimerModifier(
         isPresented: $showingLocationPrimer,
-        onStartDrive: { startDrive() }
+        onStartDrive: { startRecording(isWalk: pendingWalk) }
       ))
       .modifier(AutomationSetupModifier(
         isPresented: $showingAutomationSetup,
@@ -155,10 +161,10 @@ struct HomeView: View {
   @ViewBuilder
   private var content: some View {
     if sections.isEmpty {
-      if !isSearchActive {
-        emptyState
-      } else {
+      if isSearchActive {
         ContentUnavailableView.search
+      } else {
+        emptyState
       }
     } else {
       driveList
@@ -167,12 +173,14 @@ struct HomeView: View {
 
   private var emptyState: some View {
     ContentUnavailableView {
-      Label("No Drives", systemImage: Icons.Widgets.car)
+      Label(activityFilter.emptyTitle, systemImage: activityFilter == .walks ? "figure.walk" : Icons.Widgets.car)
     } description: {
-      Text(String(localized: "Your recorded drives will appear here.", comment: "Empty state description shown on the home screen when no drives have been recorded yet"))
+      Text(activityFilter.emptyMessage)
     } actions: {
-      Button(HomePresenter.newDriveButtonTitle) {
-        attemptManualRecord()
+      Menu {
+        RecordMenuActions(onRecord: attemptManualRecord)
+      } label: {
+        Text("Record", comment: "Opens the drive and walk recording options")
       }
       .buttonStyle(.borderedProminent)
     }
@@ -242,6 +250,7 @@ struct HomeView: View {
           selectionCount: selectionCount,
           selectionCountText: HomePresenter.selectionCountText(selectionCount),
           onMerge: triggerMerge,
+          includesWalk: selectedDrives.contains(where: \.isWalk),
           onDuplicate: duplicateSelectedDrives,
           onDelete: { showingDeleteConfirmation = true }
         )
@@ -271,20 +280,21 @@ struct HomeView: View {
     openURL(url)
   }
 
-  private func attemptManualRecord() {
-    guard !Driveline.isUITesting() else {
-      startDrive()
-      return
-    }
-    if locationService.authorizationStatus == .authorizedAlways {
-      startDrive()
+  private func attemptManualRecord(isWalk: Bool) {
+    if Driveline.isUITesting() || locationService.authorizationStatus == .authorizedAlways {
+      startRecording(isWalk: isWalk)
     } else {
+      pendingWalk = isWalk
       showingLocationPrimer = true
     }
   }
 
-  private func startDrive(trigger: Drive.RecordingTrigger = .manual) {
-    driveService.startDrive(trigger: trigger)
+  private func startRecording(isWalk: Bool) {
+    if isWalk {
+      driveService.startWalk()
+    } else {
+      driveService.startDrive()
+    }
   }
 
   private func enterSelectMode() {
@@ -300,7 +310,7 @@ struct HomeView: View {
 
   private func triggerMerge() {
     let selectedDrives = selectedDrives.sorted { $0.startedAt < $1.startedAt }
-    guard selectedDrives.count == 2 else { return }
+    guard selectedDrives.count == 2, !selectedDrives.contains(where: \.isWalk) else { return }
     mergeSelection = MergeSelection(drives: selectedDrives)
   }
 
@@ -412,7 +422,7 @@ private struct HomeToolbar: ToolbarContent {
   let onEnterSelectMode: () -> Void
   let onOpenSettings: () -> Void
   let onOpenBin: () -> Void
-  let onRecord: () -> Void
+  let onRecord: (Bool) -> Void
 
   // MARK: - Body
 
@@ -425,13 +435,13 @@ private struct HomeToolbar: ToolbarContent {
 
     if !isSelectMode {
       ToolbarItem(placement: .topBarPinnedTrailing) {
-        Button {
-          onRecord()
+        Menu {
+          RecordMenuActions(onRecord: onRecord)
         } label: {
           Image(systemName: Icons.Selection.record)
             .foregroundStyle(.red)
         }
-        .accessibilityLabel(String(localized: "Start a new drive", comment: "Record button when idle"))
+        .accessibilityLabel(String(localized: "Record", comment: "Opens the drive and walk recording options"))
         .accessibilityIdentifier("NewDriveButton")
         .popoverTip(RecordButtonTip())
       }

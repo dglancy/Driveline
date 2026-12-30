@@ -64,16 +64,18 @@ struct CarPlayDrivePresenter {
                 ? $0.horizontalAccuracy : nil
         }
         let accuracyDisplay = accuracy.map { Self.length($0, locale: locale) }
-        items = [
+        var recordingItems = [
             Item(title: String(localized: "Distance"),
                  detail: Measurement(value: distance, unit: UnitLength.meters).localizedDistanceString(locale: locale), symbolName: "point.topleft.down.to.point.bottomright.curvepath"),
-            Item(title: String(localized: "Driving time"), detail: duration.elapsedTimeString(), symbolName: "clock"),
+            Item(title: drive.isWalk ? String(localized: "Walking time") : String(localized: "Driving time"), detail: duration.elapsedTimeString(), symbolName: "clock"),
             Item(title: String(localized: "Average speed"),
                  detail: Measurement(value: duration > 0 ? distance / duration : 0, unit: UnitSpeed.metersPerSecond)
-                    .localizedSpeedString(locale: locale), symbolName: "speedometer", group: .speed),
-            Item(title: String(localized: "Top speed"),
-                 detail: Measurement(value: drive.maxSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond)
-                    .localizedSpeedString(locale: locale), symbolName: "flag.pattern.checkered", group: .speed),
+                    .localizedSpeedString(locale: locale), symbolName: "speedometer", group: .speed)
+        ]
+        if !drive.isWalk {
+            recordingItems.append(Self.topSpeedItem(for: drive, locale: locale))
+        }
+        recordingItems += [
             Item(title: String(localized: "Elevation"),
                  detail: elevation.map { Self.length($0, locale: locale) } ?? Constants.App.dashString, symbolName: "mountain.2", group: .elevation),
             Item(title: String(localized: "Ascended"),
@@ -85,6 +87,17 @@ struct CarPlayDrivePresenter {
             Item(title: String(localized: "GPS accuracy"),
                  detail: accuracyDisplay.map { String(localized: "± \($0)") } ?? Constants.App.dashString, symbolName: "location", group: .location)
         ]
+        items = recordingItems
+    }
+
+    private static func topSpeedItem(for drive: Drive, locale: Locale) -> Item {
+        Item(
+            title: String(localized: "Top speed"),
+            detail: Measurement(value: drive.maxSpeedMetresPerSecond, unit: UnitSpeed.metersPerSecond)
+                .localizedSpeedString(locale: locale),
+            symbolName: "flag.pattern.checkered",
+            group: .speed
+        )
     }
 
     // MARK: - Elevation

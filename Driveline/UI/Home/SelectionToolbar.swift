@@ -14,6 +14,7 @@ struct SelectionToolbar: View {
   let selectionCount: Int
   let selectionCountText: String
   let onMerge: () -> Void
+  var includesWalk = false
   let onDuplicate: () -> Void
   let onDelete: () -> Void
 
@@ -31,7 +32,7 @@ struct SelectionToolbar: View {
         Button(action: onMerge) {
           Label(String(localized: "Merge", comment: "Merge selected drives button"), systemImage: Icons.Merging.merge)
         }
-        .disabled(selectionCount != 2)
+        .disabled(selectionCount != 2 || includesWalk)
 
         Button(action: onDuplicate) {
           Label(String(localized: "Duplicate", comment: "Duplicate selected drives menu action"), systemImage: "plus.square.on.square")

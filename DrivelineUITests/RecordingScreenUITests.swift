@@ -12,6 +12,32 @@ final class RecordingScreenUITests: BaseXCTestCase {
   // MARK: - Tests
   
   @MainActor
+  func testWalkRecordingAndActivityFilters() {
+    navigateToHomeScreen()
+    app.buttons["NewDriveButton"].tap()
+    app.buttons["Start Walk"].tap()
+
+    let finishButton = app.buttons["FinishDriveButton"]
+    XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
+    XCTAssertEqual(finishButton.label, "Finish Walk")
+    for _ in 0..<3 where !finishButton.isHittable {
+      app.scrollViews.firstMatch.swipeUp()
+    }
+    finishButton.tap()
+
+    let picker = app.segmentedControls.firstMatch
+    XCTAssertTrue(picker.waitForExistence(timeout: 5))
+    picker.buttons["Walks"].tap()
+    XCTAssertTrue(picker.buttons["Walks"].isSelected)
+    XCTAssertTrue(app.buttons["Drive row 0"].exists)
+    picker.buttons["Drives"].tap()
+    XCTAssertTrue(picker.buttons["Drives"].isSelected)
+    XCTAssertTrue(app.buttons["Drive row 0"].exists)
+    picker.buttons["All"].tap()
+    XCTAssertTrue(picker.buttons["All"].isSelected)
+  }
+
+  @MainActor
   func testShowRecordScreen() throws {
     let beforeStart = Date.now
     navigatePastEmptyState()
