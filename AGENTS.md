@@ -224,6 +224,9 @@ actor WeatherSweepService: SweepServiceProtocol {
 
 - Simulator destination: platform=iOS Simulator,name=iPhone 18 Pro
 - Never git commit any change.
+- When finishing work, include a suggested one-line commit message in the final response.
+  For issue-related work, use `#<issue number>: <summary>` (e.g., `#387: Hide the compass on the full-screen map`).
+  If no issue number is known, use the summary alone.
 
 ---
 ## Xcode

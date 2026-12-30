@@ -70,6 +70,26 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
+  func testFullScreenMapHidesCompassAfterRotation() {
+    navigateToHomeScreen()
+    app.buttons["Drive row 0"].tap()
+
+    let fullScreenMapButton = app.buttons["Full screen map"]
+    XCTAssertTrue(fullScreenMapButton.waitForExistence(timeout: 5))
+    fullScreenMapButton.tap()
+
+    let backButton = app.buttons["Back"]
+    XCTAssertTrue(backButton.waitForExistence(timeout: 5))
+
+    app.rotate(.pi / 4, withVelocity: 1)
+
+    let compass = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label CONTAINS[c] %@", "compass")).firstMatch
+    XCTAssertFalse(compass.exists)
+    XCTAssertTrue(backButton.isHittable)
+  }
+
+  @MainActor
   func testFullScreenMapCoversSplitViewInLandscape() throws {
     let originalOrientation = XCUIDevice.shared.orientation
     defer { XCUIDevice.shared.orientation = originalOrientation }

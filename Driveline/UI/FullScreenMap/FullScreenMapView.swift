@@ -33,6 +33,7 @@ struct FullScreenMapView: View {
       DriveMapContent(segments: mapState.coordinateSegments)
     }
     .mapStyle(.standard(emphasis: .muted))
+    .mapControlVisibility(.hidden)
     .ignoresSafeArea()
     .accessibilityLabel(Text(DriveDetailPresenter(drive: mapState.drive).routeAccessibilityLabel))
     .task { await mapState.loadRoute() }
