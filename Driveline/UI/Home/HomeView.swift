@@ -62,6 +62,7 @@ struct HomeView: View {
       $0.status == .finished && selectedDriveIDs.contains($0.id)
     }
   }
+  private var hasMixedActivitySelection: Bool { Set(selectedDrives.map(\.isWalk)).count > 1 }
   private var selectedDrive: Drive? { drives.first { $0.id == selectedDriveID } }
 
   // MARK: - Body
@@ -261,7 +262,7 @@ struct HomeView: View {
           selectionCount: selectionCount,
           selectionCountText: HomePresenter.selectionCountText(selectionCount),
           onMerge: triggerMerge,
-          includesWalk: selectedDrives.contains(where: \.isWalk),
+          hasMixedActivityTypes: hasMixedActivitySelection,
           onDuplicate: duplicateSelectedDrives,
           onDelete: { showingDeleteConfirmation = true }
         )
@@ -321,7 +322,7 @@ struct HomeView: View {
 
   private func triggerMerge() {
     let selectedDrives = selectedDrives.sorted { $0.startedAt < $1.startedAt }
-    guard selectedDrives.count == 2, !selectedDrives.contains(where: \.isWalk) else { return }
+    guard selectedDrives.count == 2, !hasMixedActivitySelection else { return }
     mergeSelection = MergeSelection(drives: selectedDrives)
   }
 

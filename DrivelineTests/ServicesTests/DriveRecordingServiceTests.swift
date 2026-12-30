@@ -87,6 +87,25 @@ final class DriveRecordingServiceTests: SwiftDataBaseTestCase {
     #expect(service.drive?.id != walk.id)
   }
 
+  @Test
+  func finishingWalkUsesSameDayMergePreference() async throws {
+    let preferences = makePreferences(
+      continueDriveIfRecentlyFinished: false,
+      automaticallyMergeSameDayDrives: true
+    )
+    let (service, _, _) = await makeServices(userPreferences: preferences)
+
+    service.startWalk()
+    #expect(await service.finishWalk())
+    service.startWalk()
+    #expect(await service.finishWalk())
+
+    let freshContext = ModelContext(try #require(container))
+    let walks = try freshContext.fetch(FetchDescriptor<Drive>())
+    #expect(walks.count == 1)
+    #expect(walks.first?.category == .walk)
+  }
+
   // MARK: - finishDrive
 
   @Test

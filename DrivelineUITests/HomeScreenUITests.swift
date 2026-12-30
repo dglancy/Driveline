@@ -317,6 +317,33 @@ final class HomeScreenUITests: BaseXCTestCase {
     XCTAssertTrue(app.buttons["Edit Drive Details"].exists)
   }
 
+  @MainActor
+  func testMergeAllowsTwoWalksButDisablesMixedActivitySelection() {
+    navigateToHomeScreen()
+    for _ in 0..<2 {
+      app.buttons["NewDriveButton"].tap()
+      app.buttons["Start Walk"].tap()
+      app.buttons["FinishDriveButton"].tap()
+    }
+
+    app.buttons["More options"].tap()
+    app.buttons["Select Drives"].tap()
+    app.buttons["Drive row 0"].tap()
+    app.buttons["Drive row 2"].tap()
+    app.buttons["Actions"].tap()
+    XCTAssertFalse(app.buttons["Merge"].isEnabled)
+    app.buttons["Drive row 2"].tap()
+    if app.buttons["Drive row 2"].isSelected {
+      app.buttons["Drive row 2"].tap()
+    }
+    app.buttons["Drive row 1"].tap()
+    app.buttons["Actions"].tap()
+    XCTAssertTrue(app.buttons["Merge"].isEnabled)
+    app.buttons["Merge"].tap()
+
+    XCTAssertTrue(app.navigationBars["Merge Walks"].waitForExistence(timeout: 5))
+  }
+
   // MARK: - Helpers
 
   @MainActor

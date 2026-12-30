@@ -14,7 +14,7 @@ import Testing
 final class DriveMergeServiceTests: SwiftDataBaseTestCase {
 
   @Test
-  func manualAndAutomaticMergesExcludeWalks() async throws {
+  func manualAndAutomaticMergesKeepMixedActivitiesSeparate() async throws {
     let (drive, walk) = try makeDrivePair()
     walk.category = .walk
     context?.saveChanges()
@@ -29,6 +29,26 @@ final class DriveMergeServiceTests: SwiftDataBaseTestCase {
 
     #expect(manual == nil)
     #expect(automatic == nil)
+    #expect(await service.mergeDay(containing: walk.startedAt, isWalk: true) == nil)
+    #expect(try freshContext().fetchCount(FetchDescriptor<Drive>()) == 2)
+  }
+
+  @Test
+  func mergingWalksPreservesTheirCategoryAndManualTrigger() async throws {
+    let (first, second) = try makeDrivePair()
+    first.category = .walk
+    second.category = .walk
+    context?.saveChanges()
+
+    let result = try #require(await makeService().merge(
+      driveIDs: [first.persistentModelID, second.persistentModelID],
+      mergedName: "Combined Walk",
+      onProgress: { _ in }
+    ))
+    let merged = try #require(freshContext().model(for: result.mergedID) as? Drive)
+    #expect(merged.category == .walk)
+    #expect(merged.trigger == .manual)
+    #expect(merged.name == "Combined Walk")
   }
 
   // MARK: - merge name

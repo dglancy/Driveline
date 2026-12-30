@@ -94,12 +94,16 @@ final class AutomaticDriveMergeCoordinator {
   }
 
   private func mergeDay(containing date: Date) async {
-    guard let result = await mergeService.mergeDay(containing: date) else { return }
-    await spotlightIndexingService?.deindexDrives(result.deletedIDs)
-    await categoryPredictionSweepService.classify(driveID: result.mergedID)
+    for isWalk in [false, true] {
+      guard let result = await mergeService.mergeDay(containing: date, isWalk: isWalk) else { continue }
+      await spotlightIndexingService?.deindexDrives(result.deletedIDs)
+      if !isWalk {
+        await categoryPredictionSweepService.classify(driveID: result.mergedID)
+      }
 
-    let context = ModelContext(modelContainer)
-    guard let merged = context.model(for: result.mergedID) as? Drive else { return }
-    await spotlightIndexingService?.indexDrive(merged)
+      let context = ModelContext(modelContainer)
+      guard let merged = context.model(for: result.mergedID) as? Drive else { continue }
+      await spotlightIndexingService?.indexDrive(merged)
+    }
   }
 }

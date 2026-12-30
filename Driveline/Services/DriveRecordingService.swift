@@ -126,7 +126,7 @@ final class DriveRecordingService {
     if let drive {
       drive.endedAt = Date()
       drive.status = .finished
-      if !drive.isWalk { finishedDriveDate = drive.startedAt }
+      finishedDriveDate = drive.startedAt
       locationDataRecorder.stopRecording()
       savedSuccessfully = modelContext.saveChanges("finishing drive")
       fetchEndWeather(for: drive)
