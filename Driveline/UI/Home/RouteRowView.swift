@@ -139,13 +139,7 @@ private struct RouteRowText: View {
         .lineLimit(1)
         .dynamicTypeSize(.xSmall ... .accessibility1)
       if let categoryLabel {
-        Text(categoryLabel)
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.primary)
-          .fixedSize(horizontal: false, vertical: true)
-          .padding(.horizontal, 8)
-          .padding(.vertical, 3)
-          .background(.tint.opacity(0.14), in: Capsule())
+        RouteCategoryBadge(label: categoryLabel)
           .padding(.top, 3)
       }
     }

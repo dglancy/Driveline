@@ -1779,6 +1779,7 @@
     },
     "Category" : {
       "comment" : "Metadata row",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
