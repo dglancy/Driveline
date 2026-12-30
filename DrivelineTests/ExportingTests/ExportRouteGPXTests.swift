@@ -249,6 +249,35 @@ final class ExportRouteGPXTests: SwiftDataBaseTestCase {
     #expect(!content.contains("<extensions><speed>"))
   }
 
+  @Test(arguments: [
+    (Drive.Category.none, "none"),
+    (.errand, "errand"),
+    (.urban, "urban"),
+    (.roadTrip, "roadtrip"),
+    (.scenic, "scenic"),
+    (.mixed, "mixed"),
+    (.walk, "walk")
+  ])
+  func gpxFileWritesLowercaseCategoryInTrackKind(category: Drive.Category, expectedValue: String) async throws {
+    let route = driveWithOnePosition()
+    route.category = category
+    route.name = "GPX Category Test \(expectedValue)"
+
+    let outputURL = try await ExportRouteGPX().export(route: route)
+    defer { try? FileManager.default.removeItem(at: outputURL) }
+
+    let content = try String(contentsOf: outputURL, encoding: .utf8)
+    let expectedExtension = """
+          <extensions>
+            <drv:kind>
+              <drv:category>\(expectedValue)</drv:category>
+            </drv:kind>
+    """
+    let track = try #require(content.range(of: "<trk>"))
+    let firstSegment = try #require(content.range(of: "<trkseg>"))
+    #expect(content[track.upperBound..<firstSegment.lowerBound].contains(expectedExtension))
+  }
+
   // MARK: - Statistics block
 
   @Test

@@ -84,6 +84,9 @@ final class ExportRouteGPX: ExportingRoute {
     let weatherXML = weatherExtensionXML(for: route)
     return """
           <extensions>
+            <drv:kind>
+              <drv:category>\(route.category.rawValue.lowercased())</drv:category>
+            </drv:kind>
             <drv:stats>
               <drv:distanceMetres>\(number(route.distanceMetres))</drv:distanceMetres>
               <drv:durationSeconds>\(Int(route.activeDurationSeconds))</drv:durationSeconds>
