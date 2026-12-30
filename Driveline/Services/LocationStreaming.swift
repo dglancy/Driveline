@@ -45,18 +45,14 @@ protocol LocationStreaming {
 
   // MARK: - Actions
 
-  func locations() -> AsyncStream<CLLocation>
+  func locations(configuration: CLLocationUpdate.LiveConfiguration) -> AsyncStream<CLLocation>
 }
 
 struct LiveLocationStreamProvider: LocationStreaming {
 
-  // MARK: - Properties
-
-  let configuration: CLLocationUpdate.LiveConfiguration
-
   // MARK: - Functions
 
-  func locations() -> AsyncStream<CLLocation> {
+  func locations(configuration: CLLocationUpdate.LiveConfiguration) -> AsyncStream<CLLocation> {
     AsyncStream { continuation in
       let task = Task {
         do {
@@ -71,23 +67,6 @@ struct LiveLocationStreamProvider: LocationStreaming {
         continuation.finish()
       }
       continuation.onTermination = { _ in task.cancel() }
-    }
-  }
-}
-
-// MARK: - CLActivityType + LiveConfiguration
-
-extension CLActivityType {
-
-  // MARK: - Computed Properties
-
-  var liveConfiguration: CLLocationUpdate.LiveConfiguration {
-    switch self {
-    case .automotiveNavigation: .automotiveNavigation
-    case .otherNavigation: .otherNavigation
-    case .fitness: .fitness
-    case .airborne: .airborne
-    default: .default
     }
   }
 }

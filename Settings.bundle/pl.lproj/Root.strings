@@ -1,20 +1,8 @@
-/* Picker title */
-"Activity" = "Aktywność";
-
-/* Group title */
-"Activity Type" = "Rodzaj aktywności";
-
 /* Map appearance */
 "Always Use Light Map Appearance" = "Zawsze używaj jasnego wyglądu mapy";
 
-/* Picker options */
-"Automatic" = "Automatycznie";
-
 /* (No Comment) */
 "Automatically Merge Same-Day Drives" = "Automatycznie łącz przejazdy z tego samego dnia";
-
-/* (No Comment) */
-"Automotive" = "Motoryzacja";
 
 /* Recording */
 "Continue Drive If Recently Finished" = "Wznów przejazd, jeśli niedawno się zakończył";
@@ -24,12 +12,6 @@
 
 /* Export route width */
 "Export Route Width" = "Grubość eksportowanej trasy";
-
-/* (No Comment) */
-"Fitness" = "Kondycja";
-
-/* (No Comment) */
-"Flight" = "Lot";
 
 /* (No Comment) */
 "Full HD (1920×1080)" = "Full HD (1920×1080)";
@@ -50,14 +32,10 @@
 "Medium (1024×768)" = "Średnia (1024×768)";
 
 /* (No Comment) */
-"Other" = "Inne";
-
-/* (No Comment) */
 "Thick" = "Gruba";
 
 /* (No Comment) */
 "Thin" = "Cienka";
-
 
 /* Bin retention */
 "Remove items from the Bin after" = "Usuwaj elementy z Kosza po";

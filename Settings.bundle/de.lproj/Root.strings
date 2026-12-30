@@ -1,16 +1,3 @@
-/* Group title */
-"Activity Type" = "Aktivitätstyp";
-
-/* Picker title */
-"Activity" = "Aktivität";
-
-/* Picker options */
-"Automatic" = "Automatisch";
-"Automotive" = "Fahrzeug";
-"Fitness" = "Fitness";
-"Flight" = "Flug";
-"Other" = "Sonstige";
-
 /* Export map size */
 "Export Map Size" = "Kartengröße exportieren";
 "Low (800×600)" = "Niedrig (800×600)";

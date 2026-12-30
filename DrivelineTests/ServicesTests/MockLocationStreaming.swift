@@ -15,6 +15,7 @@ final class MockLocationStreamProvider: LocationStreaming {
 
   // MARK: - Properties
 
+  private(set) var configuration: CLLocationUpdate.LiveConfiguration?
   private let stream: AsyncStream<CLLocation>
   private let continuation: AsyncStream<CLLocation>.Continuation
 
@@ -28,8 +29,9 @@ final class MockLocationStreamProvider: LocationStreaming {
 
   // MARK: - Functions
 
-  func locations() -> AsyncStream<CLLocation> {
-    stream
+  func locations(configuration: CLLocationUpdate.LiveConfiguration) -> AsyncStream<CLLocation> {
+    self.configuration = configuration
+    return stream
   }
 
   func send(_ location: CLLocation) {

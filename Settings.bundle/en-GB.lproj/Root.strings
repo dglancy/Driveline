@@ -1,16 +1,3 @@
-/* Group title */
-"Activity Type" = "Activity Type";
-
-/* Picker title */
-"Activity" = "Activity";
-
-/* Picker options */
-"Automatic" = "Automatic";
-"Automotive" = "Automotive";
-"Fitness" = "Fitness";
-"Flight" = "Flight";
-"Other" = "Other";
-
 /* Export map size */
 "Export Map Size" = "Export Map Size";
 "Low (800×600)" = "Low (800×600)";

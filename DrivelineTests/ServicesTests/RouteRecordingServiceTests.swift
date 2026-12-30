@@ -19,13 +19,16 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
   @Test
   func startDriveCreatesRecordingDrive() async throws {
-    let (service, locationService, recorder) = await makeServices()
+    let streamProvider = MockLocationStreamProvider()
+    let (service, locationService, recorder) = await makeServices(streamProvider: streamProvider)
+    defer { locationService.stop() }
 
     service.startDrive()
 
     #expect(service.drive != nil)
     #expect(locationService.status == .started)
     #expect(recorder.drive != nil)
+    #expect(streamProvider.configuration == .automotiveNavigation)
   }
 
   @Test
@@ -220,12 +223,16 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
   @Test
   func persistedWalkResumesAsWalk() async throws {
-    let (service, _, _) = await makeServices()
+    let streamProvider = MockLocationStreamProvider()
+    let (service, locationService, _) = await makeServices(streamProvider: streamProvider)
     service.startWalk()
+    #expect(streamProvider.configuration == .fitness)
+    locationService.stop()
     let started = try #require(service.drive)
     let freshContext = ModelContext(try #require(container))
     let restored = try #require(freshContext.model(for: started.persistentModelID) as? Drive)
-    let location = LocationService(streamProvider: MockLocationStreamProvider(), sessionProvider: MockBackgroundActivitySessionProvider())
+    let restoredStreamProvider = MockLocationStreamProvider()
+    let location = LocationService(streamProvider: restoredStreamProvider, sessionProvider: MockBackgroundActivitySessionProvider())
     let recorder = LocationDataRecorderService(locationService: location, modelContext: freshContext)
     let resumed = RouteRecordingService(
       modelContext: freshContext,
@@ -236,6 +243,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     #expect(resumed.isRecording)
     #expect(resumed.drive?.category == .walk)
+    #expect(restoredStreamProvider.configuration == .fitness)
     #expect(await resumed.finishWalk())
   }
 
@@ -737,6 +745,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
   // MARK: - Helpers
 
   private func makeServices(
+    streamProvider: MockLocationStreamProvider = MockLocationStreamProvider(),
     geocodingService: (any GeocodingServiceProtocol)? = nil,
     weatherService: (any WeatherFetchServiceProtocol)? = nil,
     locationDataRecorder: (any LocationDataRecorderServiceProtocol)? = nil,
@@ -752,7 +761,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
     await placeNameSweepService.configure(geocodingService: mockGeo)
     let categoryPredictionSweepService = CategoryPredictionSweepService(modelContainer: container!)
     await categoryPredictionSweepService.configure(classifierService: mockClassifier)
-    let locationService = LocationService(streamProvider: MockLocationStreamProvider(), sessionProvider: MockBackgroundActivitySessionProvider())
+    let locationService = LocationService(streamProvider: streamProvider, sessionProvider: MockBackgroundActivitySessionProvider())
     let recorder = locationDataRecorder ?? LocationDataRecorderService(locationService: locationService, modelContext: context!)
     let service = RouteRecordingService(
       modelContext: context!,
