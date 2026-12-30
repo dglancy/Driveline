@@ -71,10 +71,10 @@ Driveline/
 │   └── UI/                          Screens, grouped by feature
 │       ├── CarPlay/                 CarPlay scene delegate, live-drive presenter, and stat icons
 │       ├── Common/                  Shared views, buttons, map content, presenters used across screens
-│       ├── DriveDetail/             Drive detail and edit screens
+│       ├── RouteDetail/             Route detail and edit screens
 │       ├── FullScreenMap/           Full-screen map view
 │       ├── Home/                    Home, route list, and Bin screens
-│       ├── MergeDrives/             Merge drives screen
+│       ├── MergeRoutes/             Merge routes screen
 │       ├── Onboarding/              First-launch onboarding flow (location permissions, automations setup)
 │       ├── Recording/               In-progress recording screen
 │       └── Tips/                    TipKit tip definitions
@@ -92,11 +92,13 @@ Driveline/
 
 ## Architecture
 
-Driveline follows Apple-native SwiftUI patterns throughout. Views fetch persisted models directly with `@Query` and hold local UI state in `@State` properties. Shared services (`DriveRecordingService`, `SpotlightIndexingService`, and others) are injected at app root via `.environment()` and read with `@Environment` wherever they are needed — never threaded through view initialisers.
+Driveline follows Apple-native SwiftUI patterns throughout. Views fetch persisted models directly with `@Query` and hold local UI state in `@State` properties. Shared services (`RouteRecordingService`, `SpotlightIndexingService`, and others) are injected at app root via `.environment()` and read with `@Environment` wherever they are needed — never threaded through view initialisers.
 
-Formatted output is handled by dedicated presenter types (`DriveStatsPresenter`, `DriveDetailPresenter`, and others) rather than inline in views. Stateless logic such as section building and stat aggregation lives in pure value-type namespaces that can be tested without a view or SwiftData container. `@Observable` model classes are introduced only when a screen needs async state that changes independently of its inputs — for example, loading a route or waiting on a WeatherKit response.
+Formatted output is handled by dedicated presenter types (`RouteStatsPresenter`, `RouteDetailPresenter`, and others) rather than inline in views. Stateless logic such as section building and stat aggregation lives in pure value-type namespaces that can be tested without a view or SwiftData container. `@Observable` model classes are introduced only when a screen needs async state that changes independently of its inputs — for example, loading a route or waiting on a WeatherKit response.
 
-SwiftData models (`Drive`, `Position`, `Weather`) are fetched directly by views with `@Query`. Views use the environment model context for screen-owned writes, while recording, merging, geocoding, weather lookups, and ML classification live in dedicated services. All persistence saves go through the shared `ModelContext.saveChanges(_:)` helper for consistent error logging.
+Shared code uses `Route` for drive and walk recordings. `Route` is a Swift type alias for the persisted `Drive` model, so the existing local store and iCloud record types need no migration.
+
+Views fetch SwiftData models directly with `@Query` and use the environment model context for screen-owned writes. Recording, merging, geocoding, weather lookups, and ML classification live in dedicated services. All persistence saves go through the shared `ModelContext.saveChanges(_:)` helper for consistent error logging.
 
 Long-running background work (place name and weather backfill, drive category prediction) runs on dedicated `@ModelActor` sweep services, keeping the main actor free for UI while still operating safely on the shared persistence store. Cross-actor work follows an ID-fetch pattern: only `PersistentIdentifier` values cross actor boundaries, with each actor fetching its own models from its own `ModelContext`.
 

@@ -74,7 +74,7 @@ struct HomePresenterTests {
 
 @Suite("Drive.displayName")
 @MainActor
-struct DriveDisplayNameTests {
+struct RouteDisplayNameTests {
 
   private func makeDrive(hour: Int, name: String? = nil, start: String? = nil, end: String? = nil) -> Drive {
     let calendar = Calendar.current
@@ -187,45 +187,45 @@ struct DriveDisplayNameTests {
   }
 }
 
-// MARK: - DriveRowDisplay.iconName
+// MARK: - RouteRowDisplay.iconName
 
 @Suite("DriveRowDisplay.iconName")
 @MainActor
-struct DriveRowDisplayIconTests {
+struct RouteRowDisplayIconTests {
 
   private func date(hour: Int) -> Date {
     Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now)!
   }
 
   @Test func hourEightIsMorning() {
-    #expect(DriveRowDisplay.iconName(for: date(hour: 8)) == Icons.Drive.morningDrive)
+    #expect(RouteRowDisplay.iconName(for: date(hour: 8)) == Icons.Drive.morningDrive)
   }
 
   @Test func hourFourteenIsAfternoon() {
-    #expect(DriveRowDisplay.iconName(for: date(hour: 14)) == Icons.Drive.afternoonDrive)
+    #expect(RouteRowDisplay.iconName(for: date(hour: 14)) == Icons.Drive.afternoonDrive)
   }
 
   @Test func hourNineteenIsEvening() {
-    #expect(DriveRowDisplay.iconName(for: date(hour: 19)) == Icons.Drive.eveningDrive)
+    #expect(RouteRowDisplay.iconName(for: date(hour: 19)) == Icons.Drive.eveningDrive)
   }
 
   @Test func hourTwentyThreeIsNight() {
-    #expect(DriveRowDisplay.iconName(for: date(hour: 23)) == Icons.Drive.nightDrive)
+    #expect(RouteRowDisplay.iconName(for: date(hour: 23)) == Icons.Drive.nightDrive)
   }
 
   @Test func hourThreeIsNight() {
-    #expect(DriveRowDisplay.iconName(for: date(hour: 3)) == Icons.Drive.nightDrive)
+    #expect(RouteRowDisplay.iconName(for: date(hour: 3)) == Icons.Drive.nightDrive)
   }
 
   @Test func hourFiveIsMorning() {
-    #expect(DriveRowDisplay.iconName(for: date(hour: 5)) == Icons.Drive.morningDrive)
+    #expect(RouteRowDisplay.iconName(for: date(hour: 5)) == Icons.Drive.morningDrive)
   }
 
   @Test func hourTwelveIsAfternoon() {
-    #expect(DriveRowDisplay.iconName(for: date(hour: 12)) == Icons.Drive.afternoonDrive)
+    #expect(RouteRowDisplay.iconName(for: date(hour: 12)) == Icons.Drive.afternoonDrive)
   }
 
   @Test func hourSeventeenIsEvening() {
-    #expect(DriveRowDisplay.iconName(for: date(hour: 17)) == Icons.Drive.eveningDrive)
+    #expect(RouteRowDisplay.iconName(for: date(hour: 17)) == Icons.Drive.eveningDrive)
   }
 }

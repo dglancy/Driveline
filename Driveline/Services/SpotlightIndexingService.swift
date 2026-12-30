@@ -42,9 +42,9 @@ final class SpotlightIndexingService {
 
   // MARK: - Actions
 
-  func indexDrive(_ drive: Drive) async {
-    guard drive.deletedAt == nil else { return }
-    await indexItems([Self.searchableItem(for: drive)])
+  func indexDrive(_ route: Route) async {
+    guard route.deletedAt == nil else { return }
+    await indexItems([Self.searchableItem(for: route)])
   }
 
   func indexItems(_ items: [CSSearchableItem]) async {
@@ -58,16 +58,16 @@ final class SpotlightIndexingService {
 
   // MARK: - Internal
 
-  nonisolated static func searchableItem(for drive: Drive) -> CSSearchableItem {
+  nonisolated static func searchableItem(for route: Route) -> CSSearchableItem {
     let attributeSet = CSSearchableItemAttributeSet(contentType: .item)
-    attributeSet.title = drive.displayName
-    let keywords = [drive.startPlaceName, drive.endPlaceName].compactMap { $0 }
+    attributeSet.title = route.displayName
+    let keywords = [route.startPlaceName, route.endPlaceName].compactMap { $0 }
     attributeSet.keywords = keywords.isEmpty ? nil : keywords
-    attributeSet.contentDescription = contentDescription(for: drive)
-    attributeSet.startDate = drive.startedAt
-    attributeSet.endDate = drive.endedAt
+    attributeSet.contentDescription = contentDescription(for: route)
+    attributeSet.startDate = route.startedAt
+    attributeSet.endDate = route.endedAt
     return CSSearchableItem(
-      uniqueIdentifier: drive.id.uuidString,
+      uniqueIdentifier: route.id.uuidString,
       domainIdentifier: Self.domainIdentifier,
       attributeSet: attributeSet
     )
@@ -75,8 +75,8 @@ final class SpotlightIndexingService {
 
   // MARK: - Private
 
-  nonisolated private static func contentDescription(for drive: Drive) -> String? {
-    switch (drive.startPlaceName, drive.endPlaceName) {
+  nonisolated private static func contentDescription(for route: Route) -> String? {
+    switch (route.startPlaceName, route.endPlaceName) {
     case (let start?, let end?): return "\(start) → \(end)"
     case (let start?, nil): return start
     case (nil, let end?): return end

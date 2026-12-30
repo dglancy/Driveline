@@ -18,11 +18,11 @@ protocol LocationDataRecorderServiceProtocol {
 
   // MARK: - Computed Properties
 
-  var drive: Drive? { get }
+  var drive: Route? { get }
 
   // MARK: - Actions
 
-  func startRecording(with drive: Drive)
+  func startRecording(with route: Route)
   func stopRecording()
 }
 
@@ -41,7 +41,7 @@ final class LocationDataRecorderService: LocationDataRecorderServiceProtocol {
   @ObservationIgnored private var saveCancellable: AnyCancellable?
   @ObservationIgnored private var hasPendingPositions = false
   @ObservationIgnored private var lastPosition: Position?
-  private(set) var drive: Drive?
+  private(set) var drive: Route?
 
   // MARK: - Lifecycle
 
@@ -53,17 +53,17 @@ final class LocationDataRecorderService: LocationDataRecorderServiceProtocol {
 
   // MARK: - Actions
 
-  func startRecording(with drive: Drive) {
+  func startRecording(with route: Route) {
     guard self.drive == nil else {
       Log.data.error("startRecording called while already recording; ignoring.")
       return
     }
     Log.data.info("Starting recording locations")
-    self.drive = drive
-    lastPosition = drive.orderedPositions.last
+    self.drive = route
+    lastPosition = route.orderedPositions.last
 
-    if drive.modelContext == nil {
-      modelContext.insert(drive)
+    if route.modelContext == nil {
+      modelContext.insert(route)
       modelContext.saveChanges("starting recording locations")
     }
 

@@ -21,8 +21,8 @@ struct FullScreenMapView: View {
 
   // MARK: - Lifecycle
 
-  init(drive: Drive, modelContainer: ModelContainer, onDismiss: (() -> Void)? = nil) {
-    _mapState = State(initialValue: FullScreenMapState(drive: drive, modelContainer: modelContainer))
+  init(route: Route, modelContainer: ModelContainer, onDismiss: (() -> Void)? = nil) {
+    _mapState = State(initialValue: FullScreenMapState(route: route, modelContainer: modelContainer))
     self.onDismiss = onDismiss
   }
 
@@ -30,12 +30,12 @@ struct FullScreenMapView: View {
 
   var body: some View {
     Map(position: $mapState.cameraPosition) {
-      DriveMapContent(segments: mapState.coordinateSegments)
+      RouteMapContent(segments: mapState.coordinateSegments)
     }
     .mapStyle(.standard(emphasis: .muted))
     .mapControlVisibility(.hidden)
     .ignoresSafeArea()
-    .accessibilityLabel(Text(DriveDetailPresenter(drive: mapState.drive).routeAccessibilityLabel))
+    .accessibilityLabel(Text(RouteDetailPresenter(route: mapState.drive).routeAccessibilityLabel))
     .task { await mapState.loadRoute() }
     .navigationBarBackButtonHidden()
     .toolbar {
@@ -64,7 +64,7 @@ struct FullScreenMapView: View {
   let container = PreviewSampleData.previewContainer()
   let drive = PreviewSampleData.sampleDrive(in: container.mainContext)
   return NavigationStack {
-    FullScreenMapView(drive: drive, modelContainer: container)
+    FullScreenMapView(route: drive, modelContainer: container)
   }
   .modelContainer(container)
 }

@@ -31,7 +31,7 @@ actor CategoryPredictionSweepService: SweepServiceProtocol {
     defer { isSweeping = false }
 
     let currentModelVersion = Constants.Configuration.driveCategoryModelVersion
-    let descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.deletedAt == nil })
+    let descriptor = FetchDescriptor<Route>(predicate: #Predicate { $0.deletedAt == nil })
     guard let drives = try? modelContext.fetch(descriptor) else { return }
     let needsReclassification = drives.filter {
       $0.status == .finished && !$0.isWalk && $0.categoryModelVersion != currentModelVersion
@@ -49,7 +49,7 @@ actor CategoryPredictionSweepService: SweepServiceProtocol {
   }
 
   func classify(driveID: PersistentIdentifier) async {
-    let descriptor = FetchDescriptor<Drive>(predicate: #Predicate { $0.deletedAt == nil })
+    let descriptor = FetchDescriptor<Route>(predicate: #Predicate { $0.deletedAt == nil })
     guard let drive = (try? modelContext.fetch(descriptor))?.first(where: { $0.persistentModelID == driveID }), !drive.isWalk else { return }
     let classifierService = await resolvedClassifierService()
     await reclassify(drive, using: classifierService)
@@ -58,12 +58,12 @@ actor CategoryPredictionSweepService: SweepServiceProtocol {
 
   // MARK: - Private
 
-  private func reclassify(_ drive: Drive, using classifierService: any DriveClassifierServiceProtocol) async {
-    let input = DriveClassificationInput(drive: drive)
+  private func reclassify(_ route: Route, using classifierService: any DriveClassifierServiceProtocol) async {
+    let input = DriveClassificationInput(route: route)
     let category = await classifierService.classify(input)
-    guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else { return }
-    drive.category = category
-    drive.categoryModelVersion = Constants.Configuration.driveCategoryModelVersion
+    guard !Task.isCancelled, modelContext.isAvailableForSweep(route) else { return }
+    route.category = category
+    route.categoryModelVersion = Constants.Configuration.driveCategoryModelVersion
   }
 
   private func resolvedClassifierService() async -> any DriveClassifierServiceProtocol {

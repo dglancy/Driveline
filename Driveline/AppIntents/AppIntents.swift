@@ -15,7 +15,7 @@ enum IntentDependencyResolver {
 
   // MARK: - Properties
 
-  static var provider: (() -> DriveRecordingService?)?
+  static var provider: (() -> RouteRecordingService?)?
   static var modelContextProvider: (() -> ModelContext?)?
 }
 
@@ -76,7 +76,7 @@ struct StartDriveIntent: AppIntent {
   func perform() async throws -> some IntentResult {
     Log.lifecycle.info("Running perform on StartDriveIntent intent")
 
-    let driveService = try await resolveDriveRecordingService()
+    let driveService = try await resolveRouteRecordingService()
     if await !driveService.isRecording {
       await driveService.startDrive(trigger: .automatic)
     }
@@ -98,7 +98,7 @@ struct FinishDriveIntent: LiveActivityIntent {
   func perform() async throws -> some IntentResult {
     Log.lifecycle.info("Running perform on FinishDriveIntent intent")
 
-    let driveService = try await resolveDriveRecordingService()
+    let driveService = try await resolveRouteRecordingService()
     if await driveService.isRecording {
       guard await driveService.finishDrive() else {
         throw FinishDriveError.saveFailed
@@ -120,7 +120,7 @@ struct FinishWalkIntent: LiveActivityIntent {
   func perform() async throws -> some IntentResult {
     Log.lifecycle.info("Running perform on FinishWalkIntent intent")
 
-    let driveService = try await resolveDriveRecordingService()
+    let driveService = try await resolveRouteRecordingService()
     if await driveService.isRecording {
       guard await driveService.finishWalk() else {
         throw FinishDriveError.saveFailed
@@ -152,7 +152,7 @@ struct ExportLatestDriveGPXIntent: AppIntent {
 
     let modelContext = try resolveModelContext()
     do {
-      let fileURL = try await LatestDriveGPXExporter(modelContext: modelContext).export()
+      let fileURL = try await LatestRouteGPXExporter(modelContext: modelContext).export()
       var file = IntentFile(fileURL: fileURL, filename: fileURL.lastPathComponent, type: .xml)
       file.removedOnCompletion = true
       return .result(value: file)
@@ -170,7 +170,7 @@ struct ExportLatestDriveGPXIntent: AppIntent {
 // MARK: - Latest Drive GPX Exporter
 
 @MainActor
-struct LatestDriveGPXExporter {
+struct LatestRouteGPXExporter {
 
   // MARK: - Properties
 
@@ -179,15 +179,15 @@ struct LatestDriveGPXExporter {
   // MARK: - Actions
 
   func export() async throws -> URL {
-    let descriptor = FetchDescriptor<Drive>(
+    let descriptor = FetchDescriptor<Route>(
       predicate: #Predicate { $0.deletedAt == nil },
-      sortBy: [SortDescriptor(\Drive.endedAt, order: .reverse)]
+      sortBy: [SortDescriptor(\Route.endedAt, order: .reverse)]
     )
     let drives = try modelContext.fetch(descriptor)
     guard let drive = drives.first(where: { $0.status == .finished }) else {
       throw LatestDriveGPXExportError.noFinishedDrive
     }
-    return try await ExportDriveGPX().export(drive: drive)
+    return try await ExportRouteGPX().export(route: drive)
   }
 }
 
@@ -237,7 +237,7 @@ enum LatestDriveGPXExportError: Error, Equatable, CustomLocalizedStringResourceC
 
 // MARK: - Private helpers
 
-private func resolveDriveRecordingService() async throws -> DriveRecordingService {
+private func resolveRouteRecordingService() async throws -> RouteRecordingService {
   guard let driveService = await MainActor.run(body: { IntentDependencyResolver.provider?() }) else {
     throw AppIntentDependencyError.notReady
   }

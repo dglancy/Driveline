@@ -17,7 +17,7 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
 
   // MARK: - Properties
 
-  private var driveService: DriveRecordingService!
+  private var driveService: RouteRecordingService!
 
   // MARK: - Lifecycle
 
@@ -27,7 +27,7 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
     let recorder = LocationDataRecorderService(locationService: locationService, modelContext: context!)
     let categoryPredictionSweepService = CategoryPredictionSweepService(modelContainer: container!)
     await categoryPredictionSweepService.configure(classifierService: MockDriveClassifierService())
-    driveService = DriveRecordingService(
+    driveService = RouteRecordingService(
       modelContext: context!,
       locationService: locationService,
       locationDataRecorder: recorder,

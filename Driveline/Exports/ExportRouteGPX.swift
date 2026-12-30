@@ -1,5 +1,5 @@
 //
-//  ExportDriveGPX.swift
+//  ExportRouteGPX.swift
 //  Driveline
 //
 //  Created by Damien Glancy on 31/05/2026.
@@ -9,26 +9,26 @@ import Foundation
 
 // MARK: - GPX export service
 
-final class ExportDriveGPX: ExportingDrive {
+final class ExportRouteGPX: ExportingRoute {
 
   // MARK: - Actions
 
-  func export(drive: Drive) async throws -> URL {
-    let positions = drive.orderedPositions
+  func export(route: Route) async throws -> URL {
+    let positions = route.orderedPositions
     guard !positions.isEmpty else { throw ExportError.emptyDrive }
 
-    let xml = xmlString(title: drive.displayName, positions: positions, drive: drive)
+    let xml = xmlString(title: route.displayName, positions: positions, route: route)
 
     guard let data = xml.data(using: .utf8) else {
       throw ExportError.gpxEncodingFailed
     }
 
-    return try write(data, for: drive, type: .gpx)
+    return try write(data, for: route, type: .gpx)
   }
 
   // MARK: - Private
 
-  private func xmlString(title: String, positions: [Position], drive: Drive) -> String {
+  private func xmlString(title: String, positions: [Position], route: Route) -> String {
     let iso = ISO8601DateFormatter()
     let trksegs = splitIntoSegments(positions).map { trksegsXML(for: $0, iso: iso) }.joined(separator: "\n")
 
@@ -37,7 +37,7 @@ final class ExportDriveGPX: ExportingDrive {
     <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:drv="https://www.targatrips.com/gpx/v1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1" version="1.1" creator="\(Constants.App.GPXCreator)">
       <trk>
         <name>\(xmlEscaped(title))</name>
-    \(extensionsXML(for: drive))
+    \(extensionsXML(for: route))
     \(trksegs)
       </trk>
     </gpx>
@@ -79,39 +79,39 @@ final class ExportDriveGPX: ExportingDrive {
     return segments
   }
 
-  private func extensionsXML(for drive: Drive) -> String {
+  private func extensionsXML(for route: Route) -> String {
     let kmh = Constants.Statistics.metresPerSecondToKilometresPerHour
-    let weatherXML = weatherExtensionXML(for: drive)
+    let weatherXML = weatherExtensionXML(for: route)
     return """
           <extensions>
             <drv:stats>
-              <drv:distanceMetres>\(number(drive.distanceMetres))</drv:distanceMetres>
-              <drv:durationSeconds>\(Int(drive.activeDurationSeconds))</drv:durationSeconds>
-              <drv:averageSpeedKmh>\(number(drive.avgSpeedMetresPerSecond * kmh))</drv:averageSpeedKmh>
-              <drv:meanSpeedKmh>\(number(drive.meanSpeedMetresPerSecond * kmh))</drv:meanSpeedKmh>
-              <drv:speedStandardDeviationKmh>\(number(drive.speedStandardDeviationMetresPerSecond * kmh))</drv:speedStandardDeviationKmh>
-              <drv:speedVarianceKmh2>\(number(drive.speedVarianceMetresPerSecondSquared * kmh * kmh))</drv:speedVarianceKmh2>
-              <drv:percentTimeAbove80Kmh>\(number(drive.fractionOfTimeAboveHighSpeed * 100))</drv:percentTimeAbove80Kmh>
-              <drv:sustainedHighSpeedSegmentCount>\(drive.sustainedHighSpeedSegmentCount)</drv:sustainedHighSpeedSegmentCount>
-              <drv:stopCount>\(drive.stopCount)</drv:stopCount>
-              <drv:percentTimeStopped>\(number(drive.fractionOfTimeStopped * 100))</drv:percentTimeStopped>
-              <drv:sinuosity>\(number(drive.sinuosity, decimals: 3))</drv:sinuosity>
-              <drv:bearingChangeRateDegreesPerKilometre>\(number(drive.bearingChangeRateDegreesPerKilometre))</drv:bearingChangeRateDegreesPerKilometre>
-              <drv:elevationGainMetres>\(number(drive.elevationGainMetres))</drv:elevationGainMetres>
-              <drv:elevationLossMetres>\(number(drive.elevationLossMetres))</drv:elevationLossMetres>
+              <drv:distanceMetres>\(number(route.distanceMetres))</drv:distanceMetres>
+              <drv:durationSeconds>\(Int(route.activeDurationSeconds))</drv:durationSeconds>
+              <drv:averageSpeedKmh>\(number(route.avgSpeedMetresPerSecond * kmh))</drv:averageSpeedKmh>
+              <drv:meanSpeedKmh>\(number(route.meanSpeedMetresPerSecond * kmh))</drv:meanSpeedKmh>
+              <drv:speedStandardDeviationKmh>\(number(route.speedStandardDeviationMetresPerSecond * kmh))</drv:speedStandardDeviationKmh>
+              <drv:speedVarianceKmh2>\(number(route.speedVarianceMetresPerSecondSquared * kmh * kmh))</drv:speedVarianceKmh2>
+              <drv:percentTimeAbove80Kmh>\(number(route.fractionOfTimeAboveHighSpeed * 100))</drv:percentTimeAbove80Kmh>
+              <drv:sustainedHighSpeedSegmentCount>\(route.sustainedHighSpeedSegmentCount)</drv:sustainedHighSpeedSegmentCount>
+              <drv:stopCount>\(route.stopCount)</drv:stopCount>
+              <drv:percentTimeStopped>\(number(route.fractionOfTimeStopped * 100))</drv:percentTimeStopped>
+              <drv:sinuosity>\(number(route.sinuosity, decimals: 3))</drv:sinuosity>
+              <drv:bearingChangeRateDegreesPerKilometre>\(number(route.bearingChangeRateDegreesPerKilometre))</drv:bearingChangeRateDegreesPerKilometre>
+              <drv:elevationGainMetres>\(number(route.elevationGainMetres))</drv:elevationGainMetres>
+              <drv:elevationLossMetres>\(number(route.elevationLossMetres))</drv:elevationLossMetres>
             </drv:stats>\(weatherXML)
           </extensions>
     """
   }
 
-  private func weatherExtensionXML(for drive: Drive) -> String {
-    guard drive.startWeather != nil || drive.endWeather != nil else { return "" }
+  private func weatherExtensionXML(for route: Route) -> String {
+    guard route.startWeather != nil || route.endWeather != nil else { return "" }
 
     var lines = ["", "        <drv:weather>"]
-    if let startWeather = drive.startWeather {
+    if let startWeather = route.startWeather {
       lines.append(weatherEntryXML(tag: "drv:departure", weather: startWeather))
     }
-    if let endWeather = drive.endWeather {
+    if let endWeather = route.endWeather {
       lines.append(weatherEntryXML(tag: "drv:arrival", weather: endWeather))
     }
     lines.append("        </drv:weather>")

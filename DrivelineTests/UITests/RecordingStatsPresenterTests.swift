@@ -110,10 +110,10 @@ final class RecordingStatsPresenterTests: SwiftDataBaseTestCase {
 
   // MARK: - Helpers
 
-  private func makeService() -> (DriveRecordingService, LocationService) {
+  private func makeService() -> (RouteRecordingService, LocationService) {
     let locationService = LocationService(streamProvider: MockLocationStreamProvider(), sessionProvider: MockBackgroundActivitySessionProvider())
     let recorder = LocationDataRecorderService(locationService: locationService, modelContext: context!)
-    let service = DriveRecordingService(
+    let service = RouteRecordingService(
       modelContext: context!,
       locationService: locationService,
       locationDataRecorder: recorder,

@@ -18,7 +18,7 @@ struct CarPlayStatIconTests {
 
     @Test
     func gridIconsContainColoredPixelsAfterCarPlayConversion() throws {
-        let presenter = CarPlayDrivePresenter(drive: Drive())
+        let presenter = CarPlayDrivePresenter(route: Drive())
         for item in presenter.items {
             let image = CarPlayStatIcon.image(for: item)
             #expect(!image.isSymbolImage)

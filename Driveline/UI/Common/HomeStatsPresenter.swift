@@ -12,11 +12,11 @@ struct HomeStatsPresenter {
 
   // MARK: - Properties
 
-  private let stats: DriveStats
+  private let stats: RouteStats
 
   // MARK: - Lifecycle
 
-  init(stats: DriveStats) {
+  init(stats: RouteStats) {
     self.stats = stats
   }
 

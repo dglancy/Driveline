@@ -1,5 +1,5 @@
 //
-//  ExportDrivePNG.swift
+//  ExportRoutePNG.swift
 //  Driveline
 //
 //  Created by Damien Glancy on 31/05/2026.
@@ -11,7 +11,7 @@ import UIKit
 
 // MARK: - PNG export service
 
-final class ExportDrivePNG: ExportingDrive {
+final class ExportRoutePNG: ExportingRoute {
 
   // MARK: - Properties
 
@@ -25,10 +25,10 @@ final class ExportDrivePNG: ExportingDrive {
 
   // MARK: - Actions
 
-  func export(drive: Drive) async throws -> URL {
-    Log.ui.info("A drive was selected for PNG export: \(drive.startedAt)")
+  func export(route: Route) async throws -> URL {
+    Log.ui.info("A drive was selected for PNG export: \(route.startedAt)")
 
-    let coordinates = try validatedCoordinates(for: drive)
+    let coordinates = try validatedCoordinates(for: route)
     let mapSize = preferences.exportMapSize
 
     let options = MKMapSnapshotter.Options()
@@ -40,19 +40,19 @@ final class ExportDrivePNG: ExportingDrive {
     }
     options.pointOfInterestFilter = .excludingAll
 
-    let snapshot = try await takeSnapshot(with: options, drive: drive)
-    let image = renderSnapshotImage(snapshot, coordinates: coordinates, drive: drive)
+    let snapshot = try await takeSnapshot(with: options, route: route)
+    let image = renderSnapshotImage(snapshot, coordinates: coordinates, route: route)
 
     guard let pngData = image.pngData() else {
       throw ExportError.pngDataPreparationFailure
     }
 
-    return try write(pngData, for: drive, type: .png)
+    return try write(pngData, for: route, type: .png)
   }
 
   // MARK: - Private functions
 
-  private func renderSnapshotImage(_ snapshot: MKMapSnapshotter.Snapshot, coordinates: [CLLocationCoordinate2D], drive: Drive) -> UIImage {
+  private func renderSnapshotImage(_ snapshot: MKMapSnapshotter.Snapshot, coordinates: [CLLocationCoordinate2D], route: Route) -> UIImage {
     let image = snapshot.image
     let format = UIGraphicsImageRendererFormat()
     format.scale = image.scale
@@ -81,21 +81,21 @@ final class ExportDrivePNG: ExportingDrive {
       let markerRenderer = MarkerRenderer()
       if let startCoordinate = coordinates.first {
         markerRenderer.draw(at: snapshot.point(for: startCoordinate), color: .systemGreen, systemName: Icons.Drive.startMarker,
-                            label: drive.startPlaceName ?? String(localized: "Start", comment: "Export PNG start marker label"))
+                            label: route.startPlaceName ?? String(localized: "Start", comment: "Export PNG start marker label"))
       }
 
       if let endCoordinate = coordinates.last {
         markerRenderer.draw(at: snapshot.point(for: endCoordinate), color: .systemBlue, systemName: Icons.Drive.finishFlag,
-                            label: drive.endPlaceName ?? String(localized: "Finish", comment: "Export PNG finish marker label"))
+                            label: route.endPlaceName ?? String(localized: "Finish", comment: "Export PNG finish marker label"))
       }
     }
   }
 
-  private func takeSnapshot(with options: MKMapSnapshotter.Options, drive: Drive) async throws -> MKMapSnapshotter.Snapshot {
+  private func takeSnapshot(with options: MKMapSnapshotter.Options, route: Route) async throws -> MKMapSnapshotter.Snapshot {
     do {
       return try await MKMapSnapshotter(options: options).start()
     } catch {
-      Log.ui.error("Failed to create PNG snapshot for drive: \(drive.startedAt) — error: \(error.localizedDescription)")
+      Log.ui.error("Failed to create PNG snapshot for drive: \(route.startedAt) — error: \(error.localizedDescription)")
       throw ExportError.pngSnapshotFailure
     }
   }

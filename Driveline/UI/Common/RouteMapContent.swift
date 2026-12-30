@@ -1,5 +1,5 @@
 //
-//  DriveMapContent.swift
+//  RouteMapContent.swift
 //  Driveline
 //
 //  Created by Damien Glancy on 31/05/2026.
@@ -9,7 +9,7 @@ import CoreLocation
 import MapKit
 import SwiftUI
 
-struct DriveMapContent: MapContent {
+struct RouteMapContent: MapContent {
 
   // MARK: - Properties
 
@@ -26,14 +26,14 @@ struct DriveMapContent: MapContent {
 
     if let start = segments.first?.first {
       Annotation("", coordinate: start, anchor: .center) {
-        DriveStartAnnotation()
+        RouteStartAnnotation()
       }
     }
 
     let allCoords = segments.flatMap { $0 }
     if let end = allCoords.last, allCoords.count > 1 {
       Annotation("", coordinate: end, anchor: .bottom) {
-        DriveEndAnnotation()
+        RouteEndAnnotation()
       }
     }
   }

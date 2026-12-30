@@ -11,7 +11,7 @@ import CoreVideo
 import UIKit
 
 @MainActor
-final class ExportDriveVideo: ExportingDrive {
+final class ExportRouteVideo: ExportingRoute {
 
   // MARK: - Properties
 
@@ -31,9 +31,9 @@ final class ExportDriveVideo: ExportingDrive {
 
   // MARK: - Actions
 
-  func export(drive: Drive) async throws -> URL {
-    Log.ui.info("A drive was selected for MP4 export: \(drive.startedAt)")
-    let positions = drive.orderedPositions
+  func export(route: Route) async throws -> URL {
+    Log.ui.info("A drive was selected for MP4 export: \(route.startedAt)")
+    let positions = route.orderedPositions
     guard !positions.isEmpty else { throw ExportError.emptyDrive }
 
     let samples = positions.map {
@@ -44,13 +44,13 @@ final class ExportDriveVideo: ExportingDrive {
     let presentationCoordinates = plan.samples.map(\.coordinate)
     guard !frames.isEmpty else { throw ExportError.videoPreparationFailure }
 
-    let outputURL = ExportDriveFileNamingService.fileURL(for: drive, type: .mp4)
+    let outputURL = ExportRouteFileNamingService.fileURL(for: route, type: .mp4)
     try? FileManager.default.removeItem(at: outputURL)
     try await encode(
       frames: frames,
       coordinates: presentationCoordinates,
-      startLabel: drive.startPlaceName ?? String(localized: "Start", comment: "Export video start marker label"),
-      finishLabel: drive.endPlaceName ?? String(localized: "Finish", comment: "Export video finish marker label"),
+      startLabel: route.startPlaceName ?? String(localized: "Start", comment: "Export video start marker label"),
+      finishLabel: route.endPlaceName ?? String(localized: "Finish", comment: "Export video finish marker label"),
       outputURL: outputURL
     )
     return outputURL

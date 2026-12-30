@@ -17,8 +17,8 @@ final class MockLocationDataRecorderService: LocationDataRecorderServiceProtocol
 
   // MARK: - Actions
 
-  func startRecording(with drive: Drive) {
-    self.drive = drive
+  func startRecording(with route: Drive) {
+    self.drive = route
   }
 
   func stopRecording() {
