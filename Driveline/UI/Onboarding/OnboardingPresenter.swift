@@ -132,7 +132,7 @@ enum OnboardingPresenter {
   // MARK: - Automation Detail (Start)
 
   static var automationStartTitle: String {
-    String(localized: "Set up “Start Drive”", comment: "Onboarding automation start screen title")
+    String(localized: "Set up “Start Route”", comment: "Onboarding automation start screen title")
   }
 
   static var automationStartBody: String {
@@ -156,7 +156,7 @@ enum OnboardingPresenter {
   }
 
   static var automationStartStep5: String {
-    String(localized: "Tap **Add Action**, search **Start Drive** and select it", comment: "Onboarding automation start step 5")
+    String(localized: "Tap **Add Action**, search **Start Route** and select it", comment: "Onboarding automation start step 5")
   }
 
   static var automationStartStep6: String {
@@ -170,7 +170,7 @@ enum OnboardingPresenter {
   // MARK: - Automation Detail (Finish)
 
   static var automationFinishTitle: String {
-    String(localized: "Set up “Finish Drive”", comment: "Onboarding automation finish screen title")
+    String(localized: "Set up “Finish Route”", comment: "Onboarding automation finish screen title")
   }
 
   static var automationFinishBody: String {
@@ -194,7 +194,7 @@ enum OnboardingPresenter {
   }
 
   static var automationFinishStep5: String {
-    String(localized: "Tap **Add Action**, search **Finish Drive** and select it", comment: "Onboarding automation finish step 5")
+    String(localized: "Tap **Add Action**, search **Finish Route** and select it", comment: "Onboarding automation finish step 5")
   }
 
   static var automationFinishStep6: String {

@@ -11,7 +11,10 @@ struct FinishDriveIntent: LiveActivityIntent {
 
   // MARK: - Computed Properties
 
-  static var title: LocalizedStringResource { "Finish drive" }
+  static var title: LocalizedStringResource { "Finish Route" }
+
+  @Parameter(title: "Route Type", default: .drive)
+  var routeType: RouteActivityType?
 
   // MARK: - Actions
 
@@ -25,6 +28,7 @@ struct FinishWalkIntent: LiveActivityIntent {
   // MARK: - Computed Properties
 
   static var title: LocalizedStringResource { "Finish walk" }
+  static let isDiscoverable = false
 
   // MARK: - Actions
 

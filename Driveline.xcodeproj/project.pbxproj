@@ -139,6 +139,7 @@
 		6D6161302FD4482100F6F3A7 /* Exceptions for "Driveline" folder in "DriveWidgetExtensionExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				AppIntents/RouteActivityType.swift,
 				Assets.xcassets,
 				"Extensions/CLLocationSpeed+Extensions.swift",
 				"Extensions/Measurement+Extensions.swift",
@@ -152,6 +153,7 @@
 		6D700000000000000000000C /* Exceptions for "Driveline" folder in "DriveWidgetExtensionTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				AppIntents/RouteActivityType.swift,
 				"Extensions/CLLocationSpeed+Extensions.swift",
 				"Extensions/Measurement+Extensions.swift",
 				LiveActivity/DriveActivityAttributes.swift,
