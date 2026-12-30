@@ -105,6 +105,57 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
     #expect(!driveService.isRecording)
   }
 
+  // MARK: - Route recording intents
+
+  @Test
+  func routeIntentsDefaultToAnAutomaticDrive() async throws {
+    var start = StartDriveIntent()
+    start.routeType = nil
+    _ = try await start.perform()
+
+    let route = try #require(driveService.drive)
+    #expect(!route.isWalk)
+    #expect(route.trigger == .automatic)
+
+    var finish = FinishDriveIntent()
+    finish.routeType = nil
+    _ = try await finish.perform()
+    #expect(!driveService.isRecording)
+    #expect(route.status == .finished)
+  }
+
+  @Test
+  func routeIntentsRecordAWalkWithoutDriveAutomationsInterruptingIt() async throws {
+    var start = StartDriveIntent()
+    start.routeType = .walk
+    _ = try await start.perform()
+
+    let route = try #require(driveService.drive)
+    #expect(route.isWalk)
+    #expect(route.trigger == .manual)
+
+    _ = try await StartDriveIntent().perform()
+    _ = try await FinishDriveIntent().perform()
+    #expect(driveService.drive?.id == route.id)
+    #expect(driveService.isRecording)
+
+    var finish = FinishDriveIntent()
+    finish.routeType = .walk
+    _ = try await finish.perform()
+    #expect(!driveService.isRecording)
+    #expect(route.status == .finished)
+    #expect(route.category == .walk)
+  }
+
+  @Test
+  func finishWalkSelectionLeavesAnActiveDriveRecording() async throws {
+    driveService.startDrive()
+    var finish = FinishDriveIntent()
+    finish.routeType = .walk
+    _ = try await finish.perform()
+    #expect(driveService.isRecording)
+  }
+
   // MARK: - ExportLatestDriveGPXIntent
 
   @Test
@@ -135,6 +186,17 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
 
     #expect(file.filename.hasSuffix(".gpx"))
     #expect(content.contains("<name>Newest</name>"))
+  }
+
+  @Test
+  func existingExportIntentStillExportsTheLatestWalk() async throws {
+    let walk = insertFinishedDrive(name: "Evening Walk", endedAt: .now, withPosition: true)
+    walk.category = .walk
+
+    let result = try await ExportLatestDriveGPXIntent().perform()
+    let fileURL = try #require(result.value?.fileURL)
+    let content = try String(contentsOf: fileURL, encoding: .utf8)
+    #expect(content.contains("<name>Evening Walk</name>"))
   }
 
   // MARK: - Helpers

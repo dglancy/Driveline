@@ -59,7 +59,7 @@ Driveline is built to run almost entirely in the background. Rendering a live ma
 ```
 Driveline/
 ├── Driveline/                      Main app target (SwiftUI, SwiftData)
-│   ├── AppIntents/                  Shortcuts actions (start, finish, latest-drive GPX export)
+│   ├── AppIntents/                  Shortcuts actions (start, finish, latest-route GPX export)
 │   ├── AppLifecycle/                App entry point, bootstrap, environment, logging, constants, localization
 │   ├── Assets.xcassets/             App icons, colors, and widget background
 │   ├── Exports/                     GPX, PNG, and cinematic MP4 export rendering
@@ -114,7 +114,7 @@ Long-running background work (place name and weather backfill, drive category pr
 - MapKit for route rendering and map snapshots on export
 - AVFoundation and Core Video for hardware-efficient HEVC video export
 - WeatherKit for fetching weather conditions at the start and end of each drive
-- AppIntents for starting and finishing drives and exporting the latest drive as GPX
+- AppIntents for starting and finishing routes and exporting the latest route as GPX
 - ActivityKit for the Live Activity shown on the Lock Screen and Dynamic Island during recording
 - CarPlay for a native in-car start/finish interface and live recording stats
 - CoreSpotlight for indexing drives so they appear in Spotlight search
@@ -187,16 +187,18 @@ Run `./build-MLTrainingDataPrepTool.sh` from the repo root to build the tool and
 
 ## Setting up Shortcuts automations
 
-The app exposes three actions to the Shortcuts app: `Start drive`, `Finish drive`, and `Get latest drive GPX file`. On first launch, the onboarding flow guides you through creating the recording automations step by step. If you need to set them up manually later:
+Use **Start Route** and **Finish Route** in Shortcuts and select **Drive** or **Walk** on each action. Both actions default to **Drive**. To finish a walk, select **Walk** in **Finish Route**.
+
+Existing shortcuts and automations using **Start drive** or **Finish drive** use the same actions under their new names. On first launch, onboarding guides you through creating drive automations. To set them up manually:
 
 1. Open the Shortcuts app and create a new Automation.
 2. Choose a connect trigger: "When I connect to a Car Bluetooth" for Bluetooth, or "CarPlay connects" for CarPlay.
-3. Add the action "Start drive" from Driveline. Turn off "Ask Before Running".
-4. Create a second Automation using the matching disconnect trigger ("Car Bluetooth disconnects" or "CarPlay disconnects") with the "Finish drive" action. Turn off "Ask Before Running".
+3. Add the **Start Route** action from Driveline. Turn off "Ask Before Running".
+4. Create a second Automation using the matching disconnect trigger ("Car Bluetooth disconnects" or "CarPlay disconnects") with the **Finish Route** action. Turn off "Ask Before Running".
 
 Note: iOS does not allow apps to create Shortcuts automations on your behalf — they must be set up manually in the Shortcuts app.
 
-`Get latest drive GPX file` can run in the background and returns a file for the most recently finished drive or walk outside the Bin. Follow it with a Save File, Share, or cloud-storage action to build an export workflow.
+**Export Route GPX** runs in the background and returns the most recently finished drive or walk outside the Bin. Existing shortcuts that use **Get latest drive GPX file** can keep the same action. Follow it with a Save File, Share, or cloud-storage action.
 
 If your car supports both Bluetooth and CarPlay, you can set up all four automations and they will each fire independently without interfering with each other.
 

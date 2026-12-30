@@ -34,7 +34,7 @@ struct DrivelineShortcuts: AppShortcutsProvider {
         "Start a drive in \(.applicationName)",
         "Start my drive in \(.applicationName)"
       ],
-      shortTitle: "Start Drive",
+      shortTitle: "Start Route",
       systemImageName: "record.circle"
     )
 
@@ -45,7 +45,7 @@ struct DrivelineShortcuts: AppShortcutsProvider {
         "Finish a drive in \(.applicationName)",
         "Finish my drive in \(.applicationName)"
       ],
-      shortTitle: "Finish Drive",
+      shortTitle: "Finish Route",
       systemImageName: "stop.circle"
     )
 
@@ -56,7 +56,7 @@ struct DrivelineShortcuts: AppShortcutsProvider {
         "Export my latest drive as GPX with \(.applicationName)",
         "Get my latest drive GPX file with \(.applicationName)"
       ],
-      shortTitle: "Get Latest GPX File",
+      shortTitle: "Export Route GPX",
       systemImageName: "square.and.arrow.up"
     )
   }
@@ -64,21 +64,31 @@ struct DrivelineShortcuts: AppShortcutsProvider {
 
 // MARK: - Start Drive Intent
 
+// Saved shortcuts resolve these existing actions by intent type name.
+
 struct StartDriveIntent: AppIntent {
 
   // MARK: - Properties
 
-  static var title: LocalizedStringResource { "Start drive" }
-  static let description: IntentDescription = .init("Start recording a drive.", categoryName: "Drive")
+  static var title: LocalizedStringResource { "Start Route" }
+  static let description = IntentDescription("Start recording a drive or walk.", categoryName: "Route")
+
+  @Parameter(title: "Route Type", default: .drive)
+  var routeType: RouteActivityType?
+
+  static var parameterSummary: some ParameterSummary {
+    Summary("Start Route (\(\.$routeType))")
+  }
 
   // MARK: - Actions
 
   func perform() async throws -> some IntentResult {
     Log.lifecycle.info("Running perform on StartDriveIntent intent")
 
-    let driveService = try await resolveRouteRecordingService()
-    if await !driveService.isRecording {
-      await driveService.startDrive(trigger: .automatic)
+    let service = try await resolveRouteRecordingService()
+    switch routeType ?? .drive {
+    case .drive: await service.startDrive(trigger: .automatic)
+    case .walk: await service.startWalk()
     }
     return .result()
   }
@@ -90,20 +100,27 @@ struct FinishDriveIntent: LiveActivityIntent {
 
   // MARK: - Properties
 
-  static var title: LocalizedStringResource { "Finish drive" }
-  static let description: IntentDescription = .init("Finish recording a drive.", categoryName: "Drive")
+  static var title: LocalizedStringResource { "Finish Route" }
+  static let description = IntentDescription("Finish recording a drive or walk.", categoryName: "Route")
+
+  @Parameter(title: "Route Type", default: .drive)
+  var routeType: RouteActivityType?
+
+  static var parameterSummary: some ParameterSummary {
+    Summary("Finish Route (\(\.$routeType))")
+  }
 
   // MARK: - Actions
 
   func perform() async throws -> some IntentResult {
     Log.lifecycle.info("Running perform on FinishDriveIntent intent")
 
-    let driveService = try await resolveRouteRecordingService()
-    if await driveService.isRecording {
-      guard await driveService.finishDrive() else {
-        throw FinishDriveError.saveFailed
-      }
+    let service = try await resolveRouteRecordingService()
+    let saved = switch routeType ?? .drive {
+    case .drive: await service.finishDrive()
+    case .walk: await service.finishWalk()
     }
+    guard saved else { throw FinishRouteError.saveFailed }
     return .result()
   }
 }
@@ -113,6 +130,7 @@ struct FinishWalkIntent: LiveActivityIntent {
   // MARK: - Properties
 
   static var title: LocalizedStringResource { "Finish walk" }
+  static let isDiscoverable = false
   static let description: IntentDescription = .init("Finish recording a walk.", categoryName: "Drive")
 
   // MARK: - Actions
@@ -123,7 +141,7 @@ struct FinishWalkIntent: LiveActivityIntent {
     let driveService = try await resolveRouteRecordingService()
     if await driveService.isRecording {
       guard await driveService.finishWalk() else {
-        throw FinishDriveError.saveFailed
+        throw FinishRouteError.saveFailed
       }
     }
     return .result()
@@ -136,10 +154,10 @@ struct ExportLatestDriveGPXIntent: AppIntent {
 
   // MARK: - Properties
 
-  static var title: LocalizedStringResource { "Get latest drive GPX file" }
+  static var title: LocalizedStringResource { "Export Route GPX" }
   static let description: IntentDescription = .init(
-    "Creates a GPX file for the most recently finished drive. Add a Save File, Share, or upload action afterward to use the file.",
-    categoryName: "Drive"
+    "Creates a GPX file for the most recently finished route. Add a Save File, Share, or upload action afterward to use the file.",
+    categoryName: "Route"
   )
   static var supportedModes: IntentModes { .background }
   static var allowedExecutionTargets: IntentExecutionTargets { .main }
@@ -206,13 +224,13 @@ enum AppIntentDependencyError: Error, CustomLocalizedStringResourceConvertible {
   }
 }
 
-enum FinishDriveError: Error, CustomLocalizedStringResourceConvertible {
+enum FinishRouteError: Error, CustomLocalizedStringResourceConvertible {
   case saveFailed
 
   // MARK: - Computed Properties
 
   var localizedStringResource: LocalizedStringResource {
-    "Driveline couldn't finish saving the drive. Please try again."
+    "Driveline couldn't finish saving the route. Please try again."
   }
 }
 
@@ -226,9 +244,9 @@ enum LatestDriveGPXExportError: Error, Equatable, CustomLocalizedStringResourceC
   var localizedStringResource: LocalizedStringResource {
     switch self {
     case .noFinishedDrive:
-      return "There isn't a finished drive to export."
+      return "There isn't a finished route to export."
     case .noCoordinates:
-      return "The latest drive doesn't contain any recorded coordinates."
+      return "The latest route doesn't contain any recorded coordinates."
     case .exportFailed:
       return "Driveline couldn't prepare the GPX file. Please try again."
     }
