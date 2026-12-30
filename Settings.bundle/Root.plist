@@ -114,7 +114,7 @@
 			<key>Type</key>
 			<string>PSMultiValueSpecifier</string>
 			<key>Title</key>
-			<string>Remove Items from Bin After</string>
+			<string>Remove items from the Bin after</string>
 			<key>Key</key>
 			<string>BinRetentionDays</string>
 			<key>Titles</key>

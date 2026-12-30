@@ -16,6 +16,8 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 - **Automatic recording** via Apple Shortcuts and App Intents. Set up start and finish actions for Bluetooth or CarPlay connection automations, and Driveline records in the background.
 - **Native CarPlay interface** lets you start and end a drive from the car display and see live distance, driving time, average and top speed, elevation, and GPS accuracy while recording. Location points identify whether they came from the phone or a CarPlay accessory.
 - **Route list** showing all your drives grouped by date, with start and end place names, distance, and duration at a glance.
+- **Duplicate drives** from a finished drive’s detail screen with **Duplicate Drive**, or choose **More → Select Drives**, select one or more drives, and choose **Actions → Duplicate**.
+- **Restore deleted drives** from **More → Bin**. Select one or more drives and tap **Restore** at the bottom to return them to your list. **Empty Bin** permanently removes all drives in the Bin after confirmation.
 - **Route map** that plots the full drive with pinch-to-zoom once a route is finished.
 - **Merge routes** to join two drives end-to-end into a single route, useful when you forget to start recording and pick it up partway through.
 - **Automatic same-day merging** can combine finished drives from the same day after a short grace period, while still allowing a recently finished drive to resume when driving continues.
@@ -26,8 +28,8 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 - **Minimal recording screen** showing elapsed time. There is no live map during recording; see below for why.
 - **Live Activity** on the Lock Screen and Dynamic Island showing elapsed time while a drive is in progress.
 - **Lock Screen controls** let you finish the current drive directly from its Live Activity.
-- **Spotlight search** indexes every finished drive so you can find it by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
-- **Shortcuts export action** returns the latest finished drive as a GPX file for saving, sharing, or passing into another automation.
+- **Spotlight search** indexes finished drives outside the Bin so you can find it by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
+- **Shortcuts export action** returns the latest finished drive outside the Bin as a GPX file for saving, sharing, or passing into another automation.
 - **Adaptive layouts** support compact and wide windows, including split-screen use and foldable iPhone Duo configurations.
 - **Localized** into US English, British English (also used in Australia and Ireland), French, German, Dutch, and Polish.
 
@@ -55,14 +57,14 @@ Driveline/
 │   ├── Extensions/                  Small extensions on Foundation/CoreLocation/MapKit/SwiftData types
 │   ├── LiveActivity/                Live Activity attributes shared with the widget extension
 │   ├── Models/                      SwiftData models: Drive, Position, Weather; positions retain their location source
-│   ├── Services/                    Business logic: recording, merging, deletion, geocoding, weather, indexing
+│   ├── Services/                    Business logic: recording, merging, duplication, Bin management, geocoding, weather, indexing
 │   │   └── Sweeps/                  Background sweep services (place names, weather backfill)
 │   └── UI/                          Screens, grouped by feature
 │       ├── CarPlay/                 CarPlay scene delegate, live-drive presenter, and stat icons
 │       ├── Common/                  Shared views, buttons, map content, presenters used across screens
 │       ├── DriveDetail/             Drive detail and edit screens
 │       ├── FullScreenMap/           Full-screen map view
-│       ├── Home/                    Home/route list screen
+│       ├── Home/                    Home, route list, and Bin screens
 │       ├── MergeDrives/             Merge drives screen
 │       ├── Onboarding/              First-launch onboarding flow (location permissions, automations setup)
 │       ├── Recording/               In-progress recording screen
@@ -105,6 +107,7 @@ Long-running background work (place name and weather backfill, drive category pr
 - ActivityKit for the Live Activity shown on the Lock Screen and Dynamic Island during recording
 - CarPlay for a native in-car start/finish interface and live recording stats
 - CoreSpotlight for indexing drives so they appear in Spotlight search
+- BackgroundTasks for scheduling Bin cleanup
 - CloudKit for iCloud sync of drives across devices
 - Combine for publishing location updates through the service layer
 - CoreML for on-device drive category classification
@@ -114,6 +117,7 @@ Long-running background work (place name and weather backfill, drive category pr
 
 **Development tooling**
 - SwiftLint for style enforcement.
+- GitHub Actions uses the `xcode-27` runner for tests.
 
 **Testing**
 - Swift Testing framework (`import Testing`) for unit tests
@@ -181,7 +185,7 @@ The app exposes three actions to the Shortcuts app: `Start drive`, `Finish drive
 
 Note: iOS does not allow apps to create Shortcuts automations on your behalf — they must be set up manually in the Shortcuts app.
 
-`Get latest drive GPX file` can run in the background and returns a file for the most recently finished drive. Follow it with a Save File, Share, or cloud-storage action to build an export workflow.
+`Get latest drive GPX file` can run in the background and returns a file for the most recently finished drive outside the Bin. Follow it with a Save File, Share, or cloud-storage action to build an export workflow.
 
 If your car supports both Bluetooth and CarPlay, you can set up all four automations and they will each fire independently without interfering with each other.
 
@@ -190,6 +194,12 @@ If you stop the car and forget to end the route, Driveline will automatically fi
 You can also enable an option in the Settings app that automatically reopens a recently finished route if driving resumes within a short period — useful if you are briefly interrupted and want to keep the drive as a single continuous record.
 
 A separate Settings option automatically merges completed drives from the same day. Driveline waits through the recent-drive grace period before merging so a resumed recording can still reopen the previous drive first.
+
+## Bin retention
+
+In the iOS Settings app, open **Apps → Driveline → Remove items from the Bin after**. Choose **1 day**, **7 days**, **30 days** (the default), or **Never**. Each drive’s retention period starts when you delete it. iOS determines when background cleanup runs, and Driveline also checks for expired drives when you open the app.
+
+The retention setting applies to each device. Bin membership and permanent deletions sync through iCloud.
 
 ## License
 

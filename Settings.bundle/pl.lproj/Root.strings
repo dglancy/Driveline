@@ -58,3 +58,10 @@
 /* (No Comment) */
 "Thin" = "Cienka";
 
+
+/* Bin retention */
+"Remove items from the Bin after" = "Usuwaj elementy z Kosza po";
+"1 Day" = "1 dzień";
+"7 Days" = "7 dni";
+"30 Days" = "30 dni";
+"Never" = "Nigdy";
