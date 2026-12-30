@@ -269,9 +269,9 @@ final class ExportRouteGPXTests: SwiftDataBaseTestCase {
     let content = try String(contentsOf: outputURL, encoding: .utf8)
     let expectedExtension = """
           <extensions>
-            <drv:kind>
+            <drv:classifications>
               <drv:category>\(expectedValue)</drv:category>
-            </drv:kind>
+            </drv:classifications>
     """
     let track = try #require(content.range(of: "<trk>"))
     let firstSegment = try #require(content.range(of: "<trkseg>"))
