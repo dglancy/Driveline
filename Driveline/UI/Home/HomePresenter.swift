@@ -25,17 +25,6 @@ enum HomePresenter {
     return String(localized: "\(count) selected", comment: "Multiselect count of selected drives")
   }
 
-  static func deleteConfirmationMessage(_ count: Int) -> String {
-    if count == 1 {
-      return String(localized: "1 drive will move to the Bin, where you can restore it.",
-                    comment: "Confirmation message for deleting one selected drive.")
-    }
-    return String(
-      localized: "\(count) drives will move to the Bin, where you can restore them.",
-      comment: "Confirmation message for deleting selected drives."
-    )
-  }
-
   static var newDriveButtonTitle: String {
     String(localized: "Record Your First Drive", comment: "Button on empty state to start a new drive")
   }

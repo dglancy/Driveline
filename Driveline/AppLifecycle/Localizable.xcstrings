@@ -492,6 +492,7 @@
     },
     "%lld drives will move to the Bin, where you can restore them." : {
       "comment" : "Confirmation message for deleting selected drives.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -861,6 +862,7 @@
     },
     "1 drive will move to the Bin, where you can restore it." : {
       "comment" : "Confirmation message for deleting one selected drive.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2235,7 +2237,7 @@
       }
     },
     "Delete Drive" : {
-      "comment" : "Delete confirmation alert title\nDrive detail toolbar action",
+      "comment" : "Drive detail toolbar action",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2271,6 +2273,7 @@
     },
     "Delete Drives" : {
       "comment" : "Delete confirmation alert title",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8441,6 +8444,7 @@
     },
     "This drive will move to the Bin, where you can restore it." : {
       "comment" : "Delete drive confirmation message",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

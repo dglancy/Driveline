@@ -207,7 +207,6 @@ final class HomeScreenUITests: BaseXCTestCase {
     XCTAssertTrue(row.waitForExistence(timeout: 5))
     row.tap()
     app.buttons["Delete Drive"].tap()
-    app.alerts.buttons["Delete"].tap()
     XCTAssertTrue(row.waitForNonExistence(timeout: 5))
 
     let more = app.buttons["More options"]
@@ -246,7 +245,6 @@ final class HomeScreenUITests: BaseXCTestCase {
     row.tap()
     app.buttons["Actions"].tap()
     app.buttons["Delete"].tap()
-    app.alerts.buttons["Delete"].tap()
     XCTAssertTrue(row.waitForNonExistence(timeout: 5))
 
     more.tap()

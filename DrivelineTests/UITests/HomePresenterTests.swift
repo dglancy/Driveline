@@ -43,20 +43,6 @@ struct HomePresenterTests {
     #expect(HomePresenter.selectionCountText(5) == "5 selected")
   }
 
-  // MARK: - deleteConfirmationMessage
-
-  @Test
-  func deleteConfirmationMessageIncludesCount() {
-    #expect(HomePresenter.deleteConfirmationMessage(3).contains("3"))
-  }
-
-  @Test
-  func deleteConfirmationMessageIncludesOneDriveForSingular() {
-    let message = HomePresenter.deleteConfirmationMessage(1)
-    #expect(message.contains("1 drive"))
-    #expect(!message.contains("1 drives"))
-  }
-
   @Test func newDriveButtonTitleIsNonEmpty() {
     #expect(!HomePresenter.newDriveButtonTitle.isEmpty)
   }
