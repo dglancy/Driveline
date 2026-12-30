@@ -77,7 +77,7 @@ struct StartDriveIntent: AppIntent {
   var routeType: RouteActivityType?
 
   static var parameterSummary: some ParameterSummary {
-    Summary("Start Route (\(\.$routeType))")
+    Summary("Start \(\.$routeType) Route")
   }
 
   // MARK: - Actions
@@ -107,7 +107,7 @@ struct FinishDriveIntent: LiveActivityIntent {
   var routeType: RouteActivityType?
 
   static var parameterSummary: some ParameterSummary {
-    Summary("Finish Route (\(\.$routeType))")
+    Summary("Finish \(\.$routeType) Route")
   }
 
   // MARK: - Actions

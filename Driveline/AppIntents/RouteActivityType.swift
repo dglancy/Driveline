@@ -13,7 +13,7 @@ enum RouteActivityType: String, AppEnum {
 
   static let typeDisplayRepresentation: TypeDisplayRepresentation = "Route Type"
   static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
-    .drive: "Drive",
-    .walk: "Walk"
+    .drive: "Driving",
+    .walk: "Walking"
   ]
 }

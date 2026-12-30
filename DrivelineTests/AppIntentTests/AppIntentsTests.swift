@@ -49,6 +49,19 @@ final class AppIntentsTests: SwiftDataBaseTestCase {
     #expect(shortcuts.count == 3)
   }
 
+  // MARK: - RouteActivityType
+
+  @Test(arguments: [
+    ("drive", "Driving"),
+    ("walk", "Walking")
+  ])
+  func routeActivityOptionsRetainSavedValuesAndUseActivityLabels(rawValue: String, title: String) throws {
+    let activity = try #require(RouteActivityType(rawValue: rawValue))
+    let representation = try #require(RouteActivityType.caseDisplayRepresentations[activity])
+
+    #expect(representation.title.key == title)
+  }
+
   // MARK: - IntentDependencyResolver
 
   @Test
