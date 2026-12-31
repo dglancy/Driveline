@@ -8,37 +8,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fahrten-Widget"
+            "value" : "Driveline"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "WidgetExtension"
+            "value" : "Driveline"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WidgetExtension"
+            "value" : "Driveline"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extension de widget Driveline"
+            "value" : "Driveline"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Driveline-widget"
+            "value" : "Driveline"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widżet Driveline"
+            "value" : "Driveline"
           }
         }
       }
@@ -50,79 +50,281 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fahrt-Widget-Erweiterung"
+            "value" : "Driveline"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "DriveWidgetExtensionExtension"
+            "value" : "Driveline"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DriveWidgetExtensionExtension"
+            "value" : "Driveline"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extension de widget Driveline"
+            "value" : "Driveline"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Driveline-widget"
+            "value" : "Driveline"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widżet Driveline"
+            "value" : "Driveline"
           }
         }
       }
     },
-    "NSHumanReadableCopyright" : {
-      "comment" : "Copyright (human-readable)",
+    "GPS Exchange Format" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS-Austauschformat"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS Exchange Format"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format d’échange GPS"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS-uitwisselingsformaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format wymiany danych GPS"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Privacy - Bluetooth Always Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline verwendet Bluetooth, um eine Verbindung zu deinem OBD-II-Adapter herzustellen und den Kilometerstand des Fahrzeugs auszulesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Driveline uses Bluetooth to connect to your OBD-II adapter and read the vehicle odometer."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline uses Bluetooth to connect to your OBD-II adapter and read the vehicle odometer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline utilise le Bluetooth pour se connecter à votre adaptateur OBD-II et relever le compteur kilométrique de votre véhicule."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline gebruikt Bluetooth om verbinding te maken met je OBD-II-adapter en de kilometerstand van het voertuig uit te lezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aplikacja Driveline używa Bluetooth, aby połączyć się z adapterem OBD-II i odczytać przebieg pojazdu."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline verwendet die Kamera, um die Anzeigen an der Zapfsäule zu erfassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Driveline uses the camera to scan fuel pump readings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline uses the camera to scan fuel pump readings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline utilise l’appareil photo pour lire les chiffres affichés sur la pompe à carburant."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline gebruikt de camera om de gegevens op de brandstofpomp af te lezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aplikacja Driveline używa aparatu do odczytywania wskazań dystrybutora."
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location Always and When In Use Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "Driveline ermöglicht die Aufzeichnung deiner Fahrten, auch wenn die App im Hintergrund läuft."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : ""
+            "value" : "Driveline supports recording your drives even when the app is in the background"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "Driveline supports recording your drives, even when the app is in the background."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "Driveline permet d’enregistrer vos trajets même lorsque l’app est en arrière-plan."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "Driveline ondersteunt het opnemen van je ritten, ook wanneer de app op de achtergrond actief is."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "Driveline umożliwia rejestrowanie przejazdów także wtedy, gdy aplikacja działa w tle"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline benötigt deinen Standort, um deine Fahrten aufzuzeichnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Driveline requires your location to record your drives"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline needs your location to record your drives."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline a besoin de votre position pour enregistrer vos trajets."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline heeft je locatie nodig om je ritten op te nemen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driveline wymaga dostępu do lokalizacji, aby rejestrować przejazdy"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - Photo Library Additions Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline sichert Fotos von Zapfsäulen, die du in der App aufnimmst, in deiner Fotomediathek."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Driveline saves fuel pump photos you take in the app to your photo library."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline saves fuel pump photos you take in the app to your photo library."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline enregistre dans votre photothèque les photos de pompes à carburant que vous prenez dans l’app."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline bewaart foto’s van brandstofpompen die je in de app maakt in je fotobibliotheek."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aplikacja Driveline zapisuje w Twojej bibliotece zdjęcia dystrybutorów robione w aplikacji."
           }
         }
       }
