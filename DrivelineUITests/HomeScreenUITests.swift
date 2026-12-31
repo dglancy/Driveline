@@ -238,9 +238,9 @@ final class HomeScreenUITests: BaseXCTestCase {
     app.buttons["Actions"].tap()
     app.buttons["Merge"].tap()
 
-    XCTAssertTrue(app.navigationBars["Merge Drives"].waitForExistence(timeout: 5))
-    XCTAssertTrue(app.staticTexts["Order"].exists)
-    XCTAssertTrue(app.textFields["Drive name"].exists)
+    XCTAssertTrue(app.navigationBars["Merge Drives"].waitForExistence(timeout: 5), "The merge sheet should open.")
+    XCTAssertTrue(app.staticTexts["Order"].waitForExistence(timeout: 5), "The sheet should show the drive order.")
+    XCTAssertTrue(app.textFields["Drive name"].waitForExistence(timeout: 5), "The sheet should show the name field.")
   }
 
   @MainActor
