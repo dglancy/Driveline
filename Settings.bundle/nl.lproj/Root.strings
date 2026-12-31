@@ -25,3 +25,10 @@
 "7 Days" = "7 dagen";
 "30 Days" = "30 dagen";
 "Never" = "Nooit";
+
+"Default Fuel Type" = "Standaardbrandstof";
+"E10 Petrol" = "E10-benzine";
+"E5 Petrol" = "E5-benzine";
+"E0 Petrol" = "E0-benzine";
+"Diesel" = "Diesel";
+"Bio-Diesel" = "Biodiesel";

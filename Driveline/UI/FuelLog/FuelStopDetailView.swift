@@ -59,6 +59,9 @@ struct FuelStopDetailView: View {
     List {
       Section {
         LabeledContent("Date and Time", value: presenter.date(stop.recordedAt))
+        LabeledContent("Fuel Type") {
+          Text(FuelStopPresenter.fuelKindName(stop.fuelKind))
+        }
         LabeledContent("Fuel Quantity", value: presenter.quantity(stop.quantityLitres))
         LabeledContent("Price per Unit", value: presenter.price(stop.pricePerLitre))
         LabeledContent("Total Cost", value: presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))

@@ -31,7 +31,7 @@ struct FuelStopEditor: View {
     self.driveID = driveID
     let presenter = FuelStopPresenter(locale: locale, currencyCode: stop?.currencyCode ?? locale.currency?.identifier ?? "USD")
     self.presenter = presenter
-    let draft = FuelStopDraft(stop: stop, presenter: presenter)
+    let draft = FuelStopDraft(stop: stop, presenter: presenter, defaultFuelKind: UserPreferences().defaultFuelKind)
     _original = State(initialValue: draft)
     _draft = State(initialValue: draft)
   }
@@ -41,6 +41,14 @@ struct FuelStopEditor: View {
   var body: some View {
     Form {
       Section {
+        Picker("Fuel Type", selection: $draft.fuelKind) {
+          if original.fuelKind == nil {
+            Text(FuelStopPresenter.fuelKindName(nil)).tag(nil as FuelKind?)
+          }
+          ForEach(FuelKind.allCases, id: \.self) { kind in
+            Text(FuelStopPresenter.fuelKindName(kind)).tag(Optional(kind))
+          }
+        }
         numberField("Fuel Quantity", unit: presenter.quantityUnit, text: $draft.quantity)
         numberField("Price per Unit", unit: presenter.priceUnit, text: $draft.price)
         numberField("Odometer", unit: presenter.odometerUnit, text: $draft.odometer)

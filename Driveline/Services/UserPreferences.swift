@@ -62,6 +62,10 @@ struct UserPreferences {
 
   // MARK: - Computed Properties
 
+  var defaultFuelKind: FuelKind {
+    defaults.string(forKey: Keys.defaultFuelKind).flatMap(FuelKind.init(rawValue:)) ?? .e10Petrol
+  }
+
   var exportMapSize: CGSize {
     let rawValue = defaults.string(forKey: Keys.exportMapSize) ?? "high2"
     Log.settings.debug("Export map size set to \"\(rawValue)\" from user settings")
@@ -140,6 +144,7 @@ struct UserPreferences {
 private extension UserPreferences {
   enum Keys {
     static let odometerAdapter = "OdometerAdapter"
+    static let defaultFuelKind = "DefaultFuelKind"
     static let exportMapSize = "ExportMapSize"
     static let alwaysUseLightMapAppearance = "AlwaysUseLightMapAppearance"
     static let driveWidth = "DriveWidth"

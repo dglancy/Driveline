@@ -12,6 +12,7 @@ struct FuelStopDraft {
 
   // MARK: - Properties
 
+  var fuelKind: FuelKind?
   var quantity = ""
   var price = ""
   var odometer = ""
@@ -24,8 +25,12 @@ struct FuelStopDraft {
 
   // MARK: - Lifecycle
 
-  init(stop: FuelStop?, presenter: FuelStopPresenter) {
-    guard let stop else { return }
+  init(stop: FuelStop?, presenter: FuelStopPresenter, defaultFuelKind: FuelKind = .e10Petrol) {
+    guard let stop else {
+      fuelKind = defaultFuelKind
+      return
+    }
+    fuelKind = stop.fuelKind
     quantity = presenter.number(stop.quantityLitres / presenter.litresPerUnit)
     price = presenter.decimal(stop.pricePerLitre * Decimal(presenter.litresPerUnit))
     odometer = presenter.number(stop.odometerMetres.map { $0 / presenter.metresPerUnit })
@@ -61,6 +66,9 @@ struct FuelStopDraft {
   }
 
   func apply(to stop: FuelStop, original: Self, using presenter: FuelStopPresenter) {
+    if let fuelKind, fuelKind != original.fuelKind || stop.fuelKind == nil {
+      stop.fuelKind = fuelKind
+    }
     if quantity != original.quantity, let amount = presenter.parse(quantity) {
       stop.quantityLitres = amount * presenter.litresPerUnit
     }

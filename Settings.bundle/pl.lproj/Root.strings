@@ -43,3 +43,10 @@
 "7 Days" = "7 dni";
 "30 Days" = "30 dni";
 "Never" = "Nigdy";
+
+"Default Fuel Type" = "Domyślny rodzaj paliwa";
+"E10 Petrol" = "Benzyna E10";
+"E5 Petrol" = "Benzyna E5";
+"E0 Petrol" = "Benzyna E0";
+"Diesel" = "Olej napędowy";
+"Bio-Diesel" = "Biodiesel";

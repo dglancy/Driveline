@@ -12,6 +12,48 @@ import Testing
 @MainActor
 struct FuelStopDraftTests {
 
+  @Test(arguments: FuelKind.allCases)
+  func savesDefaultFuelKindWhenSelectionIsUntouched(kind: FuelKind) {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let draft = FuelStopDraft(stop: nil, presenter: presenter, defaultFuelKind: kind)
+
+    #expect(draft.fuelKind == kind)
+    draft.apply(to: stop, original: draft, using: presenter)
+    #expect(stop.fuelKind == kind)
+  }
+
+  @Test func savesOverrideAndUsesItWhenEditing() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let newDraft = FuelStopDraft(stop: nil, presenter: presenter, defaultFuelKind: .e10Petrol)
+    var draft = newDraft
+    draft.fuelKind = .diesel
+    draft.apply(to: stop, original: newDraft, using: presenter)
+
+    let editDraft = FuelStopDraft(stop: stop, presenter: presenter, defaultFuelKind: .e5Petrol)
+    #expect(editDraft.fuelKind == .diesel)
+    draft = editDraft
+    draft.fuelKind = .biodiesel
+    draft.apply(to: stop, original: editDraft, using: presenter)
+    #expect(stop.fuelKind == .biodiesel)
+    #expect(!draft.hasMetadataChanges(from: editDraft))
+  }
+
+  @Test func legacyStopRetainsMissingFuelKindUntilSelected() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let original = FuelStopDraft(stop: stop, presenter: presenter, defaultFuelKind: .diesel)
+    #expect(original.fuelKind == nil)
+    original.apply(to: stop, original: original, using: presenter)
+    #expect(stop.fuelKind == nil)
+
+    var draft = original
+    draft.fuelKind = .e0Petrol
+    draft.apply(to: stop, original: original, using: presenter)
+    #expect(stop.fuelKind == .e0Petrol)
+  }
+
   @Test func storesRegionalQuantityPriceAndOdometerInCanonicalUnits() {
     let presenter = FuelStopPresenter(locale: Locale(identifier: "en_US"), currencyCode: "USD")
     let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "USD")

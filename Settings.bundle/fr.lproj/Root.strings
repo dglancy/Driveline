@@ -25,3 +25,10 @@
 "7 Days" = "7 jours";
 "30 Days" = "30 jours";
 "Never" = "Jamais";
+
+"Default Fuel Type" = "Carburant par défaut";
+"E10 Petrol" = "Essence E10";
+"E5 Petrol" = "Essence E5";
+"E0 Petrol" = "Essence E0";
+"Diesel" = "Diesel";
+"Bio-Diesel" = "Biodiesel";
