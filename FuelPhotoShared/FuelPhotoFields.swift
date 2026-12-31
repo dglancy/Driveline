@@ -11,14 +11,17 @@ import SwiftUI
 struct FuelPhotoFields {
   var quantity = ""
   var price = ""
+  private(set) var currencyCode: String?
   var recordedAt = Date.now
   var latitude = ""
   var longitude = ""
 
   mutating func apply(_ scan: PumpPhotoScan, historical: Bool, using presenter: FuelStopPresenter) {
-    if let reading = scan.reading?.converted(litresPerUnit: presenter.litresPerUnit) {
-      quantity = presenter.number(reading.quantity)
-      price = presenter.decimal(reading.price)
+    if let reading = scan.reading {
+      let amounts = reading.converted(litresPerUnit: presenter.litresPerUnit)
+      currencyCode = reading.currencyCode
+      quantity = presenter.number(amounts.quantity)
+      price = presenter.decimal(amounts.price)
     }
     if historical {
       recordedAt = scan.metadata.recordedAt ?? .now

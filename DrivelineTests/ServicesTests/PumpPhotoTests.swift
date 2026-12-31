@@ -77,7 +77,7 @@ struct PumpPhotoTests {
     let data = try #require(image.pngData())
     let scan = try await PumpPhotoScanner.scan(data) { _ in
       PumpPhotoIntelligence.Extraction(
-        quantity: "10.0", quantityUnit: "gal", unitPrice: "3.80", priceUnit: "gal", saleTotal: "38.00"
+        quantity: "10.0", quantityUnit: "gal", unitPrice: "3.80", priceUnit: "gal", saleTotal: "38.00", priceCurrency: nil
       ).reading
     }
     let values = try #require(scan.reading).converted(
@@ -89,16 +89,85 @@ struct PumpPhotoTests {
 
   @Test(arguments: [
     PumpPhotoIntelligence.Extraction(
-      quantity: nil, quantityUnit: "L", unitPrice: "1.60", priceUnit: "L", saleTotal: "64.00"
+      quantity: nil, quantityUnit: "L", unitPrice: "1.60", priceUnit: "L", saleTotal: "64.00", priceCurrency: nil
     ),
     PumpPhotoIntelligence.Extraction(
-      quantity: "40.00", quantityUnit: "L", unitPrice: "1.60", priceUnit: "L", saleTotal: "80.00"
+      quantity: "40.00", quantityUnit: "L", unitPrice: "1.60", priceUnit: "L", saleTotal: "80.00", priceCurrency: nil
     ),
     PumpPhotoIntelligence.Extraction(
-      quantity: "40.00", quantityUnit: "L", unitPrice: "0", priceUnit: "L", saleTotal: nil
+      quantity: "40.00", quantityUnit: "L", unitPrice: "0", priceUnit: "L", saleTotal: nil, priceCurrency: nil
     )
   ])
   func rejectsIncompleteOrInconsistentModelReadings(extraction: PumpPhotoIntelligence.Extraction) {
+    #expect(extraction.reading == nil)
+  }
+
+  @Test(arguments: [
+    ("6.129", "2059", "126.20", "EUR cents"),
+    ("6129", "205.9", "126.20", "EUR cents"),
+    ("61.29", "2059", "12620", "EUR"),
+    ("61.29", "2.059", "126.20", "EUR")
+  ])
+  func reconcilesEuroPumpDigits(quantity: String, price: String, total: String, currency: String) throws {
+    let reading = try #require(PumpPhotoIntelligence.Extraction(
+      quantity: quantity, quantityUnit: "L", unitPrice: price, priceUnit: "L",
+      saleTotal: total, priceCurrency: currency
+    ).reading)
+    #expect(reading.quantity == Decimal(string: "61.29"))
+    #expect(reading.unitPrice == Decimal(string: "2.059"))
+  }
+
+  @Test(arguments: [
+    ("56,96", "16,99", "967,75", "SEK", "SEK", "56.96", "16.99"),
+    ("5696", "1699", "96775", "SEK", "SEK", "56.96", "16.99"),
+    ("4000", "2199", "879,60", "NOK", "NOK", "40", "21.99"),
+    ("4000", "1499", "59.96", "GBP pence", "GBP", "40", "1.499"),
+    ("40", "1.499", "59.96", "GBP", "GBP", "40", "1.499"),
+    ("40", "1.699", "67.96", "CAD", "CAD", "40", "1.699")
+  ])
+  func appliesForeignPumpReading(
+    quantity: String, price: String, total: String, currency: String,
+    expectedCode: String, expectedQuantity: String, expectedPrice: String
+  ) throws {
+    let reading = try #require(PumpPhotoIntelligence.Extraction(
+      quantity: quantity, quantityUnit: "L", unitPrice: price, priceUnit: "L",
+      saleTotal: total, priceCurrency: currency
+    ).reading)
+    #expect(reading.quantity == Decimal(string: expectedQuantity))
+    #expect(reading.unitPrice == Decimal(string: expectedPrice))
+
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    var fields = FuelPhotoFields()
+    let scan = PumpPhotoScan(image: Data(), reading: reading, metadata: PumpPhotoMetadata(properties: [:]))
+    fields.apply(scan, historical: false, using: presenter)
+    #expect(fields.currencyCode == expectedCode)
+    #expect(fields.quantity == expectedQuantity)
+    #expect(fields.price == expectedPrice)
+  }
+
+  @Test func acceptsLargeEuroSaleWhenTheNumbersAgree() throws {
+    let reading = try #require(PumpPhotoIntelligence.Extraction(
+      quantity: "60", quantityUnit: "L", unitPrice: "3.65", priceUnit: "L",
+      saleTotal: "219.00", priceCurrency: "EUR"
+    ).reading)
+    #expect(reading.quantity == 60)
+    #expect(reading.unitPrice == Decimal(string: "3.65"))
+  }
+
+  @Test func usesPlausibleEuroPriceWhenTotalIsMissing() throws {
+    let reading = try #require(PumpPhotoIntelligence.Extraction(
+      quantity: "61.29", quantityUnit: "L", unitPrice: "2059", priceUnit: "L",
+      saleTotal: nil, priceCurrency: "EUR cents"
+    ).reading)
+    #expect(reading.quantity == Decimal(string: "61.29"))
+    #expect(reading.unitPrice == Decimal(string: "2.059"))
+  }
+
+  @Test func rejectsEuroSaleWhenDecimalShiftsCannotReconcileIt() {
+    let extraction = PumpPhotoIntelligence.Extraction(
+      quantity: "61.29", quantityUnit: "L", unitPrice: "205.9", priceUnit: "L",
+      saleTotal: "95.00", priceCurrency: "EUR cents"
+    )
     #expect(extraction.reading == nil)
   }
 
@@ -159,7 +228,7 @@ struct PumpPhotoTests {
     let inbox = FuelPhotoInbox(directory: directory.appending(path: "inbox"))
     let entry = FuelPhotoImport(
       id: UUID(), recordedAt: .now, quantityLitres: 40, pricePerLitre: 2,
-      currencyCode: "EUR", latitude: 53, longitude: -6, image: Data([1, 2, 3])
+      currencyCode: "SEK", latitude: 53, longitude: -6, image: Data([1, 2, 3])
     )
     try inbox.enqueue(entry)
 
@@ -175,6 +244,7 @@ struct PumpPhotoTests {
     let freshContext = ModelContext(container)
     let stops = try freshContext.fetch(FetchDescriptor<FuelStop>())
     #expect(stops.count == 1)
+    #expect(stops.first?.currencyCode == "SEK")
     #expect(stops.first?.pumpPhoto == entry.image)
     #expect(stops.first?.longitude == entry.longitude)
   }

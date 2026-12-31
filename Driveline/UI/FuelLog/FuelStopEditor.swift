@@ -24,7 +24,11 @@ struct FuelStopEditor: View {
   @State private var didSave = false
   private let stop: FuelStop?
   private let driveID: UUID?
-  private let presenter: FuelStopPresenter
+  private let defaultPresenter: FuelStopPresenter
+
+  private var presenter: FuelStopPresenter {
+    FuelStopPresenter(locale: defaultPresenter.locale, currencyCode: draft.photoFields.currencyCode ?? defaultPresenter.currencyCode)
+  }
 
   // MARK: - Lifecycle
 
@@ -32,7 +36,7 @@ struct FuelStopEditor: View {
     self.stop = stop
     self.driveID = driveID
     let presenter = FuelStopPresenter(locale: locale, currencyCode: stop?.currencyCode ?? locale.currency?.identifier ?? "USD")
-    self.presenter = presenter
+    defaultPresenter = presenter
     let preferences = UserPreferences()
     let draft = FuelStopDraft(
       stop: stop, presenter: presenter,
