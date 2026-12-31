@@ -4,8 +4,7 @@
 
 [![Build & Test](https://github.com/dglancy/Driveline/actions/workflows/ios.yml/badge.svg)](https://github.com/dglancy/Driveline/actions/workflows/ios.yml)
 
-
-A lightweight iOS app that records drives and walks in the background and exports their routes as maps, videos, and GPX files. Start and finish drives automatically through Shortcuts automations, or use Driveline directly from your car’s CarPlay display.
+Driveline is an iOS app for recording drives and walks, exporting routes as GPX files, maps, or videos, and keeping a fuel log. Start and finish drives automatically with Shortcuts or from your car’s CarPlay display.
 
 ## Background
 
@@ -15,6 +14,9 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 
 - **Automatic recording** via Apple Shortcuts and App Intents. Set up start and finish actions for Bluetooth or CarPlay connection automations, and Driveline records in the background.
 - **Native CarPlay interface** lets you start and end a drive from the car display and see live distance, driving time, average and top speed, elevation, and GPS accuracy while recording. Location points identify whether they came from the phone or a CarPlay accessory.
+- **Vehicle odometer readings** at the start and end of drives and at fuel stops with a compatible Bluetooth Low Energy OBD-II adapter and a vehicle that reports its odometer over OBD-II.
+- **Fuel log** for tracking fill-ups, including fuel quantity, price, and odometer readings. Log in the local currency and view the cost in your home currency when an exchange rate is available.
+- **Fuel pump photo scanning** uses Apple Intelligence’s on-device model when available to read the fuel quantity, unit price, and total. If the model is unavailable or returns no usable result, Driveline falls back to Vision text recognition. Add a photo in the fuel log or share one from Photos to Driveline.
 - **Manual walk recording** from the Home record menu. Choose **Start Walk**, then tap **Finish Walk** in the app or on the Live Activity.
 - **Route list** showing drives and walks grouped by date, with start and end place names, distance, and duration at a glance. Use **All**, **Drives**, or **Walks** on Home or in the iPhone Duo list panel. Search queries apply within the selected filter.
 - **Duplicate drives** from a finished drive’s detail screen with **Duplicate Drive**, or choose **More → Select Drives**, select one or more drives, and choose **Actions → Duplicate**.
@@ -29,7 +31,7 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 - **Minimal recording screen** showing elapsed time. There is no live map during recording; see below for why.
 - **Live Activity** on the Lock Screen and Dynamic Island showing elapsed time during a drive or walk.
 - **Lock Screen controls** let you finish the current drive or walk directly from its Live Activity.
-- **Spotlight search** indexes finished drives outside the Bin so you can find it by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
+- **Spotlight search** indexes finished drives outside the Bin so you can find them by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
 - **Shortcuts export action** returns the latest finished recording outside the Bin as a GPX file for saving, sharing, or passing into another automation.
 - **Adaptive layouts** support compact and wide windows, including split-screen use and foldable iPhone Duo configurations.
 - **Localized** into US English, British English (also used in Australia and Ireland), French, German, Dutch, and Polish.
@@ -42,11 +44,19 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 
 The detail screen shows `--` for average speed and omits Top Speed.
 
+## Logging a fuel stop
+
+1. On Home, open **More → Fuel Log** and tap **Log Fuel Stop**. For a pump photo already in Photos, you can also open the share sheet and choose **Driveline**.
+2. Enter the fill-up details or review the values read from the pump photo. Check the fuel quantity, unit price, total, and currency before saving.
+3. Tap **Save**. If you saved from the share sheet, open Driveline to import the stop into the fuel log.
+
+To check whether your vehicle supplies odometer readings, open **More → OBD-II Adaptor**, connect your adapter, and tap **Read Odometer**.
+
 ## Philosophy
 
 Driveline is built in the spirit of the [Unix philosophy](https://en.wikipedia.org/wiki/Unix_philosophy): do one thing well, produce output in standard formats, and let other tools take it from there. Doug McIlroy's [original formulation](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) put it plainly — write programs that do one thing and do it well, and write programs that work together.
 
-The app records drives and walks and exports them. That is all it does. The GPX files it produces are a lingua franca understood by Strava, Komoot, RideWithGPS, QGIS, and dozens of other tools. The Shortcuts integration means Driveline can sit in the middle of a larger automation: a shortcut can start a recording, hand off the resulting export to a cloud-storage action, notify you, or chain into anything else the Shortcuts app supports. The app does not need to know about any of that; it just needs to do its part cleanly.
+Driveline uses standard formats so the routes you record can travel with you to other tools. The GPX files it produces are a lingua franca understood by Strava, Komoot, RideWithGPS, QGIS, and dozens of other tools. The Shortcuts integration means Driveline can sit in the middle of a larger automation: a shortcut can start a recording, hand off the resulting export to a cloud-storage action, notify you, or chain into anything else the Shortcuts app supports. The app does not need to know about any of that; it just needs to do its part cleanly.
 
 Eric S. Raymond's [*The Art of Unix Programming*](http://www.catb.org/~esr/writings/taoup/html/ch01s06.html) describes this as the Rule of Modularity and the Rule of Composition — build simple parts connected by clean interfaces, and design programs to be connected with other programs. Driveline tries to follow both.
 
@@ -65,21 +75,25 @@ Driveline/
 │   ├── Exports/                     GPX, PNG, and cinematic MP4 export rendering
 │   ├── Extensions/                  Small extensions on Foundation/CoreLocation/MapKit/SwiftData types
 │   ├── LiveActivity/                Live Activity attributes shared with the widget extension
-│   ├── Models/                      SwiftData models: Drive, Position, Weather; positions retain their location source
-│   ├── Services/                    Business logic: recording, merging, duplication, Bin management, geocoding, weather, indexing
+│   ├── Models/                      SwiftData models for routes, positions, weather, and fuel stops
+│   ├── Services/                    Business logic: recording, merging, duplication, Bin management, geocoding, weather, indexing, odometer readings, and fuel logging
 │   │   └── Sweeps/                  Background sweep services (place names, weather backfill)
 │   └── UI/                          Screens, grouped by feature
 │       ├── CarPlay/                 CarPlay scene delegate, live-drive presenter, and stat icons
 │       ├── Common/                  Shared views, buttons, map content, presenters used across screens
 │       ├── RouteDetail/             Route detail and edit screens
 │       ├── FullScreenMap/           Full-screen map view
+│       ├── FuelLog/                 Fuel log, fuel stop editor, and pump photo capture
 │       ├── Home/                    Home, route list, and Bin screens
 │       ├── MergeRoutes/             Merge routes screen
+│       ├── Odometer/                Bluetooth OBD-II adapter setup and diagnostics
 │       ├── Onboarding/              First-launch onboarding flow (location permissions, automations setup)
 │       ├── Recording/               In-progress recording screen
 │       └── Tips/                    TipKit tip definitions
 ├── DriveCategoryClassifier.mlproj/ Create ML project for training the drive category classifier
 ├── DriveWidgetExtension/           Lock Screen / Dynamic Island Live Activity widget
+├── FuelPhotoShareExtension/        Share sheet for logging fuel from a pump photo
+├── FuelPhotoShared/                Photo scanning and entry fields shared by the app and extension
 ├── DrivelineTests/                 Unit tests (Swift Testing), mirroring the app's folder structure
 ├── DrivelineUITests/               XCTest UI tests
 ├── MLTrainingData/                 CSV datasets used to train the drive category classifier
@@ -94,7 +108,7 @@ Driveline/
 
 Driveline follows Apple-native SwiftUI patterns throughout. Views fetch persisted models directly with `@Query` and hold local UI state in `@State` properties. Shared services (`RouteRecordingService`, `SpotlightIndexingService`, and others) are injected at app root via `.environment()` and read with `@Environment` wherever they are needed — never threaded through view initialisers.
 
-Formatted output is handled by dedicated presenter types (`RouteStatsPresenter`, `RouteDetailPresenter`, and others) rather than inline in views. Stateless logic such as section building and stat aggregation lives in pure value-type namespaces that can be tested without a view or SwiftData container. `@Observable` model classes are introduced only when a screen needs async state that changes independently of its inputs — for example, loading a route or waiting on a WeatherKit response.
+Formatted output is handled by dedicated presenter types (`RouteStatsPresenter`, `RouteDetailPresenter`, and others) rather than inline in views. Stateless logic such as section building and stat aggregation lives in pure value-type namespaces that can be tested without a view or SwiftData container. `@Observable` state classes are introduced only when a screen needs async state that changes independently of its inputs — for example, loading a route or waiting on a WeatherKit response.
 
 Shared code uses `Route` for drive and walk recordings. `Route` is a Swift type alias for the persisted `Drive` model, so the existing local store and iCloud record types need no migration.
 
@@ -107,7 +121,7 @@ Long-running background work (place name and weather backfill, drive category pr
 **Language and frameworks**
 - Swift 6.4 with strict concurrency throughout
 - SwiftUI on iOS 27+
-- SwiftData for persistence (three model types: `Drive`, `Position`, and `Weather`)
+- SwiftData for persistence (`Drive`, `Position`, `Weather`, and `FuelStop`)
 
 **Apple frameworks**
 - Core Location streams updates in the background using the automotive navigation configuration for drives and the fitness configuration for walks. It also tracks whether location points came from a CarPlay accessory.
@@ -121,7 +135,9 @@ Long-running background work (place name and weather backfill, drive category pr
 - BackgroundTasks for scheduling Bin cleanup
 - CloudKit for iCloud sync of drives across devices
 - Combine for publishing location updates through the service layer
-- CoreML for on-device drive category classification
+- Core ML for on-device drive category classification
+- Core Bluetooth for connecting to compatible OBD-II adapters
+- Vision for recognizing text in fuel pump photos
 
 **Third-party packages (Swift Package Manager)**
 - The app targets do not depend on third-party packages; they use Apple frameworks.
@@ -133,6 +149,7 @@ Long-running background work (place name and weather backfill, drive category pr
 **Testing**
 - Swift Testing framework (`import Testing`) for unit tests
 - XCTest for UI tests, with an in-memory SwiftData store to keep tests isolated
+- The `Driveline` scheme runs the `iOS` test plan on the iPhone 18 Pro simulator. The `MLTrainingDataPrepTool` scheme runs the `MacOS` test plan on macOS.
 
 ## Machine Learning
 
