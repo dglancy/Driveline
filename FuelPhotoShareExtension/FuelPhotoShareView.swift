@@ -17,7 +17,11 @@ struct FuelPhotoShareView: View {
   let load: @MainActor () async throws -> Data
   let finish: (Bool) -> Void
 
-  private let presenter = FuelStopPresenter(locale: .current, currencyCode: Locale.current.currency?.identifier ?? "USD")
+  @Environment(\.locale) private var locale
+
+  private var presenter: FuelStopPresenter {
+    FuelStopPresenter(locale: locale, currencyCode: fields.currencyCode ?? locale.currency?.identifier ?? "USD")
+  }
 
   var body: some View {
     NavigationStack {

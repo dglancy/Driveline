@@ -147,12 +147,16 @@ struct FuelStopPhotoPresentation: ViewModifier {
         guard cameraRequest.beginPresentation(in: scenePhase) else { return }
         showingCamera = true
       }
-      .fullScreenCover(isPresented: $showingCamera, onDismiss: { cameraRequest = .idle }) {
-        FuelStopCamera(capture: capture) {
-          showingCamera = false
+      .fullScreenCover(
+        isPresented: $showingCamera,
+        onDismiss: { cameraRequest = .idle },
+        content: {
+          FuelStopCamera(capture: capture) {
+            showingCamera = false
+          }
+          .ignoresSafeArea()
         }
-        .ignoresSafeArea()
-      }
+      )
       .alert("Unable to Read Photo", isPresented: $photoState.hasError) {
         Button("OK", role: .cancel) {}
       }

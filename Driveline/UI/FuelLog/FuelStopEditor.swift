@@ -24,7 +24,11 @@ struct FuelStopEditor: View {
   @State private var didSave = false
   private let stop: FuelStop?
   private let driveID: UUID?
-  private let presenter: FuelStopPresenter
+  private let defaultPresenter: FuelStopPresenter
+
+  private var presenter: FuelStopPresenter {
+    FuelStopPresenter(locale: defaultPresenter.locale, currencyCode: draft.photoFields.currencyCode ?? defaultPresenter.currencyCode)
+  }
 
   // MARK: - Lifecycle
 
@@ -32,8 +36,12 @@ struct FuelStopEditor: View {
     self.stop = stop
     self.driveID = driveID
     let presenter = FuelStopPresenter(locale: locale, currencyCode: stop?.currencyCode ?? locale.currency?.identifier ?? "USD")
-    self.presenter = presenter
-    let draft = FuelStopDraft(stop: stop, presenter: presenter, defaultFuelKind: UserPreferences().defaultFuelKind)
+    defaultPresenter = presenter
+    let preferences = UserPreferences()
+    let draft = FuelStopDraft(
+      stop: stop, presenter: presenter,
+      defaultFuelKind: preferences.defaultFuelKind, defaultOctane: preferences.defaultFuelOctane
+    )
     _original = State(initialValue: draft)
     _draft = State(initialValue: draft)
   }
@@ -51,12 +59,13 @@ struct FuelStopEditor: View {
             Text(FuelStopPresenter.fuelKindName(kind)).tag(Optional(kind))
           }
         }
+        FuelOctanePicker(selection: $draft.octane, includesUnrecorded: original.octane == nil)
         FuelPhotoAmountFields(fields: $draft.photoFields, presenter: presenter)
         numberField("Odometer", unit: presenter.odometerUnit, text: $draft.odometer)
       }
       if stop != nil || photoState.isHistorical {
         Section {
-          FuelPhotoMetadataFields(fields: $draft.photoFields)
+          FuelPhotoMetadataFields(fields: $draft.photoFields, showsCoordinates: stop != nil)
           if stop != nil { TextField("Location", text: $draft.placeName) }
         }
       }
@@ -152,5 +161,21 @@ struct FuelStopEditor: View {
     }
     didSave = true
     dismiss()
+  }
+}
+
+private struct FuelOctanePicker: View {
+  @Binding var selection: FuelOctane?
+  let includesUnrecorded: Bool
+
+  var body: some View {
+    Picker("Octane", selection: $selection) {
+      if includesUnrecorded {
+        Text(FuelStopPresenter.octaneName(nil)).tag(nil as FuelOctane?)
+      }
+      ForEach(FuelOctane.allCases, id: \.self) { octane in
+        Text(FuelStopPresenter.octaneName(octane)).tag(Optional(octane))
+      }
+    }
   }
 }

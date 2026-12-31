@@ -54,6 +54,47 @@ struct FuelStopDraftTests {
     #expect(stop.fuelKind == .e0Petrol)
   }
 
+  @Test(arguments: FuelOctane.allCases)
+  func savesDefaultOctaneWhenSelectionIsUntouched(octane: FuelOctane) {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let draft = FuelStopDraft(stop: nil, presenter: presenter, defaultOctane: octane)
+
+    #expect(draft.octane == octane)
+    draft.apply(to: stop, original: draft, using: presenter)
+    #expect(stop.octane == octane)
+  }
+
+  @Test func savesOctaneOverrideAndLoadsItForEditing() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let original = FuelStopDraft(stop: nil, presenter: presenter)
+    var draft = original
+    draft.octane = .ron98
+    draft.apply(to: stop, original: original, using: presenter)
+
+    let editDraft = FuelStopDraft(stop: stop, presenter: presenter, defaultOctane: .ron102)
+    #expect(editDraft.octane == .ron98)
+    draft = editDraft
+    draft.octane = .ron100
+    draft.apply(to: stop, original: editDraft, using: presenter)
+    #expect(stop.octane == .ron100)
+  }
+
+  @Test func legacyStopRetainsMissingOctaneUntilSelected() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let original = FuelStopDraft(stop: stop, presenter: presenter, defaultOctane: .ron99)
+    #expect(original.octane == nil)
+    original.apply(to: stop, original: original, using: presenter)
+    #expect(stop.octane == nil)
+
+    var draft = original
+    draft.octane = .ron97
+    draft.apply(to: stop, original: original, using: presenter)
+    #expect(stop.octane == .ron97)
+  }
+
   @Test func storesRegionalQuantityPriceAndOdometerInCanonicalUnits() {
     let presenter = FuelStopPresenter(locale: Locale(identifier: "en_US"), currencyCode: "USD")
     let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "USD")
@@ -86,6 +127,43 @@ struct FuelStopDraftTests {
     #expect(draft.isValid(using: presenter))
     draft.photoFields.price = "0"
     #expect(!draft.isValid(using: presenter))
+  }
+
+  @Test func newDraftSavesCoordinatesFromPhotoMetadata() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let original = FuelStopDraft(stop: nil, presenter: presenter)
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    var draft = original
+    draft.photoFields.latitude = presenter.number(53.1)
+    draft.photoFields.longitude = presenter.number(-6.2)
+
+    draft.apply(to: stop, original: original, using: presenter)
+
+    #expect(stop.latitude == 53.1)
+    #expect(stop.longitude == -6.2)
+  }
+
+  @Test func appliesMetadataEditsAndPreservesUnchangedCoordinates() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    stop.placeName = "Old station"
+    stop.latitude = 53.1
+    stop.longitude = -6.2
+    stop.weatherCondition = "Clear"
+    let original = FuelStopDraft(stop: stop, presenter: presenter)
+    var draft = original
+    draft.placeName = "New station"
+    draft.temperature = presenter.number(12)
+    draft.weather = ""
+
+    #expect(draft.hasMetadataChanges(from: original))
+    draft.apply(to: stop, original: original, using: presenter)
+
+    #expect(stop.placeName == "New station")
+    #expect(stop.temperatureCelsius == 12)
+    #expect(stop.weatherCondition == nil)
+    #expect(stop.latitude == 53.1)
+    #expect(stop.longitude == -6.2)
   }
 
   @Test(arguments: ["en_IE", "en_US"])

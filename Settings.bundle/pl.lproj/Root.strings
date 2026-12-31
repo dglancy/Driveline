@@ -50,3 +50,10 @@
 "E0 Petrol" = "Benzyna E0";
 "Diesel" = "Olej napędowy";
 "Bio-Diesel" = "Biodiesel";
+"Default Octane" = "Domyślna liczba oktanowa";
+"95 Octane" = "Liczba oktanowa 95";
+"97 Octane" = "Liczba oktanowa 97";
+"98 Octane" = "Liczba oktanowa 98";
+"99 Octane" = "Liczba oktanowa 99";
+"100 Octane" = "Liczba oktanowa 100";
+"102 Octane" = "Liczba oktanowa 102";

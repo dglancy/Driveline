@@ -68,6 +68,11 @@ struct FuelStopDetailView: View {
         LabeledContent("Fuel Type") {
           Text(FuelStopPresenter.fuelKindName(stop.fuelKind))
         }
+        LabeledContent {
+          Text(FuelStopPresenter.octaneName(stop.octane))
+        } label: {
+          Label("Octane", systemImage: "flame")
+        }
         LabeledContent("Fuel Quantity", value: presenter.quantity(stop.quantityLitres))
         LabeledContent("Price per Unit", value: presenter.price(stop.pricePerLitre))
         LabeledContent("Total Cost", value: presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
@@ -91,25 +96,39 @@ struct FuelStopDetailView: View {
         }
       }
       if hasWeather {
-        Section {
-          if let condition = stop.weatherCondition { LabeledContent("Conditions", value: condition) }
-          if let temperature = presenter.temperature(stop.temperatureCelsius) {
-            LabeledContent("Temperature", value: temperature)
-          }
-        } header: {
-          Text("Weather")
-        } footer: {
-          if let weatherAttribution {
-            WeatherAttributionFooter(
-              legalURL: weatherAttribution.legalPageURL,
-              lightMarkURL: weatherAttribution.combinedMarkLightURL,
-              darkMarkURL: weatherAttribution.combinedMarkDarkURL
-            )
-          }
-        }
+        FuelStopWeatherSection(
+          condition: stop.weatherCondition,
+          temperature: presenter.temperature(stop.temperatureCelsius),
+          weatherAttribution: weatherAttribution
+        )
       }
     }
     .listStyle(.insetGrouped)
+  }
+}
+
+private struct FuelStopWeatherSection: View {
+  let condition: String?
+  let temperature: String?
+  let weatherAttribution: WeatherAttribution?
+
+  var body: some View {
+    Section {
+      if let condition { LabeledContent("Conditions", value: condition) }
+      if let temperature {
+        LabeledContent("Temperature", value: temperature)
+      }
+    } header: {
+      Text("Weather")
+    } footer: {
+      if let weatherAttribution {
+        WeatherAttributionFooter(
+          legalURL: weatherAttribution.legalPageURL,
+          lightMarkURL: weatherAttribution.combinedMarkLightURL,
+          darkMarkURL: weatherAttribution.combinedMarkDarkURL
+        )
+      }
+    }
   }
 }
 

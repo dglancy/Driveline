@@ -11,14 +11,18 @@ import SwiftUI
 struct FuelPhotoFields {
   var quantity = ""
   var price = ""
+  private(set) var currencyCode: String?
   var recordedAt = Date.now
   var latitude = ""
   var longitude = ""
 
   mutating func apply(_ scan: PumpPhotoScan, historical: Bool, using presenter: FuelStopPresenter) {
-    let reading = scan.reading.converted(litresPerUnit: presenter.litresPerUnit)
-    if let quantity = reading.quantity { self.quantity = presenter.number(quantity) }
-    if let price = reading.price { self.price = presenter.decimal(price) }
+    if let reading = scan.reading {
+      let amounts = reading.converted(litresPerUnit: presenter.litresPerUnit)
+      currencyCode = reading.currencyCode
+      quantity = presenter.number(amounts.quantity)
+      price = presenter.decimal(amounts.price)
+    }
     if historical {
       recordedAt = scan.metadata.recordedAt ?? .now
       latitude = presenter.number(scan.metadata.latitude)
@@ -65,11 +69,14 @@ struct FuelPhotoAmountFields: View {
 
 struct FuelPhotoMetadataFields: View {
   @Binding var fields: FuelPhotoFields
+  var showsCoordinates = true
 
   var body: some View {
     DatePicker("Date and Time", selection: $fields.recordedAt)
-    TextField("Latitude", text: $fields.latitude).keyboardType(.numbersAndPunctuation)
-    TextField("Longitude", text: $fields.longitude).keyboardType(.numbersAndPunctuation)
+    if showsCoordinates {
+      TextField("Latitude", text: $fields.latitude).keyboardType(.numbersAndPunctuation)
+      TextField("Longitude", text: $fields.longitude).keyboardType(.numbersAndPunctuation)
+    }
   }
 }
 

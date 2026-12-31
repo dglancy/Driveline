@@ -15,6 +15,7 @@ final class FuelStop {
 
   var recordedAt: Date = Date()
   var fuelKindRawValue: String?
+  var octaneRawValue: String?
   var quantityLitres: Double = 0
   var pricePerLitre: Decimal = 0
   var currencyCode: String = ""
@@ -36,6 +37,11 @@ final class FuelStop {
   var fuelKind: FuelKind? {
     get { fuelKindRawValue.flatMap(FuelKind.init(rawValue:)) }
     set { fuelKindRawValue = newValue?.rawValue }
+  }
+
+  var octane: FuelOctane? {
+    get { octaneRawValue.flatMap(FuelOctane.init(rawValue:)) }
+    set { octaneRawValue = newValue?.rawValue }
   }
 
   // MARK: - Lifecycle

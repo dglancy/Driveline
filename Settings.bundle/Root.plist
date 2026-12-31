@@ -134,6 +134,34 @@
 			<key>DefaultValue</key>
 			<string>e10Petrol</string>
 		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Default Octane</string>
+			<key>Key</key>
+			<string>DefaultFuelOctane</string>
+			<key>Titles</key>
+			<array>
+				<string>95 Octane</string>
+				<string>97 Octane</string>
+				<string>98 Octane</string>
+				<string>99 Octane</string>
+				<string>100 Octane</string>
+				<string>102 Octane</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>95</string>
+				<string>97</string>
+				<string>98</string>
+				<string>99</string>
+				<string>100</string>
+				<string>102</string>
+			</array>
+			<key>DefaultValue</key>
+			<string>95</string>
+		</dict>
 	</array>
 </dict>
 </plist>

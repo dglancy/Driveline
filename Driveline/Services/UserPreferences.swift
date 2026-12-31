@@ -66,6 +66,10 @@ struct UserPreferences {
     defaults.string(forKey: Keys.defaultFuelKind).flatMap(FuelKind.init(rawValue:)) ?? .e10Petrol
   }
 
+  var defaultFuelOctane: FuelOctane {
+    defaults.string(forKey: Keys.defaultFuelOctane).flatMap(FuelOctane.init(rawValue:)) ?? .ron95
+  }
+
   var exportMapSize: CGSize {
     let rawValue = defaults.string(forKey: Keys.exportMapSize) ?? "high2"
     Log.settings.debug("Export map size set to \"\(rawValue)\" from user settings")
@@ -145,6 +149,7 @@ private extension UserPreferences {
   enum Keys {
     static let odometerAdapter = "OdometerAdapter"
     static let defaultFuelKind = "DefaultFuelKind"
+    static let defaultFuelOctane = "DefaultFuelOctane"
     static let exportMapSize = "ExportMapSize"
     static let alwaysUseLightMapAppearance = "AlwaysUseLightMapAppearance"
     static let driveWidth = "DriveWidth"
