@@ -85,6 +85,10 @@ struct FuelStopDraft {
       stop.odometerRequestedAt = nil
       stop.odometerAdapterID = nil
     }
+    applyMetadata(to: stop, original: original, using: presenter)
+  }
+
+  private func applyMetadata(to stop: FuelStop, original: Self, using presenter: FuelStopPresenter) {
     if photoFields.recordedAt != original.photoFields.recordedAt { stop.recordedAt = photoFields.recordedAt }
     if placeName != original.placeName { stop.placeName = placeName.isEmpty ? nil : placeName }
     if photoFields.latitude != original.photoFields.latitude { stop.latitude = presenter.parse(photoFields.latitude) }

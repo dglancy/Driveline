@@ -143,6 +143,29 @@ struct FuelStopDraftTests {
     #expect(stop.longitude == -6.2)
   }
 
+  @Test func appliesMetadataEditsAndPreservesUnchangedCoordinates() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    stop.placeName = "Old station"
+    stop.latitude = 53.1
+    stop.longitude = -6.2
+    stop.weatherCondition = "Clear"
+    let original = FuelStopDraft(stop: stop, presenter: presenter)
+    var draft = original
+    draft.placeName = "New station"
+    draft.temperature = presenter.number(12)
+    draft.weather = ""
+
+    #expect(draft.hasMetadataChanges(from: original))
+    draft.apply(to: stop, original: original, using: presenter)
+
+    #expect(stop.placeName == "New station")
+    #expect(stop.temperatureCelsius == 12)
+    #expect(stop.weatherCondition == nil)
+    #expect(stop.latitude == 53.1)
+    #expect(stop.longitude == -6.2)
+  }
+
   @Test(arguments: ["en_IE", "en_US"])
   func totalCostUsesStoredPriceAndQuantity(localeIdentifier: String) {
     let locale = Locale(identifier: localeIdentifier)

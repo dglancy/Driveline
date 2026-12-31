@@ -95,7 +95,6 @@ nonisolated struct PumpReading: Sendable {
 
     let quantities = candidates.filter { $0.field == .quantity }
     let totals = candidates.filter { $0.field == .total }
-    let prices = candidates.filter { $0.field == .unitPrice }
     let verified = Self.verifiedSale(quantities: quantities, totals: totals, candidates: candidates)
     let selectedQuantity = verified.quantity ?? Self.unique(quantities)
     quantity = selectedQuantity?.reading
@@ -131,10 +130,12 @@ nonisolated struct PumpReading: Sendable {
   ) -> (quantity: Candidate?, price: Candidate?) {
     let aligned = candidates.filter { candidate in
       candidate.field == .unlabeled && !candidate.bounds.isEmpty && totals.contains { total in
-        let a = candidate.bounds
-        let b = total.bounds
-        return a.midY < b.midY && b.midY - a.midY <= 2 * b.height
-          && a.minX < b.maxX && b.minX < a.maxX && a.height >= b.height * 0.5
+        let candidateBounds = candidate.bounds
+        let totalBounds = total.bounds
+        return candidateBounds.midY < totalBounds.midY
+          && totalBounds.midY - candidateBounds.midY <= 2 * totalBounds.height
+          && candidateBounds.minX < totalBounds.maxX && totalBounds.minX < candidateBounds.maxX
+          && candidateBounds.height >= totalBounds.height * 0.5
       }
     }
     let volumes = (quantities + aligned).flatMap { variants($0, divisor: 100) }

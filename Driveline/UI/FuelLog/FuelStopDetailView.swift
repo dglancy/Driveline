@@ -96,25 +96,39 @@ struct FuelStopDetailView: View {
         }
       }
       if hasWeather {
-        Section {
-          if let condition = stop.weatherCondition { LabeledContent("Conditions", value: condition) }
-          if let temperature = presenter.temperature(stop.temperatureCelsius) {
-            LabeledContent("Temperature", value: temperature)
-          }
-        } header: {
-          Text("Weather")
-        } footer: {
-          if let weatherAttribution {
-            WeatherAttributionFooter(
-              legalURL: weatherAttribution.legalPageURL,
-              lightMarkURL: weatherAttribution.combinedMarkLightURL,
-              darkMarkURL: weatherAttribution.combinedMarkDarkURL
-            )
-          }
-        }
+        FuelStopWeatherSection(
+          condition: stop.weatherCondition,
+          temperature: presenter.temperature(stop.temperatureCelsius),
+          weatherAttribution: weatherAttribution
+        )
       }
     }
     .listStyle(.insetGrouped)
+  }
+}
+
+private struct FuelStopWeatherSection: View {
+  let condition: String?
+  let temperature: String?
+  let weatherAttribution: WeatherAttribution?
+
+  var body: some View {
+    Section {
+      if let condition { LabeledContent("Conditions", value: condition) }
+      if let temperature {
+        LabeledContent("Temperature", value: temperature)
+      }
+    } header: {
+      Text("Weather")
+    } footer: {
+      if let weatherAttribution {
+        WeatherAttributionFooter(
+          legalURL: weatherAttribution.legalPageURL,
+          lightMarkURL: weatherAttribution.combinedMarkLightURL,
+          darkMarkURL: weatherAttribution.combinedMarkDarkURL
+        )
+      }
+    }
   }
 }
 
