@@ -315,11 +315,6 @@ final class AdapterState: NSObject, OdometerReadingService {
 // MARK: - Automatic endpoint reads
 
 extension AdapterState {
-  func prepareForArrival() {
-    guard !isSampling, CBCentralManager.authorization == .allowedAlways else { return }
-    reconnectSavedAdapter()
-  }
-
   func sampleOdometerMetres(at endpoint: OdometerEndpoint) async -> Double? {
     guard !Task.isCancelled, !isSampling, let savedAdapter,
           CBCentralManager.authorization == .allowedAlways else { return nil }
@@ -329,30 +324,42 @@ extension AdapterState {
     endpointBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Read route odometer") { [weak self] in
       self?.stopEndpointSample(sampleID, reason: "Background time expired")
     }
+    let arrivalDeadline = endpoint == .arrival ? ContinuousClock.now + OdometerEndpointRetry.arrivalTimeLimit : nil
+    var arrivalTimeout: Task<Void, Never>?
+    if let arrivalDeadline {
+      arrivalTimeout = Task { [weak self] in
+        try? await Task.sleep(until: arrivalDeadline, clock: .continuous)
+        guard !Task.isCancelled else { return }
+        self?.stopEndpointSample(sampleID, reason: "Arrival time limit reached")
+      }
+    }
     defer {
-      stopEndpointSample(sampleID, keepConnection: canKeepConnection(after: endpoint, adapterID: savedAdapter.id))
+      arrivalTimeout?.cancel()
+      stopEndpointSample(sampleID)
       isSampling = false
     }
 
     if peripheral?.identifier != savedAdapter.id { disconnect() }
+    let maximumAttempts = OdometerEndpointRetry.maximumAttempts(at: endpoint)
     return await withTaskCancellationHandler {
       await OdometerEndpointRetry.sample(
+        at: endpoint,
         isConnected: { self.isReady(for: savedAdapter.id) },
-        connect: { await self.connectForEndpoint(savedAdapter.id, sampleID: sampleID, attempt: $0) },
-        read: { await self.readEndpoint(attempt: $0) },
-        canContinue: { self.canSampleEndpoint(sampleID) }
+        connect: { attempt in
+          await self.connectForEndpoint(
+            savedAdapter.id, sampleID: sampleID, attempt: attempt, maximumAttempts: maximumAttempts, arrivalDeadline: arrivalDeadline
+          )
+        },
+        read: { await self.readEndpoint(attempt: $0, maximumAttempts: maximumAttempts) },
+        canContinue: {
+          self.canSampleEndpoint(sampleID) && (arrivalDeadline.map { ContinuousClock.now < $0 } ?? true)
+        }
       )
     } onCancel: { [weak self] in
       Task { @MainActor in
-        guard let self else { return }
-        let keepConnection = self.canKeepConnection(after: endpoint, adapterID: savedAdapter.id)
-        self.stopEndpointSample(sampleID, reason: "Cancelled", keepConnection: keepConnection)
+        self?.stopEndpointSample(sampleID, reason: "Cancelled")
       }
     }
-  }
-
-  private func canKeepConnection(after endpoint: OdometerEndpoint, adapterID: UUID) -> Bool {
-    endpoint == .departure && pending == nil && isReady(for: adapterID)
   }
 
   private func canSampleEndpoint(_ sampleID: UUID) -> Bool {
@@ -364,9 +371,15 @@ extension AdapterState {
     phase == .ready && peripheral?.identifier == adapterID && operation == nil
   }
 
-  private func connectForEndpoint(_ adapterID: UUID, sampleID: UUID, attempt: Int) async -> Bool {
-    record("Endpoint BLE attempt \(attempt)/\(OdometerEndpointRetry.maximumAttempts)")
-    let deadline = ContinuousClock.now + .seconds(attempt == 1 ? 10 : 5)
+  private func connectForEndpoint(
+    _ adapterID: UUID,
+    sampleID: UUID,
+    attempt: Int,
+    maximumAttempts: Int,
+    arrivalDeadline: ContinuousClock.Instant?
+  ) async -> Bool {
+    record("Endpoint BLE attempt \(attempt)/\(maximumAttempts)")
+    let deadline = arrivalDeadline ?? (ContinuousClock.now + .seconds(attempt == 1 ? 10 : 5))
     var requestedConnection = pendingReconnect != nil || (peripheral?.identifier == adapterID && phase != .disconnecting)
 
     while ContinuousClock.now < deadline, !Task.isCancelled, canSampleEndpoint(sampleID) {
@@ -384,8 +397,8 @@ extension AdapterState {
     return false
   }
 
-  private func readEndpoint(attempt: Int) async -> Double? {
-    record("Endpoint odometer attempt \(attempt)/\(OdometerEndpointRetry.maximumAttempts)")
+  private func readEndpoint(attempt: Int, maximumAttempts: Int) async -> Double? {
+    record("Endpoint odometer attempt \(attempt)/\(maximumAttempts)")
     do {
       let raw = try await send(ELMReply.PID.odometer.command)
       let reply = ELMReply.decode(raw, pid: .odometer)
@@ -397,11 +410,11 @@ extension AdapterState {
     return nil
   }
 
-  private func stopEndpointSample(_ sampleID: UUID, reason: String? = nil, keepConnection: Bool = false) {
+  private func stopEndpointSample(_ sampleID: UUID, reason: String? = nil) {
     guard endpointSampleID == sampleID else { return }
     endpointSampleID = nil
     if let reason { record("Endpoint odometer stopped: \(reason)") }
-    if !keepConnection { disconnect() }
+    disconnect()
     if endpointBackgroundTask != .invalid {
       UIApplication.shared.endBackgroundTask(endpointBackgroundTask)
       endpointBackgroundTask = .invalid

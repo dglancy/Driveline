@@ -85,7 +85,6 @@ final class RouteRecordingService {
     if let initialRoute, initialRoute.status == .recording {
       locationDataRecorder.startRecording(with: initialRoute)
       beginTracking(initialRoute)
-      if !initialRoute.isWalk { odometerService?.prepareForArrival() }
     }
   }
 
@@ -219,7 +218,6 @@ final class RouteRecordingService {
     modelContext.saveChanges()
     locationDataRecorder.startRecording(with: route)
     beginTracking(route)
-    odometerService?.prepareForArrival()
   }
 
   private func beginTracking(_ route: Route) {

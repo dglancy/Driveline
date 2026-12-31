@@ -411,7 +411,7 @@ struct HomeView: View {
   }
 
   private func disconnectOdometerSetup() {
-    if !driveService.isRecording, !driveService.isFinishing, !adapterState.isSampling { adapterState.disconnect() }
+    if !adapterState.isSampling { adapterState.disconnect() }
   }
 
   private func closeSelectedDrive() {

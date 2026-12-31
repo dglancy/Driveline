@@ -9,15 +9,21 @@ import Foundation
 
 @MainActor
 enum OdometerEndpointRetry {
-  static let maximumAttempts = 4
+  static let arrivalTimeLimit: Duration = .seconds(5)
+
+  static func maximumAttempts(at endpoint: OdometerEndpoint) -> Int {
+    endpoint == .arrival ? 1 : 4
+  }
 
   static func sample(
+    at endpoint: OdometerEndpoint,
     isConnected: () -> Bool,
     connect: (Int) async -> Bool,
     read: (Int) async -> Double?,
     canContinue: () -> Bool,
     retryDelay: Duration = .milliseconds(500)
   ) async -> Double? {
+    let maximumAttempts = maximumAttempts(at: endpoint)
     var connectionAttempts = 0
     var readAttempts = 0
 

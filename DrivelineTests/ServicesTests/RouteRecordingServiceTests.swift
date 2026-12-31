@@ -67,7 +67,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
   }
 
   @Test
-  func resumedDriveReopensAdapterWithoutAnotherDepartureRead() async throws {
+  func resumedDriveTakesOnlyAnArrivalReading() async throws {
     let odometer = TestOdometer(readings: [54_294_100])
     let preferences = makePreferences(continueDriveIfRecentlyFinished: true)
     let (service, _, _) = await makeServices(userPreferences: preferences, odometerService: odometer)
@@ -79,7 +79,6 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
     service.startDrive(trigger: .automatic)
 
     #expect(service.drive === drive)
-    #expect(odometer.prepareCount == 1)
     #expect(odometer.readCount == 0)
     #expect(drive.endOdometerMetres == nil)
     #expect(drive.endOdometerIsEstimated == nil)
@@ -942,15 +941,10 @@ private final class TestOdometer: OdometerReadingService {
   let hasSavedAdapter = true
   private(set) var readCount = 0
   var onRead: ((OdometerEndpoint) -> Void)?
-  private(set) var prepareCount = 0
   private var readings: [Double?]
 
   init(readings: [Double?]) {
     self.readings = readings
-  }
-
-  func prepareForArrival() {
-    prepareCount += 1
   }
 
   func sampleOdometerMetres(at endpoint: OdometerEndpoint) async -> Double? {

@@ -13,6 +13,5 @@ enum OdometerEndpoint {
 @MainActor
 protocol OdometerReadingService {
   var hasSavedAdapter: Bool { get }
-  func prepareForArrival()
   func sampleOdometerMetres(at endpoint: OdometerEndpoint) async -> Double?
 }
