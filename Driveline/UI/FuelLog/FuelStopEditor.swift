@@ -60,14 +60,22 @@ struct FuelStopEditor: View {
           if stop != nil { TextField("Location", text: $draft.placeName) }
         }
       }
-      if stop == nil {
-        FuelStopPhotoSection(cameraRequest: $cameraRequest, photoState: photoState, apply: applyPhotoScan)
+      if stop == nil, photoState.isScanning || photoState.image != nil {
+        Section {
+          if photoState.isScanning { ProgressView("Scanning Photo…") }
+          if let image = photoState.image { FuelPumpPhoto(data: image) }
+        }
       }
       if stop != nil {
         Section("Weather") {
           TextField("Conditions", text: $draft.weather)
           numberField("Temperature", unit: "°C", text: $draft.temperature, keyboard: .numbersAndPunctuation)
         }
+      }
+    }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      if stop == nil {
+        FuelStopPhotoControls(cameraRequest: $cameraRequest, photoState: photoState, apply: applyPhotoScan)
       }
     }
     .modifier(FuelStopPhotoPresentation(

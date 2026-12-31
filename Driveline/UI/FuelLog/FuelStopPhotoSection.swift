@@ -9,26 +9,55 @@ import AVFoundation
 import PhotosUI
 import SwiftUI
 
-struct FuelStopPhotoSection: View {
+struct FuelStopPhotoControls: View {
   @State private var selection: PhotosPickerItem?
   @Binding var cameraRequest: FuelStopCameraRequest
   let photoState: FuelStopPhotoState
   let apply: (PumpPhotoScan, Bool) -> Void
 
   var body: some View {
-    Section {
-      if UIImagePickerController.isSourceTypeAvailable(.camera) {
-        Button("Take Photo", systemImage: "camera") {
-          cameraRequest = .requestingPermission
+    let hasCamera = UIImagePickerController.isSourceTypeAvailable(.camera)
+
+    ZStack {
+      if hasCamera {
+        Button {
+          cameraRequest.beginRequest()
+        } label: {
+          Circle()
+            .strokeBorder(lineWidth: 3)
+            .overlay {
+              Circle()
+                .fill()
+                .padding(7)
+            }
+            .foregroundStyle(Color.accentColor)
+            .frame(width: 68, height: 68)
+            .contentShape(.circle)
         }
-        .disabled(cameraRequest != .idle)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Take Photo")
+        .disabled(!cameraRequest.canRequest)
+        .opacity(cameraRequest.canRequest ? 1 : 0.45)
       }
+
       PhotosPicker(selection: $selection, matching: .images, preferredItemEncoding: .current) {
-        Label("Choose Photo", systemImage: "photo")
+        let label = Label("Choose Photo", systemImage: "photo.on.rectangle")
+        if hasCamera {
+          label.labelStyle(.iconOnly)
+            .frame(minWidth: 24)
+        } else {
+          label.labelStyle(.titleAndIcon)
+            .frame(maxWidth: .infinity)
+        }
       }
-      if photoState.isScanning { ProgressView("Scanning Photo…") }
-      if let image = photoState.image { FuelPumpPhoto(data: image) }
+      .buttonStyle(.bordered)
+      .buttonBorderShape(hasCamera ? .circle : .automatic)
+      .frame(maxWidth: .infinity, alignment: .trailing)
     }
+    .controlSize(.large)
+    .padding(.horizontal, 24)
+    .padding(.vertical, 12)
+    .background(Color(uiColor: .systemGroupedBackground))
     .onChange(of: selection) { _, item in
       guard let item else { return }
       photoState.scan(
@@ -96,6 +125,13 @@ enum FuelStopCameraRequest {
   case requestingPermission
   case ready
   case presenting
+
+  var canRequest: Bool { self == .idle }
+
+  mutating func beginRequest() {
+    guard canRequest else { return }
+    self = .requestingPermission
+  }
 
   func canPresent(in scenePhase: ScenePhase) -> Bool {
     self == .ready && scenePhase == .active

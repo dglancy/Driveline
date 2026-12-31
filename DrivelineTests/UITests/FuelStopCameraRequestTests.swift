@@ -12,6 +12,21 @@ import Testing
 @MainActor
 struct FuelStopCameraRequestTests {
 
+  @Test func takePhotoCanOnlyStartFromIdle() {
+    var request = FuelStopCameraRequest.idle
+    #expect(request.canRequest)
+
+    request.beginRequest()
+    #expect(request == .requestingPermission)
+
+    for pendingRequest in [FuelStopCameraRequest.requestingPermission, .ready, .presenting] {
+      request = pendingRequest
+      #expect(!request.canRequest)
+      request.beginRequest()
+      #expect(request == pendingRequest)
+    }
+  }
+
   @Test func waitsForSceneToBecomeActiveAfterPermissionIsGranted() {
     let request = FuelStopCameraRequest.ready
 
