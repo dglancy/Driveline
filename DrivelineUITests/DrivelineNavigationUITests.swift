@@ -13,7 +13,7 @@ final class DrivelineNavigationUITests: BaseXCTestCase {
   
   @MainActor
   func testNoRecordingsEmptyScreen() throws {
-    XCTAssertTrue(app.navigationBars["Drives"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.navigationBars["Routes"].waitForExistence(timeout: 5))
     
     XCTAssertTrue(app.staticTexts["No Recordings"].waitForExistence(timeout: 5))
     XCTAssertTrue(app.staticTexts["Your recorded drives and walks will appear here."].exists)
@@ -47,6 +47,6 @@ final class DrivelineNavigationUITests: BaseXCTestCase {
   func testShowRecordScreenFromEmptyScreen() throws {
     navigatePastEmptyState()
     app.buttons["FinishDriveButton"].tap()
-    XCTAssertTrue(app.navigationBars["Drives"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.navigationBars["Routes"].waitForExistence(timeout: 5))
   }
 }

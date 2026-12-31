@@ -60,24 +60,16 @@ actor RouteMergeService {
     if first.isWalk { merged.category = .walk }
     merged.startPlaceName = first.startPlaceName
     merged.endPlaceName = arrival.endPlaceName
+    merged.startOdometerMetres = first.startOdometerMetres
+    merged.endOdometerMetres = arrival.endOdometerMetres
+    merged.endOdometerIsEstimated = arrival.endOdometerIsEstimated
     merged.weatherReadings = [first.startWeather, arrival.endWeather].compactMap { $0 }
     modelContext.insert(merged)
 
-    let total = combinedPositions.count
-    if total == 0 {
-      onProgress(1)
-    } else {
-      let batchSize = Constants.Configuration.driveMergeProgressBatchSize
-      for (index, position) in combinedPositions.enumerated() {
-        position.drive = merged
-        if (index + 1) % batchSize == 0 || index == total - 1 {
-          onProgress(Double(index + 1) / Double(total))
-          await Task.yield()
-        }
-      }
-    }
+    await reparent(positions: combinedPositions, to: merged, onProgress: onProgress)
 
     merged.accumulatedDistanceMetres = Route.distanceMetres(for: combinedPositions)
+    merged.storeEndOdometerEstimateIfNeeded()
 
     let currentContext = ModelContext(modelContainer)
     guard (try? currentContext.fetchCount(descriptor)) == uniqueIDs.count else {
@@ -116,6 +108,26 @@ actor RouteMergeService {
   }
 
   // MARK: - Private
+
+  private func reparent(
+    positions: [Position],
+    to merged: Route,
+    onProgress: @Sendable (Double) -> Void
+  ) async {
+    let total = positions.count
+    if total == 0 {
+      onProgress(1)
+    } else {
+      let batchSize = Constants.Configuration.driveMergeProgressBatchSize
+      for (index, position) in positions.enumerated() {
+        position.drive = merged
+        if (index + 1) % batchSize == 0 || index == total - 1 {
+          onProgress(Double(index + 1) / Double(total))
+          await Task.yield()
+        }
+      }
+    }
+  }
 
   private func positions(forDriveID driveID: UUID) -> [Position] {
     let descriptor = FetchDescriptor<Position>(

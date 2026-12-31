@@ -13,6 +13,7 @@ struct RecordingView: View {
   // MARK: - Properties
 
   @Environment(RouteRecordingService.self) private var driveService
+  @State private var showingFuelStop = false
 
   // MARK: - Body
 
@@ -26,6 +27,9 @@ struct RecordingView: View {
             .frame(minHeight: geometry.size.height)
         }
       }
+    }
+    .sheet(isPresented: $showingFuelStop) {
+      NavigationStack { FuelStopEditor(driveID: driveService.drive?.id) }
     }
   }
 
@@ -50,6 +54,12 @@ struct RecordingView: View {
       Spacer()
       recordingBadge
       Spacer()
+      if driveService.drive?.isWalk == false {
+        Button("Log Fuel Stop", systemImage: "fuelpump") { showingFuelStop = true }
+          .labelStyle(.iconOnly)
+          .buttonStyle(.bordered)
+          .accessibilityIdentifier("RecordingLogFuelStop")
+      }
     }
     .padding(.horizontal, 14)
     .padding(.top, 16)
@@ -276,7 +286,11 @@ private struct StatColumn: View {
     locationDataRecorder: locationDataRecorder,
     initialRoute: drive
   )
+  let fuelLogService = FuelLogService(
+    modelContext: container.mainContext, locationService: locationService, adapter: AdapterState()
+  )
   RecordingView()
     .modelContainer(container)
+    .environment(fuelLogService)
     .environment(driveService)
 }

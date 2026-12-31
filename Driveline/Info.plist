@@ -12,6 +12,8 @@
 	<array>
 		<string>Intent</string>
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Driveline uses Bluetooth to connect to your OBD-II adapter and read the vehicle odometer.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -34,6 +36,7 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
+		<string>bluetooth-central</string>
 		<string>processing</string>
 		<string>remote-notification</string>
 	</array>

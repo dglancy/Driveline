@@ -40,6 +40,7 @@ enum AppBootstrap {
     )
     Task { await automaticMergeCoordinator.restorePendingMerge() }
     let activeDrive = findActiveDrive(in: modelContainer.mainContext)
+    let adapterState = AdapterState()
     let driveService = RouteRecordingService(
       modelContext: modelContainer.mainContext,
       locationService: locationService,
@@ -48,6 +49,7 @@ enum AppBootstrap {
       spotlightIndexingService: spotlightIndexingService,
       categoryPredictionSweepService: categoryPredictionSweepService,
       automaticMergeCoordinator: automaticMergeCoordinator,
+      odometerService: Driveline.isUITesting() ? nil : adapterState,
       initialRoute: activeDrive
     )
     
@@ -66,7 +68,7 @@ enum AppBootstrap {
     configureOnboarding(isOnboardingTesting: Driveline.isOnboardingTesting())
 
     Log.lifecycle.info("App started")
-    return AppEnvironment(modelContainer: modelContainer, locationService: locationService, driveService: driveService, placeNameSweepService: placeNameSweepService, weatherSweepService: weatherSweepService, categoryPredictionSweepService: categoryPredictionSweepService, spotlightIndexingService: spotlightIndexingService, driveBinService: driveBinService, metricKitService: metricKitService)
+    return AppEnvironment(modelContainer: modelContainer, locationService: locationService, adapterState: adapterState, driveService: driveService, placeNameSweepService: placeNameSweepService, weatherSweepService: weatherSweepService, categoryPredictionSweepService: categoryPredictionSweepService, spotlightIndexingService: spotlightIndexingService, driveBinService: driveBinService, metricKitService: metricKitService)
   }
 
   // MARK: - Private
@@ -94,7 +96,8 @@ enum AppBootstrap {
     let schema = Schema([
       Drive.self,
       Position.self,
-      Weather.self
+      Weather.self,
+      FuelStop.self
     ])
     let modelConfiguration = ModelConfiguration(
       schema: schema,

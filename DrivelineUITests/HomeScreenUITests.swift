@@ -23,6 +23,68 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
+  func testOBDIIAdaptorMenuOpensMatchingScreen() {
+    navigateToHomeScreen()
+
+    app.buttons["More options"].tap()
+    app.buttons["OBD-II Adaptor"].tap()
+
+    let adaptor = app.navigationBars["OBD-II Adaptor"]
+    XCTAssertTrue(adaptor.waitForExistence(timeout: 5))
+    XCTAssertFalse(adaptor.buttons["Cancel"].exists)
+    adaptor.buttons["Back"].tap()
+    XCTAssertTrue(adaptor.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["More options"].isHittable)
+  }
+
+  @MainActor
+  func testOBDIIAdaptorSheetInExpandedWindow() throws {
+    let originalOrientation = XCUIDevice.shared.orientation
+    defer { XCUIDevice.shared.orientation = originalOrientation }
+
+    XCUIDevice.shared.orientation = .portrait
+    navigateToHomeScreen()
+    try requireExpandedWindow()
+
+    app.buttons["More options"].tap()
+    app.buttons["OBD-II Adaptor"].tap()
+
+    let adaptor = app.navigationBars["OBD-II Adaptor"]
+    XCTAssertTrue(adaptor.waitForExistence(timeout: 5))
+    XCTAssertFalse(adaptor.buttons["Back"].exists)
+    adaptor.buttons["Close"].tap()
+    XCTAssertTrue(adaptor.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["More options"].isHittable)
+  }
+
+  @MainActor
+  func testOBDIIAdvancedScreenContainsDiagnosticControls() {
+    navigateToHomeScreen()
+
+    app.buttons["More options"].tap()
+    app.buttons["OBD-II Adaptor"].tap()
+
+    XCTAssertTrue(app.buttons["Scan"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["Read Odometer"].exists)
+    XCTAssertFalse(app.buttons["Copy Log"].exists)
+
+    app.buttons["Advanced"].tap()
+
+    let advanced = app.navigationBars["Advanced"]
+    XCTAssertTrue(advanced.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Read Odometer"].exists)
+    XCTAssertTrue(app.buttons["Copy Log"].exists)
+
+    advanced.buttons["Back"].tap()
+    let adaptor = app.navigationBars["OBD-II Adaptor"]
+    XCTAssertTrue(adaptor.waitForExistence(timeout: 5))
+    adaptor.buttons["Back"].tap()
+    XCTAssertTrue(adaptor.waitForNonExistence(timeout: 5))
+    expectation(for: NSPredicate(format: "hittable == true"), evaluatedWith: app.buttons["More options"])
+    waitForExpectations(timeout: 5)
+  }
+
+  @MainActor
   func testFreshLandscapeLaunchShowsBothSplitViewColumns() throws {
     let originalOrientation = XCUIDevice.shared.orientation
     defer { XCUIDevice.shared.orientation = originalOrientation }
@@ -45,7 +107,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
     XCTAssertTrue(app.buttons["Edit Drive Details"].waitForExistence(timeout: 5))
     app.buttons["Back"].tap()
-    XCTAssertTrue(app.navigationBars["Drives"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.navigationBars["Routes"].waitForExistence(timeout: 5))
   }
 
   @MainActor
@@ -176,9 +238,9 @@ final class HomeScreenUITests: BaseXCTestCase {
     app.buttons["Actions"].tap()
     app.buttons["Merge"].tap()
 
-    XCTAssertTrue(app.navigationBars["Merge Drives"].waitForExistence(timeout: 5))
-    XCTAssertTrue(app.staticTexts["Order"].exists)
-    XCTAssertTrue(app.textFields["Drive name"].exists)
+    XCTAssertTrue(app.navigationBars["Merge Drives"].waitForExistence(timeout: 5), "The merge sheet should open.")
+    XCTAssertTrue(app.staticTexts["Order"].waitForExistence(timeout: 5), "The sheet should show the drive order.")
+    XCTAssertTrue(app.textFields["Drive name"].waitForExistence(timeout: 5), "The sheet should show the name field.")
   }
 
   @MainActor

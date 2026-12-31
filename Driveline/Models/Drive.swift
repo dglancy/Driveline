@@ -103,6 +103,9 @@ final class Drive {
   var positions: [Position]?
 
   var accumulatedDistanceMetres: Double = 0
+  var startOdometerMetres: Double?
+  var endOdometerMetres: Double?
+  var endOdometerIsEstimated: Bool?
 
   @Relationship(deleteRule: .cascade, inverse: \Weather.drive)
   var weatherReadings: [Weather]?

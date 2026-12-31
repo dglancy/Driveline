@@ -26,6 +26,19 @@ struct RouteDetailPresenter {
   var dateString: String { drive.startedAt.longDateString() }
   var startPlace: String? { drive.startPlaceName }
   var endPlace: String? { drive.endPlaceName }
+  var showsOdometer: Bool {
+    !drive.isWalk && (drive.startOdometerMetres != nil || drive.endOdometerMetres != nil)
+  }
+  var startOdometer: String { formattedOdometer(drive.startOdometerMetres) }
+  var endOdometer: String {
+    formattedOdometer(drive.endOdometerMetres ?? drive.estimatedEndOdometerMetres)
+  }
+
+  private func formattedOdometer(_ metres: Double?) -> String {
+    guard let metres else { return String(localized: "Unavailable") }
+    return Measurement(value: metres, unit: UnitLength.meters).localizedOdometerString()
+  }
+
   var departureTime: String { drive.startedAt.clockString() }
   var arrivalTime: String? { drive.endedAt?.clockString() }
   static var shareImageLabel: String {
@@ -96,6 +109,6 @@ struct RouteDetailPresenter {
 
   private func formatTemperature(_ celsius: Double) -> String {
     Measurement(value: celsius, unit: UnitTemperature.celsius)
-      .formatted(.measurement(width: .abbreviated, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
+      .localizedWeatherTemperature()
   }
 }

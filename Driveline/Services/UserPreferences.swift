@@ -42,6 +42,18 @@ struct UserPreferences {
     self.defaults = defaults
   }
 
+  var odometerAdapter: AdapterState.Device? {
+    guard let saved = defaults.dictionary(forKey: Keys.odometerAdapter),
+          let identifier = saved["id"] as? String,
+          let id = UUID(uuidString: identifier),
+          let name = saved["name"] as? String else { return nil }
+    return AdapterState.Device(id: id, name: name)
+  }
+
+  func setOdometerAdapter(_ adapter: AdapterState.Device?) {
+    defaults.set(adapter.map { ["id": $0.id.uuidString, "name": $0.name] }, forKey: Keys.odometerAdapter)
+  }
+
   // MARK: - Migration
 
   func removeLegacyActivityType() {
@@ -127,6 +139,7 @@ struct UserPreferences {
 
 private extension UserPreferences {
   enum Keys {
+    static let odometerAdapter = "OdometerAdapter"
     static let exportMapSize = "ExportMapSize"
     static let alwaysUseLightMapAppearance = "AlwaysUseLightMapAppearance"
     static let driveWidth = "DriveWidth"

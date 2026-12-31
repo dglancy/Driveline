@@ -1,0 +1,109 @@
+//
+//  FuelStopEditor.swift
+//  Driveline
+//
+//  Created by Damien Glancy on 31/12/2026.
+//
+
+import CoreLocation
+import SwiftData
+import SwiftUI
+
+struct FuelStopEditor: View {
+
+  // MARK: - Properties
+
+  @Environment(\.dismiss) private var dismiss
+  @Environment(\.modelContext) private var modelContext
+  @Environment(FuelLogService.self) private var fuelLogService
+  @State private var draft: FuelStopDraft
+  @State private var original: FuelStopDraft
+  @State private var locationTask: Task<CLLocation?, Never>?
+  @State private var didSave = false
+  private let stop: FuelStop?
+  private let driveID: UUID?
+  private let presenter: FuelStopPresenter
+
+  // MARK: - Lifecycle
+
+  init(stop: FuelStop? = nil, driveID: UUID? = nil, locale: Locale = .current) {
+    self.stop = stop
+    self.driveID = driveID
+    let presenter = FuelStopPresenter(locale: locale, currencyCode: stop?.currencyCode ?? locale.currency?.identifier ?? "USD")
+    self.presenter = presenter
+    let draft = FuelStopDraft(stop: stop, presenter: presenter)
+    _original = State(initialValue: draft)
+    _draft = State(initialValue: draft)
+  }
+
+  // MARK: - Body
+
+  var body: some View {
+    Form {
+      Section {
+        numberField("Fuel Quantity", unit: presenter.quantityUnit, text: $draft.quantity)
+        numberField("Price per Unit", unit: presenter.priceUnit, text: $draft.price)
+        numberField("Odometer", unit: presenter.odometerUnit, text: $draft.odometer)
+      }
+      if stop != nil {
+        Section {
+          DatePicker("Date and Time", selection: $draft.recordedAt)
+          TextField("Location", text: $draft.placeName)
+          TextField("Latitude", text: $draft.latitude).keyboardType(.numbersAndPunctuation)
+          TextField("Longitude", text: $draft.longitude).keyboardType(.numbersAndPunctuation)
+        }
+        Section("Weather") {
+          TextField("Conditions", text: $draft.weather)
+          numberField("Temperature", unit: "°C", text: $draft.temperature, keyboard: .numbersAndPunctuation)
+        }
+      }
+    }
+    .navigationTitle(stop == nil ? "Log Fuel Stop" : "Edit Fuel Stop")
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .cancellationAction) { Button.cancel { dismiss() } }
+      ToolbarItem(placement: .confirmationAction) {
+        Button("Save", action: save).disabled(!draft.isValid(using: presenter))
+      }
+    }
+    .onAppear {
+      if stop == nil, locationTask == nil {
+        locationTask = Task { await fuelLogService.captureLocation() }
+      }
+    }
+    .onDisappear {
+      if !didSave { locationTask?.cancel() }
+    }
+  }
+
+  // MARK: - Private
+
+  private func numberField(
+    _ title: LocalizedStringKey, unit: String, text: Binding<String>, keyboard: UIKeyboardType = .decimalPad
+  ) -> some View {
+    HStack {
+      TextField(title, text: text).keyboardType(keyboard)
+      Text(unit).foregroundStyle(.secondary)
+    }
+  }
+
+  private func save() {
+    guard draft.isValid(using: presenter) else { return }
+    let entry = stop ?? FuelStop(recordedAt: draft.recordedAt, driveID: driveID, currencyCode: presenter.currencyCode)
+    draft.apply(to: entry, original: original, using: presenter)
+    if stop == nil {
+      let requestID = UUID()
+      entry.metadataRequestID = requestID
+      fuelLogService.requestOdometer(for: entry)
+      modelContext.insert(entry)
+      modelContext.saveChanges("log fuel stop")
+      Task { await fuelLogService.enrich(entry, requestID: requestID, locationTask: locationTask) }
+      Task { await fuelLogService.fillPendingOdometer() }
+    } else {
+      if draft.hasMetadataChanges(from: original) { entry.metadataRequestID = nil }
+      modelContext.saveChanges("edit fuel stop")
+    }
+    didSave = true
+    dismiss()
+  }
+}

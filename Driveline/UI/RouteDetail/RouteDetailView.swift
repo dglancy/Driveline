@@ -24,7 +24,6 @@ struct RouteDetailView: View {
   private let onFullScreenMapPresentationChanged: ((Bool) -> Void)?
 
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.colorScheme) private var colorScheme
   @Environment(RouteBinService.self) private var driveBinService
   @Environment(SpotlightIndexingService.self) private var spotlightIndexingService
   @Environment(\.modelContext) private var modelContext
@@ -62,6 +61,9 @@ struct RouteDetailView: View {
               statTiles
               endpointsCard(presenter: presenter)
               RouteDetailWeatherCard(presenter: presenter) { routeState.loadWeatherAttribution() }
+              if presenter.showsOdometer {
+                RouteDetailOdometerCard(start: presenter.startOdometer, end: presenter.endOdometer)
+              }
               RouteDetailMetadataCard(presenter: presenter, maxSpeedMPS: routeState.maxSpeedMetresPerSecond, positionCount: routeState.positionCount)
               shareDriveButton
               Spacer()
@@ -228,21 +230,7 @@ struct RouteDetailView: View {
     if let legalURL = routeState.weatherAttributionLegalURL,
        let lightMarkURL = routeState.weatherAttributionLightMarkURL,
        let darkMarkURL = routeState.weatherAttributionDarkMarkURL {
-      VStack(spacing: 4) {
-        Link(destination: legalURL) {
-          AsyncImage(url: colorScheme == .dark ? darkMarkURL : lightMarkURL) { image in
-            image.resizable().scaledToFit()
-          } placeholder: {
-            EmptyView()
-          }
-          .frame(height: 14)
-        }
-        Link(String(localized: "Weather data provided by Apple Weather", comment: "Weather attribution footer link"), destination: legalURL)
-          .font(.caption2)
-          .foregroundStyle(Color(.secondaryLabel))
-      }
-      .frame(maxWidth: .infinity)
-      .padding(.vertical, 8)
+      WeatherAttributionFooter(legalURL: legalURL, lightMarkURL: lightMarkURL, darkMarkURL: darkMarkURL)
     }
   }
 
@@ -413,6 +401,31 @@ private struct RouteDetailWeatherCard: View {
       }
       .cardBackground(cornerRadius: 16)
       .task { onLoadAttribution() }
+    }
+  }
+}
+
+// MARK: - RouteDetailOdometerCard
+
+private struct RouteDetailOdometerCard: View {
+  let start: String
+  let end: String
+
+  var body: some View {
+    VStack(spacing: 0) {
+      odometerRow(at: String(localized: "At Departure", comment: "Odometer row subtitle"), value: start)
+      Divider().padding(.leading, 52)
+      odometerRow(at: String(localized: "At Arrival", comment: "Odometer row subtitle"), value: end)
+    }
+    .cardBackground(cornerRadius: 16)
+  }
+
+  private func odometerRow(at endpoint: String, value: String) -> some View {
+    IconRow(title: String(localized: "Odometer"), subtitle: endpoint, trailing: value) {
+      Image(systemName: Icons.Stats.speed)
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .dynamicTypeSize(.xSmall ... .accessibility1)
     }
   }
 }

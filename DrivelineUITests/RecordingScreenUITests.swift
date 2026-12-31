@@ -72,6 +72,6 @@ final class RecordingScreenUITests: BaseXCTestCase {
     XCTAssertTrue(finishButton.isHittable)
     finishButton.tap()
     
-    XCTAssertTrue(app.navigationBars["Drives"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.navigationBars["Routes"].waitForExistence(timeout: 5))
   }
 }

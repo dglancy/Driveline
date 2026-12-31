@@ -1,0 +1,114 @@
+//
+//  FuelStopDetailView.swift
+//  Driveline
+//
+//  Created by Damien Glancy on 31/12/2026.
+//
+
+import MapKit
+import SwiftUI
+import WeatherKit
+
+struct FuelStopDetailView: View {
+
+  // MARK: - Properties
+
+  let stop: FuelStop
+  @Environment(\.locale) private var locale
+  @State private var showingEditor = false
+  @State private var weatherAttribution: WeatherAttribution?
+
+  // MARK: - Computed Properties
+
+  private var coordinate: CLLocationCoordinate2D? {
+    guard let latitude = stop.latitude, let longitude = stop.longitude else { return nil }
+    let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    return CLLocationCoordinate2DIsValid(coordinate) ? coordinate : nil
+  }
+
+  private var hasWeather: Bool { stop.weatherCondition != nil || stop.temperatureCelsius != nil }
+
+  // MARK: - Body
+
+  var body: some View {
+    let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode)
+    VStack(spacing: 0) {
+      if let coordinate {
+        FuelStopMap(coordinate: coordinate)
+      }
+      details(presenter: presenter)
+    }
+    .task(id: hasWeather) {
+      guard hasWeather else { return }
+      weatherAttribution = try? await WeatherService.shared.attribution
+    }
+    .navigationTitle("Fuel Stop")
+    .toolbar {
+      ToolbarItem(placement: .primaryAction) {
+        Button("Edit", systemImage: "pencil") { showingEditor = true }
+      }
+    }
+    .sheet(isPresented: $showingEditor) {
+      NavigationStack { FuelStopEditor(stop: stop, locale: locale) }
+    }
+  }
+
+  // MARK: - Private Views
+
+  private func details(presenter: FuelStopPresenter) -> some View {
+    List {
+      Section {
+        LabeledContent("Date and Time", value: presenter.date(stop.recordedAt))
+        LabeledContent("Fuel Quantity", value: presenter.quantity(stop.quantityLitres))
+        LabeledContent("Price per Unit", value: presenter.price(stop.pricePerLitre))
+        LabeledContent("Total Cost", value: presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
+        if let odometer = presenter.odometer(stop.odometerMetres) {
+          LabeledContent("Odometer", value: odometer)
+        }
+      } header: {
+        if let place = stop.placeName {
+          Text(place)
+            .font(.title.weight(.bold))
+            .foregroundStyle(.primary)
+            .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
+        }
+      }
+      if hasWeather {
+        Section {
+          if let condition = stop.weatherCondition { LabeledContent("Conditions", value: condition) }
+          if let temperature = presenter.temperature(stop.temperatureCelsius) {
+            LabeledContent("Temperature", value: temperature)
+          }
+        } header: {
+          Text("Weather")
+        } footer: {
+          if let weatherAttribution {
+            WeatherAttributionFooter(
+              legalURL: weatherAttribution.legalPageURL,
+              lightMarkURL: weatherAttribution.combinedMarkLightURL,
+              darkMarkURL: weatherAttribution.combinedMarkDarkURL
+            )
+          }
+        }
+      }
+    }
+    .listStyle(.insetGrouped)
+  }
+}
+
+private struct FuelStopMap: View {
+
+  let coordinate: CLLocationCoordinate2D
+
+  var body: some View {
+    Map(initialPosition: .region(MKCoordinateRegion(
+      center: coordinate, latitudinalMeters: 800, longitudinalMeters: 800
+    )), interactionModes: []) {
+      Marker("Fuel Stop", systemImage: "fuelpump", coordinate: coordinate)
+    }
+    .mapStyle(.standard(emphasis: .muted))
+    .id([coordinate.latitude, coordinate.longitude])
+    .frame(height: 230)
+  }
+}

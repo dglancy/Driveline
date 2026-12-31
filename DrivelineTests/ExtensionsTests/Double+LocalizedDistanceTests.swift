@@ -110,4 +110,22 @@ struct MeasurementLocalizedDistanceTests {
     let locale = Locale(identifier: "en_GB")
     #expect(Measurement(value: 1609.344, unit: UnitLength.meters).localizedDistanceString(locale: locale) == "1.0 mi")
   }
+  @Test(arguments: [("en_IE", "11 km", "10.6 km"), ("en_US", "7 mi", "6.6 mi")])
+  func distanceCanBeRoundedToWholeUnits(localeID: String, whole: String, fractional: String) {
+    let locale = Locale(identifier: localeID)
+    let distance = Measurement(value: 10_600.0, unit: UnitLength.meters)
+
+    #expect(distance.localizedDistanceString(locale: locale, fractionDigits: 0) == whole)
+    #expect(distance.localizedDistanceString(locale: locale) == fractional)
+  }
+  @Test(arguments: [
+    ("en_IE", 10_999.0, "10 km"),
+    ("en_IE", 11_000.0, "11 km"),
+    ("en_US", 3_218.0, "1 mi"),
+    ("en_US", 3_218.688, "2 mi")
+  ])
+  func odometerTicksOverOnlyAtTheNextWholeUnit(localeID: String, metres: Double, expected: String) {
+    let distance = Measurement(value: metres, unit: UnitLength.meters)
+    #expect(distance.localizedOdometerString(locale: Locale(identifier: localeID)) == expected)
+  }
 }

@@ -15,6 +15,9 @@ struct HomeView: View {
 
   // MARK: - Properties
 
+  @Environment(AdapterState.self) private var adapterState
+  @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(RouteRecordingService.self) private var driveService
   @Environment(SpotlightIndexingService.self) private var spotlightIndexingService
   @Environment(LocationService.self) private var locationService
@@ -39,7 +42,11 @@ struct HomeView: View {
   @State private var isSelectMode: Bool = false
   @State private var selectedDriveIDs: Set<UUID> = []
   @State private var mergeSelection: MergeSelection?
+  @State private var fuelSheet: FuelSheet?
   @State private var showingBin = false
+  @State private var showingOdometer = false
+  @State private var showingOdometerSheet = false
+  @State private var isUsingInnerDisplay = false
   @State private var showingLocationPrimer: Bool = false
   @State private var showingAutomationSetup: Bool = false
   @State private var hasSeenAutomationSetup: Bool = UserPreferences().hasSeenAutomationSetup
@@ -79,19 +86,27 @@ struct HomeView: View {
         HomeActivityPicker(selection: $activityFilter)
         content
       }
-        .navigationTitle("Drives")
+        .navigationTitle("Routes")
         .searchable(text: $searchText, prompt: "Search")
         .searchDictationBehavior(.inline(activation: .onSelect))
         .onChange(of: searchText) { selectedDriveIDs.removeAll() }
         .onChange(of: activityFilter) { selectedDriveIDs.removeAll() }
         .toolbar {
+          if !isSelectMode {
+            ToolbarItem(placement: .topBarTrailing) {
+              Button("Log Fuel Stop", systemImage: "plus") { fuelSheet = .add }
+                .accessibilityIdentifier("LogFuelStop")
+            }
+          }
           HomeToolbar(
             isSelectMode: isSelectMode,
             isSectionsEmpty: sections.isEmpty,
             onExitSelectMode: exitSelectMode,
             onEnterSelectMode: enterSelectMode,
             onOpenSettings: openSettings,
+            onOpenFuelLog: { fuelSheet = .log },
             onOpenBin: { showingBin = true },
+            onOpenOdometer: openOdometer,
             onRecord: attemptManualRecord
           )
         }
@@ -103,7 +118,27 @@ struct HomeView: View {
     }
       .navigationSplitViewStyle(.balanced)
       .onChange(of: selectedDrive?.id) { previousID, currentID in
-        if previousID != nil && currentID == nil { closeSelectedDrive() }
+        if currentID != nil {
+          showingOdometer = false
+        } else if previousID != nil && !showingOdometer {
+          closeSelectedDrive()
+        }
+      }
+      .onChange(of: showingOdometer) { _, isShowing in
+        if !isShowing { disconnectOdometerSetup() }
+      }
+      .onChange(of: scenePhase) { _, phase in
+        if phase == .background && (showingOdometer || showingOdometerSheet) { disconnectOdometerSetup() }
+      }
+      .background {
+        if #available(iOS 27.1, *) {
+          GeometryReader { geometry in
+            let hasFold = !geometry.reservedRegions(kind: .division, options: .includeInactive).isEmpty
+            Color.clear.onChange(of: hasFold && horizontalSizeClass == .regular, initial: true) { _, isInner in
+              isUsingInnerDisplay = isInner
+            }
+          }
+        }
       }
       .onChange(of: columnVisibility, initial: false, updateSidebarVisibilityPreference)
       .onContinueUserActivity(CSSearchableItemActionType, perform: handleSpotlightActivity)
@@ -117,14 +152,29 @@ struct HomeView: View {
         hasSeenAutomationSetup: $hasSeenAutomationSetup
       ))
       .sheet(item: $mergeSelection, content: mergeSheet)
+      .sheet(item: $fuelSheet) { sheet in
+        NavigationStack {
+          switch sheet {
+          case .add: FuelStopEditor()
+          case .log: FuelLogView()
+          }
+        }
+      }
       .sheet(isPresented: $showingBin) { RouteBinView() }
+      .sheet(isPresented: $showingOdometerSheet, onDismiss: disconnectOdometerSetup) {
+        NavigationStack {
+          OdometerView(isPresentedAsSheet: true) { showingOdometerSheet = false }
+        }
+      }
   }
 
   // MARK: - Private Views
 
   private var detail: some View {
     NavigationStack {
-      if let selectedDrive {
+      if showingOdometer {
+        OdometerView(isPresentedAsSheet: false, onBack: closeOdometer)
+      } else if let selectedDrive {
         RouteDetailView(
           route: selectedDrive,
           modelContainer: modelContext.container,
@@ -360,6 +410,26 @@ struct HomeView: View {
     preferredCompactColumn = .detail
   }
 
+  private func openOdometer() {
+    if isUsingInnerDisplay {
+      showingOdometerSheet = true
+      return
+    }
+
+    showingOdometer = true
+    selectedDriveID = nil
+    preferredCompactColumn = .detail
+  }
+
+  private func closeOdometer() {
+    showingOdometer = false
+    preferredCompactColumn = .sidebar
+  }
+
+  private func disconnectOdometerSetup() {
+    if !adapterState.isSampling { adapterState.disconnect() }
+  }
+
   private func closeSelectedDrive() {
     selectedDriveID = nil
     preferredCompactColumn = .sidebar
@@ -427,7 +497,9 @@ private struct HomeToolbar: ToolbarContent {
   let onExitSelectMode: () -> Void
   let onEnterSelectMode: () -> Void
   let onOpenSettings: () -> Void
+  let onOpenFuelLog: () -> Void
   let onOpenBin: () -> Void
+  let onOpenOdometer: () -> Void
   let onRecord: (Bool) -> Void
 
   // MARK: - Body
@@ -463,7 +535,11 @@ private struct HomeToolbar: ToolbarContent {
           }
           .disabled(isSectionsEmpty)
 
+          Button("Fuel Log", systemImage: "fuelpump", action: onOpenFuelLog)
+
           Button("Bin", systemImage: "trash", action: onOpenBin)
+
+          Button("OBD-II Adaptor", systemImage: "gauge.with.dots.needle.50percent", action: onOpenOdometer)
 
           Button(
             String(localized: "Settings", comment: "Menu item to open settings"),
@@ -564,9 +640,16 @@ private struct AutomationSetupModifier: ViewModifier {
   let locationDataRecorder = LocationDataRecorderService(locationService: locationService, modelContext: container.mainContext)
   let driveService = RouteRecordingService(modelContext: container.mainContext, locationService: locationService, locationDataRecorder: locationDataRecorder)
 
+  let adapterState = AdapterState()
+  let fuelLogService = FuelLogService(
+    modelContext: container.mainContext, locationService: locationService, adapter: adapterState
+  )
+
   return HomeView(isOnboardingPresented: false)
     .modelContainer(container)
     .environment(driveService)
+    .environment(adapterState)
+    .environment(fuelLogService)
     .environment(locationService)
     .environment(SpotlightIndexingService())
     .environment(RouteBinService(modelContainer: container, spotlight: SpotlightIndexingService()))
