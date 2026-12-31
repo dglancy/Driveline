@@ -34,7 +34,7 @@ struct RouteDetailPresenter {
 
   private func formattedOdometer(_ metres: Double?) -> String {
     guard let metres else { return String(localized: "Unavailable") }
-    return Measurement(value: metres, unit: UnitLength.meters).localizedDistanceString()
+    return Measurement(value: metres, unit: UnitLength.meters).localizedDistanceString(fractionDigits: 0)
   }
 
   var departureTime: String { drive.startedAt.clockString() }

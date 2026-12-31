@@ -102,8 +102,8 @@ struct RouteDetailPresenterTests {
     let presenter = RouteDetailPresenter(route: drive)
 
     #expect(presenter.showsOdometer)
-    #expect(presenter.startOdometer == Measurement(value: 54_292_400, unit: UnitLength.meters).localizedDistanceString())
-    #expect(presenter.endOdometer == Measurement(value: 54_294_100, unit: UnitLength.meters).localizedDistanceString())
+    #expect(presenter.startOdometer == Measurement(value: 54_292_400, unit: UnitLength.meters).localizedDistanceString(fractionDigits: 0))
+    #expect(presenter.endOdometer == Measurement(value: 54_294_100, unit: UnitLength.meters).localizedDistanceString(fractionDigits: 0))
   }
 
   @Test

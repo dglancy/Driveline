@@ -14,6 +14,7 @@ private enum DistanceFormatterCache {
 
   static var localeIdentifier: String = ""
   static var measurement: MeasurementFormatter?
+  static var measurementFractionDigits = 1
   static var number: NumberFormatter?
 }
 
@@ -28,9 +29,9 @@ extension Measurement where UnitType == UnitLength {
   // MARK: - Methods
 
   @MainActor
-  func localizedDistanceString(locale: Locale = .current) -> String {
+  func localizedDistanceString(locale: Locale = .current, fractionDigits: Int = 1) -> String {
     let converted = self.converted(to: Self.preferredUnit(for: locale))
-    return Self.measurementFormatter(for: locale).string(from: converted)
+    return Self.measurementFormatter(for: locale, fractionDigits: fractionDigits).string(from: converted)
   }
 
   @MainActor
@@ -51,18 +52,20 @@ extension Measurement where UnitType == UnitLength {
   }
 
   @MainActor
-  private static func measurementFormatter(for locale: Locale) -> MeasurementFormatter {
+  private static func measurementFormatter(for locale: Locale, fractionDigits: Int) -> MeasurementFormatter {
     if DistanceFormatterCache.localeIdentifier == locale.identifier,
+       DistanceFormatterCache.measurementFractionDigits == fractionDigits,
        let cached = DistanceFormatterCache.measurement { return cached }
     let formatter = MeasurementFormatter()
     formatter.locale = locale
     formatter.unitOptions = .providedUnit
-    formatter.numberFormatter.maximumFractionDigits = 1
-    formatter.numberFormatter.minimumFractionDigits = 1
+    formatter.numberFormatter.maximumFractionDigits = fractionDigits
+    formatter.numberFormatter.minimumFractionDigits = fractionDigits
     if DistanceFormatterCache.localeIdentifier != locale.identifier {
       DistanceFormatterCache.localeIdentifier = locale.identifier
       DistanceFormatterCache.number = nil
     }
+    DistanceFormatterCache.measurementFractionDigits = fractionDigits
     DistanceFormatterCache.measurement = formatter
     return formatter
   }
