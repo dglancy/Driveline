@@ -15,6 +15,8 @@ struct HomeView: View {
 
   // MARK: - Properties
 
+  @Environment(AdapterState.self) private var adapterState
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(RouteRecordingService.self) private var driveService
   @Environment(SpotlightIndexingService.self) private var spotlightIndexingService
   @Environment(LocationService.self) private var locationService
@@ -93,7 +95,7 @@ struct HomeView: View {
             onEnterSelectMode: enterSelectMode,
             onOpenSettings: openSettings,
             onOpenBin: { showingBin = true },
-            onOpenOdometer: { showingOdometer = true },
+            onOpenOdometer: openOdometer,
             onRecord: attemptManualRecord
           )
         }
@@ -105,7 +107,17 @@ struct HomeView: View {
     }
       .navigationSplitViewStyle(.balanced)
       .onChange(of: selectedDrive?.id) { previousID, currentID in
-        if previousID != nil && currentID == nil { closeSelectedDrive() }
+        if currentID != nil {
+          showingOdometer = false
+        } else if previousID != nil && !showingOdometer {
+          closeSelectedDrive()
+        }
+      }
+      .onChange(of: showingOdometer) { _, isShowing in
+        if !isShowing { disconnectOdometerSetup() }
+      }
+      .onChange(of: scenePhase) { _, phase in
+        if phase == .background && showingOdometer { disconnectOdometerSetup() }
       }
       .onChange(of: columnVisibility, initial: false, updateSidebarVisibilityPreference)
       .onContinueUserActivity(CSSearchableItemActionType, perform: handleSpotlightActivity)
@@ -120,14 +132,15 @@ struct HomeView: View {
       ))
       .sheet(item: $mergeSelection, content: mergeSheet)
       .sheet(isPresented: $showingBin) { RouteBinView() }
-      .sheet(isPresented: $showingOdometer) { OdometerView() }
   }
 
   // MARK: - Private Views
 
   private var detail: some View {
     NavigationStack {
-      if let selectedDrive {
+      if showingOdometer {
+        OdometerView(onBack: closeOdometer)
+      } else if let selectedDrive {
         RouteDetailView(
           route: selectedDrive,
           modelContainer: modelContext.container,
@@ -361,6 +374,21 @@ struct HomeView: View {
           let drive = drives.first(where: { $0.id == uuid }) else { return }
     selectedDriveID = drive.id
     preferredCompactColumn = .detail
+  }
+
+  private func openOdometer() {
+    showingOdometer = true
+    selectedDriveID = nil
+    preferredCompactColumn = .detail
+  }
+
+  private func closeOdometer() {
+    showingOdometer = false
+    preferredCompactColumn = .sidebar
+  }
+
+  private func disconnectOdometerSetup() {
+    if !adapterState.isSampling { adapterState.disconnect() }
   }
 
   private func closeSelectedDrive() {

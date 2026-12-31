@@ -10,64 +10,38 @@ import SwiftUI
 import UIKit
 
 struct OdometerView: View {
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
   @Environment(AdapterState.self) private var adapterState
   @Environment(RouteRecordingService.self) private var driveService
+
+  @State private var showingAdvanced = false
+
+  let onBack: () -> Void
 
   private var controlsDisabled: Bool {
     driveService.isRecording || driveService.isFinishing || adapterState.isSampling
   }
 
   var body: some View {
-    @Bindable var adapterState = adapterState
-    NavigationStack {
-      Form {
-        Section("Adapter") {
-          if let savedAdapter = adapterState.savedAdapter {
-            LabeledContent("Adapter", value: savedAdapter.name)
-          }
-
-          if adapterState.bluetooth == .poweredOff || adapterState.bluetooth == .unauthorized
-            || adapterState.bluetooth == .unsupported {
-            LabeledContent("Bluetooth", value: OdometerPresenter.bluetooth(adapterState.bluetooth))
-          } else if adapterState.phase != .disconnected {
-            Text(OdometerPresenter.connection(adapterState.phase))
-              .foregroundStyle(.secondary)
-          }
-
-          Button(adapterState.scanning ? "Scanning…" : "Scan") { adapterState.scan() }
-            .disabled(!adapterState.canScan || scenePhase != .active)
-
-          if !adapterState.devices.isEmpty && !adapterState.canDisconnect && adapterState.phase != .disconnecting {
-            Picker("Select a device", selection: $adapterState.selection) {
-              Text("None selected").tag(nil as UUID?)
-              ForEach(adapterState.devices) { device in
-                Text(OdometerPresenter.device(device)).tag(Optional(device.id))
-              }
-            }
-            .pickerStyle(.navigationLink)
-
-            Button("Connect") { adapterState.connect() }
-              .disabled(!adapterState.canConnect || scenePhase != .active)
-          }
-
-          if adapterState.canDisconnect {
-            Button("Disconnect") { adapterState.disconnect() }
-          }
-        }
-        .disabled(controlsDisabled)
-
-        Section {
-          NavigationLink("Advanced") {
-            OdometerAdvancedView()
-          }
-        }
+    Group {
+      if showingAdvanced {
+        OdometerAdvancedView()
+      } else {
+        setupForm
       }
-      .navigationTitle("OBD-II Adaptor")
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button.cancel { dismiss() }
+    }
+    .navigationTitle(showingAdvanced ? "Advanced" : "OBD-II Adaptor")
+    .navigationBarBackButtonHidden()
+    .toolbar {
+      ToolbarItem(placement: .navigation) {
+        Button {
+          if showingAdvanced {
+            showingAdvanced = false
+          } else {
+            onBack()
+          }
+        } label: {
+          Label(String(localized: "Back", comment: "Drive detail toolbar action"), systemImage: Icons.Navigation.chevronLeft)
         }
       }
     }
@@ -76,11 +50,61 @@ struct OdometerView: View {
         adapterState.reconnectSavedAdapter()
       }
     }
-    .onChange(of: scenePhase) { _, phase in
-      if phase == .background, !adapterState.isSampling { adapterState.disconnect() }
-    }
-    .onDisappear {
-      if !adapterState.isSampling { adapterState.disconnect() }
+  }
+
+  private var setupForm: some View {
+    @Bindable var adapterState = adapterState
+    return Form {
+      Section("Adapter") {
+        if let savedAdapter = adapterState.savedAdapter {
+          LabeledContent("Adapter", value: savedAdapter.name)
+        }
+
+        if adapterState.bluetooth == .poweredOff || adapterState.bluetooth == .unauthorized
+          || adapterState.bluetooth == .unsupported {
+          LabeledContent("Bluetooth", value: OdometerPresenter.bluetooth(adapterState.bluetooth))
+        } else if adapterState.phase != .disconnected {
+          Text(OdometerPresenter.connection(adapterState.phase))
+            .foregroundStyle(.secondary)
+        }
+
+        Button(adapterState.scanning ? "Scanning…" : "Scan") { adapterState.scan() }
+          .disabled(!adapterState.canScan || scenePhase != .active)
+
+        if !adapterState.devices.isEmpty && !adapterState.canDisconnect && adapterState.phase != .disconnecting {
+          Picker("Select a device", selection: $adapterState.selection) {
+            Text("None selected").tag(nil as UUID?)
+            ForEach(adapterState.devices) { device in
+              Text(OdometerPresenter.device(device)).tag(Optional(device.id))
+            }
+          }
+          .pickerStyle(.navigationLink)
+
+          Button("Connect") { adapterState.connect() }
+            .disabled(!adapterState.canConnect || scenePhase != .active)
+        }
+
+        if adapterState.canDisconnect {
+          Button("Disconnect") { adapterState.disconnect() }
+        }
+      }
+      .disabled(controlsDisabled)
+
+      Section {
+        Button {
+          showingAdvanced = true
+        } label: {
+          HStack {
+            Text("Advanced")
+            Spacer()
+            Image(systemName: "chevron.right")
+              .foregroundStyle(.secondary)
+              .accessibilityHidden(true)
+          }
+          .foregroundStyle(.primary)
+          .contentShape(Rectangle())
+        }
+      }
     }
   }
 }
@@ -119,7 +143,6 @@ private struct OdometerAdvancedView: View {
         }
       }
     }
-    .navigationTitle("Advanced")
   }
 }
 

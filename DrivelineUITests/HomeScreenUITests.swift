@@ -29,7 +29,32 @@ final class HomeScreenUITests: BaseXCTestCase {
     app.buttons["More options"].tap()
     app.buttons["OBD-II Adaptor"].tap()
 
-    XCTAssertTrue(app.navigationBars["OBD-II Adaptor"].waitForExistence(timeout: 5))
+    let adaptor = app.navigationBars["OBD-II Adaptor"]
+    XCTAssertTrue(adaptor.waitForExistence(timeout: 5))
+    XCTAssertFalse(adaptor.buttons["Cancel"].exists)
+    adaptor.buttons["Back"].tap()
+    XCTAssertTrue(adaptor.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["More options"].isHittable)
+  }
+
+  @MainActor
+  func testOBDIIAdaptorBackInExpandedWindow() throws {
+    let originalOrientation = XCUIDevice.shared.orientation
+    defer { XCUIDevice.shared.orientation = originalOrientation }
+
+    XCUIDevice.shared.orientation = .portrait
+    navigateToHomeScreen()
+    try requireExpandedWindow()
+
+    app.buttons["More options"].tap()
+    app.buttons["OBD-II Adaptor"].tap()
+
+    let adaptor = app.navigationBars["OBD-II Adaptor"]
+    XCTAssertTrue(adaptor.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["More options"].isHittable)
+    adaptor.buttons["Back"].tap()
+    XCTAssertTrue(adaptor.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["More options"].isHittable)
   }
 
   @MainActor
@@ -45,9 +70,18 @@ final class HomeScreenUITests: BaseXCTestCase {
 
     app.buttons["Advanced"].tap()
 
-    XCTAssertTrue(app.navigationBars["Advanced"].waitForExistence(timeout: 5))
+    let advanced = app.navigationBars["Advanced"]
+    XCTAssertTrue(advanced.waitForExistence(timeout: 5))
     XCTAssertTrue(app.buttons["Read Odometer"].exists)
     XCTAssertTrue(app.buttons["Copy Log"].exists)
+
+    advanced.buttons["Back"].tap()
+    let adaptor = app.navigationBars["OBD-II Adaptor"]
+    XCTAssertTrue(adaptor.waitForExistence(timeout: 5))
+    adaptor.buttons["Back"].tap()
+    XCTAssertTrue(adaptor.waitForNonExistence(timeout: 5))
+    expectation(for: NSPredicate(format: "hittable == true"), evaluatedWith: app.buttons["More options"])
+    waitForExpectations(timeout: 5)
   }
 
   @MainActor
