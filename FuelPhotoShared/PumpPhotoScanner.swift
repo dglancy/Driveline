@@ -20,7 +20,7 @@ nonisolated enum PumpPhotoScanner {
   @concurrent
   static func scan(
     _ data: Data,
-    extract: @Sendable (CGImage) async -> PumpReading? = PumpPhotoIntelligence.extract(from:)
+    extract: @Sendable (CGImage, PumpPhotoMetadata) async -> PumpReading? = PumpPhotoIntelligence.extract(from:metadata:)
   ) async throws -> PumpPhotoScan {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
       throw CocoaError(.fileReadCorruptFile)
@@ -30,7 +30,7 @@ nonisolated enum PumpPhotoScanner {
     guard let image = thumbnail(source, maxSize: 2400) else { throw CocoaError(.fileReadCorruptFile) }
 
     try Task.checkCancellation()
-    let reading = await extract(image)
+    let reading = await extract(image, metadata)
     try Task.checkCancellation()
 
     let output = NSMutableData()

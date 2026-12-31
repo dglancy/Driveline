@@ -66,7 +66,7 @@ struct PumpPhotoTests {
     let pixels = try #require(image.cgImage)
     let task = Task {
       withUnsafeCurrentTask { $0?.cancel() }
-      return await PumpPhotoIntelligence.extract(from: pixels)
+      return await PumpPhotoIntelligence.extract(from: pixels, metadata: PumpPhotoMetadata(properties: [:]))
     }
 
     #expect(await task.value == nil)
@@ -75,8 +75,9 @@ struct PumpPhotoTests {
   @Test func usesTheExtractedReading() async throws {
     let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { _ in }
     let data = try #require(image.pngData())
-    let scan = try await PumpPhotoScanner.scan(data) { _ in
-      PumpPhotoIntelligence.Extraction(
+    let scan = try await PumpPhotoScanner.scan(data) { _, metadata in
+      #expect(PumpPhotoIntelligence.locationContext(for: metadata) == nil)
+      return PumpPhotoIntelligence.Extraction(
         quantity: "10.0", quantityUnit: "gal", unitPrice: "3.80", priceUnit: "gal", saleTotal: "38.00", priceCurrency: nil
       ).reading
     }
@@ -200,7 +201,11 @@ struct PumpPhotoTests {
     ] as CFDictionary)
     try #require(CGImageDestinationFinalize(destination))
 
-    let scan = try await PumpPhotoScanner.scan(output as Data, extract: { _ in nil })
+    let scan = try await PumpPhotoScanner.scan(output as Data) { _, metadata in
+      let context = PumpPhotoIntelligence.locationContext(for: metadata)
+      #expect(context?.contains("latitude 53.35, longitude -6.26") == true)
+      return nil
+    }
     #expect(scan.reading == nil)
     var fields = FuelPhotoFields()
     fields.quantity = "35"
