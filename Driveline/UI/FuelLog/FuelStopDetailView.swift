@@ -148,8 +148,6 @@ private struct FuelStopMap: View {
 }
 
 private struct FuelStopDetailRow: View {
-  @ScaledMetric(relativeTo: .body) private var iconWidth = 24
-
   let field: FuelStopDetailField
   let value: Text
 
@@ -160,10 +158,7 @@ private struct FuelStopDetailRow: View {
       Label {
         Text(field.title)
       } icon: {
-        Image(systemName: field.rawValue)
-          .foregroundStyle(.secondary)
-          .frame(width: iconWidth)
-          .accessibilityHidden(true)
+        FuelPhotoFieldIcon(symbol: field.rawValue)
       }
     }
   }

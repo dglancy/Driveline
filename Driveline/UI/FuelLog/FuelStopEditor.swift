@@ -51,21 +51,30 @@ struct FuelStopEditor: View {
   var body: some View {
     Form {
       Section {
-        Picker("Fuel Type", selection: $draft.fuelKind) {
+        Picker(selection: $draft.fuelKind) {
           if original.fuelKind == nil {
             Text(FuelStopPresenter.fuelKindName(nil)).tag(nil as FuelKind?)
           }
           ForEach(FuelKind.allCases, id: \.self) { kind in
             Text(FuelStopPresenter.fuelKindName(kind)).tag(Optional(kind))
           }
+        } label: {
+          FuelPhotoFieldLabel(title: "Fuel Type", symbol: newStopSymbol(.fuelType))
         }
-        FuelOctanePicker(selection: $draft.octane, includesUnrecorded: original.octane == nil)
-        FuelPhotoAmountFields(fields: $draft.photoFields, presenter: presenter)
-        numberField("Odometer", unit: presenter.odometerUnit, text: $draft.odometer)
+        FuelOctanePicker(
+          selection: $draft.octane, includesUnrecorded: original.octane == nil, symbol: newStopSymbol(.octane)
+        )
+        FuelPhotoAmountFields(
+          fields: $draft.photoFields, presenter: presenter,
+          quantitySymbol: newStopSymbol(.fuelQuantity), priceSymbol: newStopSymbol(.pricePerUnit)
+        )
+        numberField("Odometer", unit: presenter.odometerUnit, text: $draft.odometer, symbol: newStopSymbol(.odometer))
       }
       if stop != nil || photoState.isHistorical {
         Section {
-          FuelPhotoMetadataFields(fields: $draft.photoFields, showsCoordinates: stop != nil)
+          FuelPhotoMetadataFields(
+            fields: $draft.photoFields, showsCoordinates: stop != nil, dateSymbol: newStopSymbol(.dateAndTime)
+          )
           if stop != nil { TextField("Location", text: $draft.placeName) }
         }
       }
@@ -112,10 +121,16 @@ struct FuelStopEditor: View {
 
   // MARK: - Private
 
+  private func newStopSymbol(_ field: FuelStopDetailField) -> String? {
+    stop == nil ? field.rawValue : nil
+  }
+
   private func numberField(
-    _ title: LocalizedStringKey, unit: String, text: Binding<String>, keyboard: UIKeyboardType = .decimalPad
+    _ title: LocalizedStringKey, unit: String, text: Binding<String>,
+    keyboard: UIKeyboardType = .decimalPad, symbol: String? = nil
   ) -> some View {
     HStack {
+      if let symbol { FuelPhotoFieldIcon(symbol: symbol) }
       TextField(title, text: text).keyboardType(keyboard)
       Text(unit).foregroundStyle(.secondary)
     }
@@ -167,15 +182,18 @@ struct FuelStopEditor: View {
 private struct FuelOctanePicker: View {
   @Binding var selection: FuelOctane?
   let includesUnrecorded: Bool
+  let symbol: String?
 
   var body: some View {
-    Picker("Octane", selection: $selection) {
+    Picker(selection: $selection) {
       if includesUnrecorded {
         Text(FuelStopPresenter.octaneName(nil)).tag(nil as FuelOctane?)
       }
       ForEach(FuelOctane.allCases, id: \.self) { octane in
         Text(FuelStopPresenter.octaneName(octane)).tag(Optional(octane))
       }
+    } label: {
+      FuelPhotoFieldLabel(title: "Octane", symbol: symbol)
     }
   }
 }

@@ -54,13 +54,17 @@ struct FuelPhotoFields {
 struct FuelPhotoAmountFields: View {
   @Binding var fields: FuelPhotoFields
   let presenter: FuelStopPresenter
+  var quantitySymbol: String?
+  var priceSymbol: String?
 
   var body: some View {
     HStack {
+      if let quantitySymbol { FuelPhotoFieldIcon(symbol: quantitySymbol) }
       TextField("Fuel Quantity", text: $fields.quantity).keyboardType(.decimalPad)
       Text(presenter.quantityUnit).foregroundStyle(.secondary)
     }
     HStack {
+      if let priceSymbol { FuelPhotoFieldIcon(symbol: priceSymbol) }
       TextField("Price per Unit", text: $fields.price).keyboardType(.decimalPad)
       Text(presenter.priceUnit).foregroundStyle(.secondary)
     }
@@ -70,9 +74,12 @@ struct FuelPhotoAmountFields: View {
 struct FuelPhotoMetadataFields: View {
   @Binding var fields: FuelPhotoFields
   var showsCoordinates = true
+  var dateSymbol: String?
 
   var body: some View {
-    DatePicker("Date and Time", selection: $fields.recordedAt)
+    DatePicker(selection: $fields.recordedAt) {
+      FuelPhotoFieldLabel(title: "Date and Time", symbol: dateSymbol)
+    }
     if showsCoordinates {
       TextField("Latitude", text: $fields.latitude).keyboardType(.numbersAndPunctuation)
       TextField("Longitude", text: $fields.longitude).keyboardType(.numbersAndPunctuation)
@@ -90,5 +97,34 @@ struct FuelPumpPhoto: View {
         .scaledToFit()
         .accessibilityLabel("Pump Photo")
     }
+  }
+}
+
+struct FuelPhotoFieldLabel: View {
+  let title: LocalizedStringResource
+  let symbol: String?
+
+  var body: some View {
+    if let symbol {
+      Label {
+        Text(title)
+      } icon: {
+        FuelPhotoFieldIcon(symbol: symbol)
+      }
+    } else {
+      Text(title)
+    }
+  }
+}
+
+struct FuelPhotoFieldIcon: View {
+  @ScaledMetric(relativeTo: .body) private var width = 24
+  let symbol: String
+
+  var body: some View {
+    Image(systemName: symbol)
+      .foregroundStyle(.secondary)
+      .frame(width: width)
+      .accessibilityHidden(true)
   }
 }
