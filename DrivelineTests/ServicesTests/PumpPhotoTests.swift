@@ -16,6 +16,51 @@ import UniformTypeIdentifiers
 @MainActor
 struct PumpPhotoTests {
 
+  @Test(arguments: [
+    CGSize(width: 400, height: 300),
+    CGSize(width: 300, height: 400)
+  ])
+  func fitsPumpPhotoAndAllowsZoom(imageSize: CGSize) throws {
+    let image = UIGraphicsImageRenderer(size: imageSize).image { _ in
+      UIColor.black.setFill()
+      UIRectFill(CGRect(origin: .zero, size: imageSize))
+    }
+    let scrollView = FuelPumpPhotoZoomView.PhotoScrollView()
+    scrollView.frame = CGRect(x: 0, y: 0, width: 300, height: 600)
+    scrollView.setPhoto(try #require(image.pngData()))
+    scrollView.layoutIfNeeded()
+
+    let photo = try #require(scrollView.viewForZooming(in: scrollView))
+    let imageView = try #require(photo.subviews.first)
+    let expectedRotation = imageSize.width > imageSize.height ? CGFloat.pi / 2 : 0
+    #expect(imageView.transform == CGAffineTransform(rotationAngle: expectedRotation))
+    #expect(abs(photo.frame.width - 300) < 0.01)
+    #expect(abs(photo.frame.height - 400) < 0.01)
+    #expect(abs(photo.center.y - 300) < 0.01)
+
+    scrollView.setZoomScale(scrollView.minimumZoomScale * 2, animated: false)
+    #expect(abs(photo.frame.width - 600) < 0.01)
+    #expect(abs(photo.frame.height - 800) < 0.01)
+  }
+
+  @Test func keepsOriginalPhotoForTheEditorPreview() async throws {
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { _ in
+      UIColor.black.setFill()
+      UIRectFill(CGRect(x: 0, y: 0, width: 64, height: 64))
+    }
+    let original = try #require(image.pngData())
+    let state = FuelStopPhotoState()
+
+    let scan = state.scan(historical: false, load: { original }, apply: { _ in })
+    #expect(state.isScanning)
+    await scan.value
+
+    #expect(!state.isScanning)
+    #expect(!state.hasError)
+    #expect(state.originalPhoto == original)
+    #expect(try #require(state.image) != original)
+  }
+
   @Test func restoresMissingDecimalPointsUsingTheSaleAndGradePrices() {
     let values = PumpReading(fragments: [
       .init(text: "Sale £", bounds: CGRect(x: 0, y: 120, width: 40, height: 20)),

@@ -60,11 +60,12 @@ struct FuelStopEditor: View {
           if stop != nil { TextField("Location", text: $draft.placeName) }
         }
       }
-      if stop == nil, photoState.isScanning || photoState.image != nil {
-        Section {
-          if photoState.isScanning { ProgressView("Scanning Photo…") }
-          if let image = photoState.image { FuelPumpPhoto(data: image) }
-        }
+      if stop == nil {
+        FuelStopPhotoSection(
+          isScanning: photoState.isScanning,
+          thumbnail: photoState.image,
+          originalPhoto: photoState.originalPhoto
+        )
       }
       if stop != nil {
         Section("Weather") {

@@ -54,11 +54,7 @@ struct FuelStopDetailView: View {
     }
     .sheet(isPresented: $showingPhoto) {
       if let photo = stop.pumpPhoto {
-        NavigationStack {
-          ScrollView { FuelPumpPhoto(data: photo) }
-            .navigationTitle("Pump Photo")
-            .toolbar { Button("Done") { showingPhoto = false } }
-        }
+        FuelPumpPhotoViewer(data: photo)
       }
     }
   }
