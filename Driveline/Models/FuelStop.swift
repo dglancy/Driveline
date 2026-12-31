@@ -28,6 +28,8 @@ final class FuelStop {
   var temperatureCelsius: Double?
   var weatherCondition: String?
   var metadataRequestID: UUID?
+  @Attribute(.externalStorage) var pumpPhoto: Data?
+  var photoImportID: UUID?
 
   // MARK: - Computed Properties
 

@@ -59,8 +59,8 @@ struct FuelStopDraftTests {
     let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "USD")
     let original = FuelStopDraft(stop: nil, presenter: presenter)
     var draft = original
-    draft.quantity = "10"
-    draft.price = "3.199"
+    draft.photoFields.quantity = "10"
+    draft.photoFields.price = "3.199"
     draft.odometer = "100"
     #expect(draft.isValid(using: presenter))
 
@@ -73,18 +73,18 @@ struct FuelStopDraftTests {
   @Test func acceptsRegionalDecimalsAndRejectsInvalidInput() {
     let presenter = FuelStopPresenter(locale: Locale(identifier: "de_DE"), currencyCode: "EUR")
     var draft = FuelStopDraft(stop: nil, presenter: presenter)
-    draft.quantity = "25,5"
-    draft.price = "1,739"
+    draft.photoFields.quantity = "25,5"
+    draft.photoFields.price = "1,739"
     #expect(draft.isValid(using: presenter))
 
     draft.odometer = "-1"
     #expect(!draft.isValid(using: presenter))
     draft.odometer = ""
-    draft.latitude = "53,1"
+    draft.photoFields.latitude = "53,1"
     #expect(!draft.isValid(using: presenter))
-    draft.longitude = "-6,2"
+    draft.photoFields.longitude = "-6,2"
     #expect(draft.isValid(using: presenter))
-    draft.price = "0"
+    draft.photoFields.price = "0"
     #expect(!draft.isValid(using: presenter))
   }
 
