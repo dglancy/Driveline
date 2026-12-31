@@ -15,13 +15,13 @@ nonisolated enum PumpPhotoIntelligence {
     @Guide(description: "Fuel quantity as a decimal string with a period and no grouping separators, if clearly visible.")
     let quantity: String?
 
-    @Guide(description: "Volume unit printed for the quantity: L for litres or gal for US gallons. Omit if unclear.")
+    @Guide(description: "Volume unit printed for the quantity: L for litres, gal for US gallons, or UK gal for imperial gallons. Omit if unclear.")
     let quantityUnit: String?
 
     @Guide(description: "Price per unit as printed for this sale. Use a period for the decimal separator. Do not convert cents or pence.")
     let unitPrice: String?
 
-    @Guide(description: "Volume unit printed for the unit price: L for litres or gal for US gallons. Omit if unclear.")
+    @Guide(description: "Volume unit printed for the unit price: L for litres, gal for US gallons, or UK gal for imperial gallons. Omit if unclear.")
     let priceUnit: String?
 
     @Guide(description: "Total sale in major currency units as a decimal string, if clearly visible.")
@@ -40,7 +40,7 @@ nonisolated enum PumpPhotoIntelligence {
       switch priceCurrency {
       case "EUR cents": currencyCode = "EUR"
       case "GBP pence": currencyCode = "GBP"
-      case "ambiguous": return nil
+      case "ambiguous": currencyCode = nil
       default: currencyCode = Locale.Currency.isoCurrencies.first { $0.identifier == priceCurrency }?.identifier
       }
       let isMinorCurrency = ["EUR cents", "GBP pence", "minor"].contains(priceCurrency ?? "")
@@ -54,7 +54,16 @@ nonisolated enum PumpPhotoIntelligence {
       let total = Self.positiveDecimal(saleTotal)
       guard saleTotal == nil || total != nil else { return nil }
       let totalHasDecimal = saleTotal?.contains(where: { $0 == "." || $0 == "," }) == true
-      return reading.reconcilingSale(total, totalHasDecimal: totalHasDecimal)
+      var result = reading.reconcilingSale(total, totalHasDecimal: totalHasDecimal) ?? reading
+      result.observedTotal = total
+      result.observedQuantity = self.quantity
+      result.observedUnitPrice = self.unitPrice
+      result.observedCurrency = priceCurrency
+      result.source = "foundationModels"
+      result.needsReview = priceCurrency == "ambiguous" || reading.quantityUnit == nil || reading.priceUnit == nil
+        || result.quantity != reading.quantity || result.unitPrice != reading.unitPrice
+        || total.map { !reading.matchesSaleTotal($0) } == true
+      return result
     }
 
     private static func positiveDecimal(_ text: String?) -> Decimal? {
@@ -65,7 +74,9 @@ nonisolated enum PumpPhotoIntelligence {
     }
   }
 
-  static func extract(from image: CGImage, metadata: PumpPhotoMetadata) async -> PumpReading? {
+  static func extract(
+    from image: CGImage, metadata: PumpPhotoMetadata, recognizedLines: [String] = []
+  ) async -> PumpReading? {
     guard !Task.isCancelled, SystemLanguageModel.default.isAvailable else { return nil }
     let session = LanguageModelSession()
     let response = try? await session.respond(generating: Extraction.self) {
@@ -77,6 +88,9 @@ nonisolated enum PumpPhotoIntelligence {
       """
       if let location = locationContext(for: metadata) {
         location
+      }
+      if !recognizedLines.isEmpty {
+        "Vision OCR observations, to cross-check against the display: \(recognizedLines.joined(separator: " | "))"
       }
       Attachment(image)
     }

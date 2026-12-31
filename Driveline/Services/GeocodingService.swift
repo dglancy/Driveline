@@ -52,6 +52,17 @@ final class GeocodingService: GeocodingServiceProtocol, Sendable {
     return Self.composePlaceName(from: components)
   }
 
+  func currencyCode(at location: CLLocation) async -> String? {
+    guard let request = MKReverseGeocodingRequest(location: location),
+          let item = try? await request.mapItems.first,
+          let region = item.addressRepresentations?.region else { return nil }
+    return Self.currencyCode(for: region)
+  }
+
+  nonisolated static func currencyCode(for region: Locale.Region) -> String? {
+    Locale(identifier: "und_\(region.identifier)").currency?.identifier
+  }
+
   // MARK: - Helpers
 
   nonisolated static func composePlaceName(from components: PlaceNameComponents) -> String? {

@@ -6,6 +6,7 @@
 //
 
 import MapKit
+import SwiftData
 import SwiftUI
 import WeatherKit
 
@@ -14,6 +15,7 @@ struct FuelStopDetailView: View {
   // MARK: - Properties
 
   let stop: FuelStop
+  @Environment(\.modelContext) private var modelContext
   @Environment(\.locale) private var locale
   @State private var showingPhoto = false
   @State private var showingEditor = false
@@ -43,6 +45,7 @@ struct FuelStopDetailView: View {
       guard hasWeather else { return }
       weatherAttribution = try? await WeatherService.shared.attribution
     }
+    .task { await FuelPhotoImporter.fillConversion(for: stop.persistentModelID, in: modelContext) }
     .navigationTitle("Fuel Stop")
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
@@ -71,8 +74,14 @@ struct FuelStopDetailView: View {
         FuelStopDetailRow(field: .pricePerUnit, value: Text(presenter.price(stop.pricePerLitre)))
         FuelStopDetailRow(
           field: .totalCost,
-          value: Text(presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
+          value: Text(stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
         )
+        if let rate = stop.fuelRate, rate.base != rate.quote, let total = stop.convertedTotal {
+          LabeledContent("Home Total", value: presenter.money(total, code: rate.quote))
+          LabeledContent("Rate Date", value: presenter.rateDate(rate.date))
+        } else if let home = stop.homeCurrencyCode, home != stop.currencyCode, stop.fuelRate == nil {
+          Text("Exchange Rate Unavailable").foregroundStyle(.secondary)
+        }
         if let odometer = presenter.odometer(stop.odometerMetres) {
           FuelStopDetailRow(field: .odometer, value: Text(odometer))
         }

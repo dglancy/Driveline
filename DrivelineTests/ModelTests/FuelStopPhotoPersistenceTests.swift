@@ -30,6 +30,31 @@ struct FuelStopPhotoPersistenceTests {
     #expect(stop.pumpPhoto == nil)
     #expect(stop.photoImportID == nil)
     #expect(stop.octane == nil)
+    #expect(stop.exactQuantityLitres == nil)
+    #expect(stop.fuelRate == nil)
+    #expect(stop.convertedTotal == nil)
+  }
+
+  @Test func persistsFuelConversionAlongsideExactLocalAmounts() throws {
+    let schema = Schema([FuelStop.self])
+    let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+    let container = try ModelContainer(for: schema, configurations: [configuration])
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "SEK")
+    stop.homeCurrencyCode = "EUR"
+    stop.exactQuantityLitres = Decimal(4_625) / 100
+    stop.localTotal = Decimal(7_857_875) / 10_000
+    stop.fuelRate = FuelRate(base: "SEK", quote: "EUR", rate: Decimal(88) / 1_000, date: "2026-12-29", source: .manual)
+    stop.convertedTotal = stop.localTotal.flatMap { total in stop.fuelRate.map { total * $0.rate } }
+    container.mainContext.insert(stop)
+    try #require(container.mainContext.saveChanges("save conversion test stop"))
+
+    let reader = ModelContext(container)
+    let persisted = try #require(reader.fetch(FetchDescriptor<FuelStop>()).first)
+    #expect(persisted.fuelRate?.source == .manual)
+    #expect(persisted.fuelRate?.date == "2026-12-29")
+    #expect(persisted.localTotal == stop.localTotal)
+    #expect(persisted.convertedTotal == stop.convertedTotal)
+    #expect(persisted.modelContext === reader)
   }
 
   @Test func failedSaveKeepsInboxEntryForRetry() throws {

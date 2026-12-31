@@ -19,6 +19,10 @@ nonisolated struct FuelPhotoImport: Codable, Sendable {
   var fuelKindRawValue: String?
   var octaneRawValue: String?
   var odometerMetres: Double?
+  var exactQuantityLitres: Decimal?
+  var localTotal: Decimal?
+  var reading: PumpReading?
+  var needsCurrencyDetection: Bool?
 }
 
 nonisolated struct FuelPhotoInbox {

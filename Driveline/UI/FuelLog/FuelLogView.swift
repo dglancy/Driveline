@@ -21,6 +21,8 @@ struct FuelLogView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
   @Query(sort: \FuelStop.recordedAt, order: .reverse) private var stops: [FuelStop]
+  @AppStorage(UserPreferences.homeCurrencyKey) private var homeCurrency = UserPreferences.defaultHomeCurrency
+  @State private var showingCurrencies = false
   @State private var showingEditor = false
 
   // MARK: - Body
@@ -35,7 +37,7 @@ struct FuelLogView: View {
           placeName: stop.placeName,
           date: presenter.date(stop.recordedAt),
           quantity: presenter.quantity(stop.quantityLitres),
-          totalCost: presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre)
+          totalCost: stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre)
         )
       }
     }
@@ -43,10 +45,21 @@ struct FuelLogView: View {
       if stops.isEmpty { ContentUnavailableView("No Fuel Stops", systemImage: "fuelpump") }
     }
     .navigationTitle("Fuel Log")
+    .task(id: homeCurrency) {
+      await FuelExchangeRates.shared.prefetch(home: homeCurrency, localCurrencies: Set(stops.map(\.currencyCode)))
+    }
     .toolbar {
       ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
       ToolbarItem(placement: .primaryAction) {
+        Button("Home Currency", systemImage: "gearshape") { showingCurrencies = true }
         Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
+      }
+    }
+    .sheet(isPresented: $showingCurrencies) {
+      NavigationStack {
+        Form { FuelCurrencyPicker(title: "Home Currency", currency: $homeCurrency) }
+          .navigationTitle("Home Currency")
+          .toolbar { Button("Done") { showingCurrencies = false } }
       }
     }
     .sheet(isPresented: $showingEditor) {

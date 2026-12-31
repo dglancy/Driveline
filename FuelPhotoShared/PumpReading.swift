@@ -7,13 +7,18 @@
 
 import Foundation
 
-nonisolated struct PumpReading: Sendable {
-  enum Volume: String {
+nonisolated struct PumpReading: Codable, Sendable {
+  enum Volume: String, Codable, Sendable {
     case litres = "L"
     case gallons = "gal"
+    case imperialGallons = "UK gal"
 
-    var litresPerUnit: Double {
-      self == .litres ? 1 : Measurement(value: 1, unit: UnitVolume.gallons).converted(to: .liters).value
+    var decimalLitres: Decimal {
+      switch self {
+      case .litres: 1
+      case .gallons: Decimal(378_541_178) / 100_000_000
+      case .imperialGallons: Decimal(454_609) / 100_000
+      }
     }
   }
 
@@ -22,14 +27,17 @@ nonisolated struct PumpReading: Sendable {
   let quantityUnit: Volume?
   let priceUnit: Volume?
   let currencyCode: String?
+  var observedTotal: Decimal?
+  var observedQuantity: String?
+  var observedUnitPrice: String?
+  var observedCurrency: String?
+  var source: String?
+  var needsReview: Bool?
 
-  func converted(litresPerUnit: Double) -> (quantity: Double, price: Decimal) {
-    let quantityFactor = (quantityUnit ?? priceUnit)?.litresPerUnit ?? litresPerUnit
-    let priceFactor = (priceUnit ?? quantityUnit)?.litresPerUnit ?? litresPerUnit
-    return (
-      NSDecimalNumber(decimal: quantity).doubleValue * quantityFactor / litresPerUnit,
-      unitPrice * Decimal(litresPerUnit) / Decimal(priceFactor)
-    )
+  func decimalAmounts(litresPerUnit: Decimal) -> (quantity: Decimal, price: Decimal) {
+    let quantityFactor = (quantityUnit ?? priceUnit)?.decimalLitres ?? litresPerUnit
+    let priceFactor = (priceUnit ?? quantityUnit)?.decimalLitres ?? litresPerUnit
+    return (quantity * (quantityFactor / litresPerUnit), unitPrice * (litresPerUnit / priceFactor))
   }
 
   func matchesSaleTotal(_ total: Decimal) -> Bool {
@@ -46,7 +54,7 @@ nonisolated struct PumpReading: Sendable {
 
     let usualMaximumTotal = 165 * currencyScale
     let plausiblePricePerLitre = (currencyScale / 2)...(currencyScale * 365 / 100)
-    let priceFactor = Decimal((priceUnit ?? quantityUnit)?.litresPerUnit ?? 1)
+    let priceFactor = (priceUnit ?? quantityUnit)?.decimalLitres ?? 1
     let prices = [unitPrice, unitPrice / 10, unitPrice * 10, unitPrice / 100, unitPrice / 1_000]
     guard let price = prices.first(where: {
       plausiblePricePerLitre.contains($0 / priceFactor)
@@ -77,8 +85,8 @@ nonisolated struct PumpReading: Sendable {
   }
 
   private var calculatedTotal: Decimal {
-    let quantityFactor = (quantityUnit ?? priceUnit)?.litresPerUnit ?? 1
-    let priceFactor = (priceUnit ?? quantityUnit)?.litresPerUnit ?? 1
-    return quantity * unitPrice * Decimal(quantityFactor / priceFactor)
+    let quantityFactor = (quantityUnit ?? priceUnit)?.decimalLitres ?? 1
+    let priceFactor = (priceUnit ?? quantityUnit)?.decimalLitres ?? 1
+    return quantity * unitPrice * quantityFactor / priceFactor
   }
 }
