@@ -102,6 +102,9 @@ struct HomeView: View {
       detail
     }
       .navigationSplitViewStyle(.balanced)
+      .onChange(of: selectedDrive?.id) { previousID, currentID in
+        if previousID != nil && currentID == nil { closeSelectedDrive() }
+      }
       .onChange(of: columnVisibility, initial: false, updateSidebarVisibilityPreference)
       .onContinueUserActivity(CSSearchableItemActionType, perform: handleSpotlightActivity)
       .modifier(RecordingScreenModifier())
