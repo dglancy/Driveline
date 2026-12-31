@@ -8,6 +8,7 @@
 import CoreBluetooth
 import Foundation
 import Observation
+import UIKit
 
 @MainActor
 @Observable
@@ -16,6 +17,8 @@ final class AdapterState: NSObject, OdometerReadingService {
   private(set) var savedAdapter: Device?
   private(set) var isSampling = false
   private var pendingReconnect: Device?
+  @ObservationIgnored private var endpointSampleID: UUID?
+  @ObservationIgnored private var endpointBackgroundTask = UIBackgroundTaskIdentifier.invalid
 
   var hasSavedAdapter: Bool { savedAdapter != nil }
 
@@ -164,41 +167,6 @@ final class AdapterState: NSObject, OdometerReadingService {
     preferences.setOdometerAdapter(nil)
   }
 
-  func sampleOdometerMetres() async -> Double? {
-    guard !Task.isCancelled, !isSampling, let savedAdapter,
-          CBCentralManager.authorization == .allowedAlways else { return nil }
-    isSampling = true
-    defer {
-      disconnect()
-      isSampling = false
-    }
-
-    if peripheral?.identifier != savedAdapter.id { disconnect() }
-    let deadline = ContinuousClock.now + .seconds(10)
-    var requestedConnection = false
-    if phase == .failed { phase = .disconnected }
-    while ContinuousClock.now < deadline, !Task.isCancelled {
-      if phase == .ready, peripheral?.identifier == savedAdapter.id {
-        do {
-          let reply = try await send(ELMReply.PID.odometer.command)
-          guard !Task.isCancelled,
-                case .value(let tenths) = ELMReply.decode(reply, pid: .odometer) else { return nil }
-          return Double(tenths) * 100
-        } catch {
-          return nil
-        }
-      }
-      if phase == .failed { break }
-      if peripheral == nil, !scanning, !requestedConnection {
-        requestedConnection = true
-        reconnectSavedAdapter()
-      }
-      if central != nil && bluetooth == .poweredOff { break }
-      try? await Task.sleep(for: .milliseconds(100))
-    }
-    return nil
-  }
-
   func disconnect() {
     pendingReconnect = nil
     stopScan()
@@ -246,7 +214,8 @@ final class AdapterState: NSObject, OdometerReadingService {
   private enum SessionError: Error { case interrupted }
 
   private func send(_ command: String) async throws -> String {
-    guard let peripheral, let tx, pending == nil, phase == .initializing || phase == .reading || isSampling else {
+    guard let peripheral, let tx, pending == nil,
+          phase == .initializing || phase == .reading || (isSampling && phase == .ready) else {
       throw SessionError.interrupted
     }
     return try await withCheckedThrowingContinuation { continuation in
@@ -340,6 +309,92 @@ final class AdapterState: NSObject, OdometerReadingService {
 
   private func record(_ line: String) {
     log += line + "\n"
+  }
+}
+
+// MARK: - Automatic endpoint reads
+
+extension AdapterState {
+  func sampleOdometerMetres() async -> Double? {
+    guard !Task.isCancelled, !isSampling, let savedAdapter,
+          CBCentralManager.authorization == .allowedAlways else { return nil }
+    let sampleID = UUID()
+    endpointSampleID = sampleID
+    isSampling = true
+    endpointBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Read route odometer") { [weak self] in
+      self?.stopEndpointSample(sampleID, reason: "Background time expired")
+    }
+    defer {
+      stopEndpointSample(sampleID)
+      isSampling = false
+    }
+
+    if peripheral?.identifier != savedAdapter.id { disconnect() }
+    return await withTaskCancellationHandler {
+      await OdometerEndpointRetry.sample(
+        isConnected: { self.isReady(for: savedAdapter.id) },
+        connect: { await self.connectForEndpoint(savedAdapter.id, sampleID: sampleID, attempt: $0) },
+        read: { await self.readEndpoint(attempt: $0) },
+        canContinue: { self.canSampleEndpoint(sampleID) }
+      )
+    } onCancel: { [weak self] in
+      Task { @MainActor in
+        self?.stopEndpointSample(sampleID, reason: "Cancelled")
+      }
+    }
+  }
+
+  private func canSampleEndpoint(_ sampleID: UUID) -> Bool {
+    guard endpointSampleID == sampleID, CBCentralManager.authorization == .allowedAlways else { return false }
+    return bluetooth != .poweredOff && bluetooth != .unauthorized && bluetooth != .unsupported
+  }
+
+  private func isReady(for adapterID: UUID) -> Bool {
+    phase == .ready && peripheral?.identifier == adapterID && operation == nil
+  }
+
+  private func connectForEndpoint(_ adapterID: UUID, sampleID: UUID, attempt: Int) async -> Bool {
+    record("Endpoint BLE attempt \(attempt)/\(OdometerEndpointRetry.maximumAttempts)")
+    let deadline = ContinuousClock.now + .seconds(attempt == 1 ? 10 : 5)
+    var requestedConnection = pendingReconnect != nil || (peripheral?.identifier == adapterID && phase != .disconnecting)
+
+    while ContinuousClock.now < deadline, !Task.isCancelled, canSampleEndpoint(sampleID) {
+      if isReady(for: adapterID) { return true }
+      if requestedConnection && phase == .failed { break }
+      if !requestedConnection, peripheral == nil, !scanning {
+        reconnectSavedAdapter()
+        requestedConnection = true
+      }
+      try? await Task.sleep(for: .milliseconds(100))
+    }
+
+    record("Endpoint BLE attempt \(attempt) did not connect")
+    disconnect()
+    return false
+  }
+
+  private func readEndpoint(attempt: Int) async -> Double? {
+    record("Endpoint odometer attempt \(attempt)/\(OdometerEndpointRetry.maximumAttempts)")
+    do {
+      let raw = try await send(ELMReply.PID.odometer.command)
+      let reply = ELMReply.decode(raw, pid: .odometer)
+      record("Endpoint ECU 01A6 \(reply)")
+      if case .value(let tenths) = reply { return Double(tenths) * 100 }
+    } catch {
+      record("Endpoint odometer attempt \(attempt) interrupted")
+    }
+    return nil
+  }
+
+  private func stopEndpointSample(_ sampleID: UUID, reason: String? = nil) {
+    guard endpointSampleID == sampleID else { return }
+    endpointSampleID = nil
+    if let reason { record("Endpoint odometer stopped: \(reason)") }
+    disconnect()
+    if endpointBackgroundTask != .invalid {
+      UIApplication.shared.endBackgroundTask(endpointBackgroundTask)
+      endpointBackgroundTask = .invalid
+    }
   }
 }
 
