@@ -45,10 +45,13 @@ nonisolated enum PumpPhotoScanner {
       recognized = []
     }
     try Task.checkCancellation()
-    let rows = PumpReading.rows(from: recognized.compactMap { observation in
+    let fragments: [PumpReading.Fragment] = recognized.compactMap { observation in
       guard let candidate = observation.topCandidates(1).first, candidate.confidence >= 0.4 else { return nil }
-      return PumpReading.Fragment(text: candidate.string, bounds: observation.boundingBox)
-    })
+      let bounds = observation.boundingBox.applying(
+        CGAffineTransform(scaleX: CGFloat(image.width), y: CGFloat(image.height))
+      )
+      return PumpReading.Fragment(text: candidate.string, bounds: bounds)
+    }
 
     let output = NSMutableData()
     guard let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil) else {
@@ -56,6 +59,6 @@ nonisolated enum PumpPhotoScanner {
     }
     CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
     guard CGImageDestinationFinalize(destination) else { throw CocoaError(.fileWriteUnknown) }
-    return PumpPhotoScan(image: output as Data, reading: PumpReading(rows: rows), metadata: metadata)
+    return PumpPhotoScan(image: output as Data, reading: PumpReading(fragments: fragments), metadata: metadata)
   }
 }

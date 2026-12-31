@@ -32,6 +32,11 @@ struct PumpPhotoTests {
     let partial = PumpReading(rows: ["VOLUME 10 L", "VOLUME 11 L", "2.00 / L"]).converted(litresPerUnit: 1)
     #expect(partial.quantity == nil)
     #expect(partial.price == 2)
+
+    let verified = PumpReading(rows: ["TOTAL 20,00", "VOLUME 10 L", "VOLUME 11 L", "2,00 / L"])
+      .converted(litresPerUnit: 1)
+    #expect(verified.quantity == 10)
+    #expect(verified.price == 2)
   }
 
   @Test func associatesStandaloneReadingsWithLabelsAboveOrBelow() {
@@ -51,14 +56,53 @@ struct PumpPhotoTests {
     #expect(values.price == Decimal(string: "1.379"))
   }
 
+  @Test func favorsProminentPriceBesideQuantityOverOtherGrades() {
+    let values = PumpReading(fragments: [
+      .init(text: "VOLUMEN 42,15 L", bounds: CGRect(x: 0.1, y: 0.65, width: 0.22, height: 0.08)),
+      .init(text: "1,780 €/L", bounds: CGRect(x: 0.43, y: 0.65, width: 0.18, height: 0.07)),
+      .init(text: "1,659 €/L", bounds: CGRect(x: 0.1, y: 0.2, width: 0.12, height: 0.03)),
+      .init(text: "1,889 €/L", bounds: CGRect(x: 0.3, y: 0.2, width: 0.12, height: 0.03))
+    ]).converted(litresPerUnit: 1)
+    #expect(values.quantity == 42.15)
+    #expect(values.price == Decimal(string: "1.780"))
+  }
+
+  @Test func checksUnlabeledPriceAgainstEuropeanSaleTotal() {
+    let values = PumpReading(rows: [
+      "IMPORTO € 75,03", "QUANTITÀ 42,15 L", "1,780", "1,659 €/L", "1,889 €/L"
+    ]).converted(litresPerUnit: 1)
+    #expect(values.quantity == 42.15)
+    #expect(values.price == Decimal(string: "1.780"))
+  }
+
+  @Test func readsProminentUnlabeledPriceNextToLitres() {
+    let values = PumpReading(fragments: [
+      .init(text: "42,15 ℓ", bounds: CGRect(x: 0.1, y: 0.65, width: 0.22, height: 0.08)),
+      .init(text: "1,780", bounds: CGRect(x: 0.43, y: 0.65, width: 0.18, height: 0.07)),
+      .init(text: "1,659 €/L", bounds: CGRect(x: 0.1, y: 0.2, width: 0.12, height: 0.03))
+    ]).converted(litresPerUnit: 1)
+    #expect(values.quantity == 42.15)
+    #expect(values.price == Decimal(string: "1.780"))
+  }
+
+  @Test func leavesPriceBlankWhenNearbyGradesAreEquallyProminent() {
+    let values = PumpReading(fragments: [
+      .init(text: "40,00 L", bounds: CGRect(x: 0.1, y: 0.65, width: 0.15, height: 0.06)),
+      .init(text: "1,780 €/L", bounds: CGRect(x: 0.28, y: 0.65, width: 0.15, height: 0.06)),
+      .init(text: "1,889 €/L", bounds: CGRect(x: 0.46, y: 0.65, width: 0.15, height: 0.06))
+    ]).converted(litresPerUnit: 1)
+    #expect(values.quantity == 40)
+    #expect(values.price == nil)
+  }
+
   @Test func scanReadsPumpFixtureAndStripsLocationFromAttachment() async throws {
     let size = CGSize(width: 1200, height: 600)
     let image = UIGraphicsImageRenderer(size: size).image { context in
       UIColor.white.setFill()
       context.fill(CGRect(origin: .zero, size: size))
-      for (index, line) in ["TOTAL 64.00", "VOLUME 40.00 L", "UNIT PRICE 1.60 / L"].enumerated() {
-        (line as NSString).draw(at: CGPoint(x: 60, y: 60 + index * 160), withAttributes: [
-          .font: UIFont.monospacedSystemFont(ofSize: 64, weight: .bold),
+      for (index, line) in ["IMPORTO 64,00", "QUANTITÀ 40,00 L", "1,600 €/L", "1,719 €/L    1,899 €/L"].enumerated() {
+        (line as NSString).draw(at: CGPoint(x: 60, y: 25 + index * 140), withAttributes: [
+          .font: UIFont.monospacedSystemFont(ofSize: index == 3 ? 32 : 64, weight: .bold),
           .foregroundColor: UIColor.black
         ])
       }
