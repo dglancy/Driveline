@@ -21,6 +21,22 @@ struct UserPreferencesTests {
     return UserPreferences(defaults: defaults)
   }
 
+  @Test func savesAndRemovesOdometerAdapter() throws {
+    let suiteName = "com.targatrips.Driveline.test-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    let adapter = AdapterState.Device(id: UUID(), name: "vLinker MC-IOS")
+    let preferences = UserPreferences(defaults: defaults)
+
+    preferences.setOdometerAdapter(adapter)
+    let restored = try #require(UserPreferences(defaults: defaults).odometerAdapter)
+    #expect(restored.id == adapter.id)
+    #expect(restored.name == adapter.name)
+
+    preferences.setOdometerAdapter(nil)
+    #expect(UserPreferences(defaults: defaults).odometerAdapter == nil)
+  }
+
   @Test func binRetentionDefaultsToThirtyDays() {
     #expect(makePreferences().binRetention == .thirtyDays)
   }

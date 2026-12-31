@@ -15,6 +15,45 @@ import Testing
 @MainActor
 final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
+  // MARK: - Odometer
+
+  @Test
+  func recordsOdometerOnlyAtDriveEndpoints() async throws {
+    let odometer = TestOdometer(readings: [54_292_400, 54_294_100])
+    let (service, locationService, _) = await makeServices(odometerService: odometer)
+    service.startDrive()
+    let route = try #require(service.drive)
+    for _ in 0..<100 where route.startOdometerMetres == nil {
+      await Task.yield()
+    }
+    #expect(route.startOdometerMetres == 54_292_400)
+    locationService.locationPublisher.send(CLLocation(latitude: 53.37, longitude: -6.37))
+    #expect(odometer.readCount == 1)
+
+    #expect(await service.finishDrive())
+    #expect(route.endOdometerMetres == 54_294_100)
+    #expect(odometer.readCount == 2)
+
+    service.startWalk()
+    let walk = try #require(service.drive)
+    #expect(await service.finishWalk())
+    #expect(walk.startOdometerMetres == nil)
+    #expect(walk.endOdometerMetres == nil)
+    #expect(odometer.readCount == 2)
+  }
+
+  @Test
+  func leavesOdometerEmptyWhenAdapterDoesNotReply() async throws {
+    let odometer = TestOdometer(readings: [nil])
+    let (service, _, _) = await makeServices(odometerService: odometer)
+    service.startDrive()
+    let route = try #require(service.drive)
+    #expect(await service.finishDrive())
+    #expect(route.status == .finished)
+    #expect(route.startOdometerMetres == nil)
+    #expect(route.endOdometerMetres == nil)
+  }
+
   // MARK: - startDrive
 
   @Test
@@ -752,7 +791,8 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
     spotlightIndexingService: SpotlightIndexingService? = nil,
     classifierService: (any DriveClassifierServiceProtocol)? = nil,
     automaticMergeCoordinator: AutomaticRouteMergeCoordinator? = nil,
-    userPreferences: UserPreferences? = nil
+    userPreferences: UserPreferences? = nil,
+    odometerService: (any OdometerReadingService)? = nil
   ) async -> (RouteRecordingService, LocationService, any LocationDataRecorderServiceProtocol) {
     let mockGeo = geocodingService ?? MockGeocodingService()
     let mockWeather = weatherService ?? MockWeatherFetchService()
@@ -773,7 +813,8 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
       spotlightIndexingService: spotlightIndexingService,
       categoryPredictionSweepService: categoryPredictionSweepService,
       automaticMergeCoordinator: automaticMergeCoordinator,
-      userPreferences: userPreferences ?? UserPreferences()
+      userPreferences: userPreferences ?? UserPreferences(),
+      odometerService: odometerService
     )
     return (service, locationService, recorder)
   }
@@ -825,5 +866,22 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
       await Task.yield()
     }
     return try ModelContext(container!).fetchCount(FetchDescriptor<Drive>())
+  }
+}
+
+@MainActor
+private final class TestOdometer: OdometerReadingService {
+  let hasSavedAdapter = true
+  private(set) var readCount = 0
+  private var readings: [Double?]
+
+  init(readings: [Double?]) {
+    self.readings = readings
+  }
+
+  func sampleOdometerMetres() async -> Double? {
+    guard !Task.isCancelled else { return nil }
+    readCount += 1
+    return readings.isEmpty ? nil : readings.removeFirst()
   }
 }

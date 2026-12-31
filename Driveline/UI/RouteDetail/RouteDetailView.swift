@@ -61,6 +61,16 @@ struct RouteDetailView: View {
               driveHeader(presenter: presenter)
               statTiles
               endpointsCard(presenter: presenter)
+              if presenter.startOdometer != nil || presenter.endOdometer != nil {
+                GroupBox("Odometer") {
+                  if let start = presenter.startOdometer {
+                    LabeledContent("Departure", value: start)
+                  }
+                  if let end = presenter.endOdometer {
+                    LabeledContent("Arrival", value: end)
+                  }
+                }
+              }
               RouteDetailWeatherCard(presenter: presenter) { routeState.loadWeatherAttribution() }
               RouteDetailMetadataCard(presenter: presenter, maxSpeedMPS: routeState.maxSpeedMetresPerSecond, positionCount: routeState.positionCount)
               shareDriveButton

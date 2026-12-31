@@ -40,6 +40,7 @@ struct HomeView: View {
   @State private var selectedDriveIDs: Set<UUID> = []
   @State private var mergeSelection: MergeSelection?
   @State private var showingBin = false
+  @State private var showingOdometer = false
   @State private var showingLocationPrimer: Bool = false
   @State private var showingAutomationSetup: Bool = false
   @State private var hasSeenAutomationSetup: Bool = UserPreferences().hasSeenAutomationSetup
@@ -92,6 +93,7 @@ struct HomeView: View {
             onEnterSelectMode: enterSelectMode,
             onOpenSettings: openSettings,
             onOpenBin: { showingBin = true },
+            onOpenOdometer: { showingOdometer = true },
             onRecord: attemptManualRecord
           )
         }
@@ -118,6 +120,7 @@ struct HomeView: View {
       ))
       .sheet(item: $mergeSelection, content: mergeSheet)
       .sheet(isPresented: $showingBin) { RouteBinView() }
+      .sheet(isPresented: $showingOdometer) { OdometerView() }
   }
 
   // MARK: - Private Views
@@ -428,6 +431,7 @@ private struct HomeToolbar: ToolbarContent {
   let onEnterSelectMode: () -> Void
   let onOpenSettings: () -> Void
   let onOpenBin: () -> Void
+  let onOpenOdometer: () -> Void
   let onRecord: (Bool) -> Void
 
   // MARK: - Body
@@ -464,6 +468,8 @@ private struct HomeToolbar: ToolbarContent {
           .disabled(isSectionsEmpty)
 
           Button("Bin", systemImage: "trash", action: onOpenBin)
+
+          Button("OBD-II Odometer", systemImage: "gauge.with.dots.needle.50percent", action: onOpenOdometer)
 
           Button(
             String(localized: "Settings", comment: "Menu item to open settings"),
@@ -567,6 +573,7 @@ private struct AutomationSetupModifier: ViewModifier {
   return HomeView(isOnboardingPresented: false)
     .modelContainer(container)
     .environment(driveService)
+    .environment(AdapterState())
     .environment(locationService)
     .environment(SpotlightIndexingService())
     .environment(RouteBinService(modelContainer: container, spotlight: SpotlightIndexingService()))

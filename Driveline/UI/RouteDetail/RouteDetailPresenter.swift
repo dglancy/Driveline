@@ -26,6 +26,13 @@ struct RouteDetailPresenter {
   var dateString: String { drive.startedAt.longDateString() }
   var startPlace: String? { drive.startPlaceName }
   var endPlace: String? { drive.endPlaceName }
+  var startOdometer: String? { formattedOdometer(drive.startOdometerMetres) }
+  var endOdometer: String? { formattedOdometer(drive.endOdometerMetres) }
+
+  private func formattedOdometer(_ metres: Double?) -> String? {
+    metres.map { Measurement(value: $0, unit: UnitLength.meters).localizedDistanceString() }
+  }
+
   var departureTime: String { drive.startedAt.clockString() }
   var arrivalTime: String? { drive.endedAt?.clockString() }
   static var shareImageLabel: String {

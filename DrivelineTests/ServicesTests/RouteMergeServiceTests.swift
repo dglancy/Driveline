@@ -96,6 +96,10 @@ final class RouteMergeServiceTests: SwiftDataBaseTestCase {
     let (first, second) = try makeDrivePair(firstEndedAt: latestEnd)
     first.endPlaceName = "Destination"
     second.endPlaceName = "Shorter drive"
+    first.startOdometerMetres = 54_292_400
+    first.endOdometerMetres = 54_294_100
+    second.startOdometerMetres = 54_293_000
+    second.endOdometerMetres = 54_293_600
     try context!.save()
 
     let result = await makeService().merge(
@@ -109,6 +113,8 @@ final class RouteMergeServiceTests: SwiftDataBaseTestCase {
     let merged = try #require(fetchedDrive)
     #expect(merged.endedAt == latestEnd)
     #expect(merged.endPlaceName == "Destination")
+    #expect(merged.startOdometerMetres == 54_292_400)
+    #expect(merged.endOdometerMetres == 54_294_100)
   }
 
   // MARK: - merge status

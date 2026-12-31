@@ -24,6 +24,7 @@ struct Driveline: App {
   @State private var isOnboardingPresented: Bool
   @Environment(\.scenePhase) private var scenePhase
 
+  private let adapterState: AdapterState
   private let driveBinService: RouteBinService
   private let modelContainer: ModelContainer
 
@@ -40,6 +41,7 @@ struct Driveline: App {
     let isOnboardingPresented = (!Driveline.isUITesting() || Driveline.isOnboardingTesting())
       && !UserPreferences().hasSeenWelcome
     self.modelContainer = env.modelContainer
+    self.adapterState = env.adapterState
     self.driveBinService = env.driveBinService
     _isOnboardingPresented = State(initialValue: isOnboardingPresented)
     _locationService = State(initialValue: env.locationService)
@@ -61,6 +63,7 @@ struct Driveline: App {
       HomeView(isOnboardingPresented: isOnboardingPresented)
         .environment(locationService)
         .environment(driveService)
+        .environment(adapterState)
         .environment(spotlightIndexingService)
         .environment(driveBinService)
         .sheet(isPresented: $isOnboardingPresented) {

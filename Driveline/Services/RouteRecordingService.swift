@@ -21,6 +21,10 @@ final class RouteRecordingService {
 
   var isRecording: Bool { drive?.status == .recording }
 
+  private(set) var isFinishing = false
+  @ObservationIgnored private let odometerService: (any OdometerReadingService)?
+  @ObservationIgnored private var startOdometerTask: Task<Void, Never>?
+
   @ObservationIgnored private let modelContext: ModelContext
   @ObservationIgnored private let locationService: LocationService
   @ObservationIgnored private let locationDataRecorder: any LocationDataRecorderServiceProtocol
@@ -51,6 +55,7 @@ final class RouteRecordingService {
        categoryPredictionSweepService: CategoryPredictionSweepService? = nil,
        automaticMergeCoordinator: AutomaticRouteMergeCoordinator? = nil,
        userPreferences: UserPreferences = UserPreferences(),
+       odometerService: (any OdometerReadingService)? = nil,
        initialRoute: Route? = nil) {
     self.modelContext = modelContext
     self.locationService = locationService
@@ -68,6 +73,7 @@ final class RouteRecordingService {
       userPreferences: userPreferences
     )
     self.userPreferences = userPreferences
+    self.odometerService = odometerService
     self.drive = initialRoute
 
     #if os(iOS)
@@ -85,7 +91,7 @@ final class RouteRecordingService {
   // MARK: - Actions
 
   func startDrive(trigger: Route.RecordingTrigger = .manual) {
-    guard !isRecording else { return }
+    guard !isRecording, !isFinishing else { return }
     cancelFinishTasks()
 
     if trigger == .automatic && userPreferences.continueDriveIfRecentlyFinished,
@@ -98,24 +104,27 @@ final class RouteRecordingService {
   }
   
   func startWalk() {
-    guard !isRecording else { return }
+    guard !isRecording, !isFinishing else { return }
     cancelFinishTasks()
     createNewDrive(trigger: .manual, category: .walk)
   }
 
   @discardableResult
   func finishDrive() async -> Bool {
-    guard isRecording, drive?.isWalk == false else { return true }
+    guard isRecording, !isFinishing, drive?.isWalk == false else { return true }
     return await finishRecording()
   }
 
   @discardableResult
   func finishWalk() async -> Bool {
-    guard isRecording, drive?.isWalk == true else { return true }
+    guard isRecording, !isFinishing, drive?.isWalk == true else { return true }
     return await finishRecording()
   }
 
   private func finishRecording() async -> Bool {
+    isFinishing = true
+    defer { isFinishing = false }
+    startOdometerTask?.cancel()
     liveActivityCancellable = nil
     startGeocodeCancellable = nil
     startWeatherCancellable = nil
@@ -129,6 +138,14 @@ final class RouteRecordingService {
       finishedDriveDate = drive.startedAt
       locationDataRecorder.stopRecording()
       savedSuccessfully = modelContext.saveChanges("finishing drive")
+      if !drive.isWalk, let odometerService, odometerService.hasSavedAdapter {
+        await startOdometerTask?.value
+        if let metres = await odometerService.sampleOdometerMetres() {
+          drive.endOdometerMetres = metres
+          modelContext.saveChanges("saving arrival odometer")
+        }
+      }
+      startOdometerTask = nil
       fetchEndWeather(for: drive)
       finishTasks.append(Task { await spotlightIndexingService?.indexDrive(drive) })
       if !drive.isWalk {
@@ -168,12 +185,22 @@ final class RouteRecordingService {
     self.drive = drive
     locationDataRecorder.startRecording(with: drive)
     beginTracking(drive)
+    if !drive.isWalk, let odometerService, odometerService.hasSavedAdapter {
+      let routeID = drive.id
+      startOdometerTask = Task { [weak self] in
+        guard !Task.isCancelled, let self, let metres = await odometerService.sampleOdometerMetres(),
+              !Task.isCancelled, self.drive?.id == routeID else { return }
+        self.drive?.startOdometerMetres = metres
+        self.modelContext.saveChanges("saving departure odometer")
+      }
+    }
   }
 
   private func resumeDrive(_ route: Route) {
     route.status = .recording
     route.endedAt = nil
     route.endPlaceName = nil
+    route.endOdometerMetres = nil
     self.drive = route
     modelContext.saveChanges()
     locationDataRecorder.startRecording(with: route)
