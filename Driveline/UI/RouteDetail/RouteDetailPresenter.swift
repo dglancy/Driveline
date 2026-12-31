@@ -109,6 +109,6 @@ struct RouteDetailPresenter {
 
   private func formatTemperature(_ celsius: Double) -> String {
     Measurement(value: celsius, unit: UnitTemperature.celsius)
-      .formatted(.measurement(width: .abbreviated, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
+      .localizedWeatherTemperature()
   }
 }

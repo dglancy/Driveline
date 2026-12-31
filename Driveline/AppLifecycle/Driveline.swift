@@ -24,11 +24,14 @@ struct Driveline: App {
   @State private var isOnboardingPresented: Bool
   @Environment(\.scenePhase) private var scenePhase
 
+  private let fuelLogService: FuelLogService
   private let adapterState: AdapterState
   private let driveBinService: RouteBinService
   private let modelContainer: ModelContainer
 
   // MARK: - Computed Properties
+
+  private var shouldMonitorFuelOdometer: Bool { scenePhase == .active || driveService.isRecording }
 
   private var sweepServices: [any SweepServiceProtocol] {
     [placeNameSweepService, weatherSweepService, categoryPredictionSweepService]
@@ -42,6 +45,9 @@ struct Driveline: App {
       && !UserPreferences().hasSeenWelcome
     self.modelContainer = env.modelContainer
     self.adapterState = env.adapterState
+    self.fuelLogService = FuelLogService(
+      modelContext: env.modelContainer.mainContext, locationService: env.locationService, adapter: env.adapterState
+    )
     self.driveBinService = env.driveBinService
     _isOnboardingPresented = State(initialValue: isOnboardingPresented)
     _locationService = State(initialValue: env.locationService)
@@ -64,6 +70,10 @@ struct Driveline: App {
         .environment(locationService)
         .environment(driveService)
         .environment(adapterState)
+        .environment(fuelLogService)
+        .task(id: shouldMonitorFuelOdometer) {
+          if shouldMonitorFuelOdometer { await fuelLogService.monitorOdometer() }
+        }
         .environment(spotlightIndexingService)
         .environment(driveBinService)
         .sheet(isPresented: $isOnboardingPresented) {

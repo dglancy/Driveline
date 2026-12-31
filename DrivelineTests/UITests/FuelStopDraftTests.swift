@@ -1,0 +1,78 @@
+//
+//  FuelStopDraftTests.swift
+//  Driveline
+//
+//  Created by Damien Glancy on 31/12/2026.
+//
+
+import Foundation
+import Testing
+@testable import Driveline
+
+@MainActor
+struct FuelStopDraftTests {
+
+  @Test func storesRegionalQuantityPriceAndOdometerInCanonicalUnits() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_US"), currencyCode: "USD")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "USD")
+    let original = FuelStopDraft(stop: nil, presenter: presenter)
+    var draft = original
+    draft.quantity = "10"
+    draft.price = "3.199"
+    draft.odometer = "100"
+    #expect(draft.isValid(using: presenter))
+
+    draft.apply(to: stop, original: original, using: presenter)
+    #expect(abs(stop.quantityLitres - 37.8541) < 0.001)
+    #expect(abs((stop.odometerMetres ?? 0) - 160_934.4) < 0.01)
+    #expect(presenter.decimal(stop.pricePerLitre * Decimal(presenter.litresPerUnit)) == "3.199")
+  }
+
+  @Test func acceptsRegionalDecimalsAndRejectsInvalidInput() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "de_DE"), currencyCode: "EUR")
+    var draft = FuelStopDraft(stop: nil, presenter: presenter)
+    draft.quantity = "25,5"
+    draft.price = "1,739"
+    #expect(draft.isValid(using: presenter))
+
+    draft.odometer = "-1"
+    #expect(!draft.isValid(using: presenter))
+    draft.odometer = ""
+    draft.latitude = "53,1"
+    #expect(!draft.isValid(using: presenter))
+    draft.longitude = "-6,2"
+    #expect(draft.isValid(using: presenter))
+    draft.price = "0"
+    #expect(!draft.isValid(using: presenter))
+  }
+
+  @Test(arguments: ["en_IE", "en_US"])
+  func totalCostUsesStoredPriceAndQuantity(localeIdentifier: String) {
+    let locale = Locale(identifier: localeIdentifier)
+    let presenter = FuelStopPresenter(locale: locale, currencyCode: "EUR")
+    let price = Decimal(1_739) / 1_000
+    let expected = (Decimal(46_452) / 1_000).formatted(.currency(code: "EUR").locale(locale))
+    #expect(presenter.totalCost(litres: 26.712, perLitre: price) == expected)
+  }
+
+  @Test func formatsFuelLogQuantityAndTotalCostInLitresAndEuros() {
+    let locale = Locale(identifier: "en_IE")
+    let presenter = FuelStopPresenter(locale: locale, currencyCode: "EUR")
+    let quantity = Measurement(value: 40, unit: UnitVolume.liters)
+    let price = Decimal(1_739) / 1_000
+
+    #expect(presenter.quantity(quantity.value) == quantity.formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(locale)))
+    #expect(presenter.totalCost(litres: quantity.value, perLitre: price) == (Decimal(6_956) / 100).formatted(.currency(code: "EUR").locale(locale)))
+  }
+
+  @Test(arguments: ["en_IE", "en_US"])
+  func weatherTemperatureRoundsAfterConvertingToRegionalUnits(localeIdentifier: String) {
+    let locale = Locale(identifier: localeIdentifier)
+    let presenter = FuelStopPresenter(locale: locale, currencyCode: "EUR")
+    let expected = locale.measurementSystem == .us
+      ? Measurement(value: 51, unit: UnitTemperature.fahrenheit)
+      : Measurement(value: 11, unit: UnitTemperature.celsius)
+    #expect(presenter.temperature(10.6) == expected.formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(locale)))
+    #expect(presenter.temperature(nil) == nil)
+  }
+}

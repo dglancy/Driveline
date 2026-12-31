@@ -28,11 +28,11 @@ struct OdometerEndpointRetryTests {
     #expect(adapter.readAttempts == [1])
   }
 
-  @Test
-  func readsImmediatelyWhenConnectionIsAlreadyReady() async {
+  @Test(arguments: [OdometerEndpoint.departure, .arrival, .fuelStop])
+  func readsImmediatelyWhenConnectionIsAlreadyReady(endpoint: OdometerEndpoint) async {
     let adapter = AttemptedAdapter(connections: [], readings: [54_292_400], isConnected: true)
 
-    #expect(await adapter.sample() == 54_292_400)
+    #expect(await adapter.sample(at: endpoint) == 54_292_400)
     #expect(adapter.connectionAttempts.isEmpty)
     #expect(adapter.readAttempts == [1])
   }

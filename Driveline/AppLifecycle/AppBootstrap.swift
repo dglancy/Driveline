@@ -96,7 +96,8 @@ enum AppBootstrap {
     let schema = Schema([
       Drive.self,
       Position.self,
-      Weather.self
+      Weather.self,
+      FuelStop.self
     ])
     let modelConfiguration = ModelConfiguration(
       schema: schema,

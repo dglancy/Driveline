@@ -42,6 +42,7 @@ struct HomeView: View {
   @State private var isSelectMode: Bool = false
   @State private var selectedDriveIDs: Set<UUID> = []
   @State private var mergeSelection: MergeSelection?
+  @State private var fuelSheet: FuelSheet?
   @State private var showingBin = false
   @State private var showingOdometer = false
   @State private var showingOdometerSheet = false
@@ -91,12 +92,19 @@ struct HomeView: View {
         .onChange(of: searchText) { selectedDriveIDs.removeAll() }
         .onChange(of: activityFilter) { selectedDriveIDs.removeAll() }
         .toolbar {
+          if !isSelectMode {
+            ToolbarItem(placement: .topBarTrailing) {
+              Button("Log Fuel Stop", systemImage: "plus") { fuelSheet = .add }
+                .accessibilityIdentifier("LogFuelStop")
+            }
+          }
           HomeToolbar(
             isSelectMode: isSelectMode,
             isSectionsEmpty: sections.isEmpty,
             onExitSelectMode: exitSelectMode,
             onEnterSelectMode: enterSelectMode,
             onOpenSettings: openSettings,
+            onOpenFuelLog: { fuelSheet = .log },
             onOpenBin: { showingBin = true },
             onOpenOdometer: openOdometer,
             onRecord: attemptManualRecord
@@ -144,6 +152,14 @@ struct HomeView: View {
         hasSeenAutomationSetup: $hasSeenAutomationSetup
       ))
       .sheet(item: $mergeSelection, content: mergeSheet)
+      .sheet(item: $fuelSheet) { sheet in
+        NavigationStack {
+          switch sheet {
+          case .add: FuelStopEditor()
+          case .log: FuelLogView()
+          }
+        }
+      }
       .sheet(isPresented: $showingBin) { RouteBinView() }
       .sheet(isPresented: $showingOdometerSheet, onDismiss: disconnectOdometerSetup) {
         NavigationStack {
@@ -481,6 +497,7 @@ private struct HomeToolbar: ToolbarContent {
   let onExitSelectMode: () -> Void
   let onEnterSelectMode: () -> Void
   let onOpenSettings: () -> Void
+  let onOpenFuelLog: () -> Void
   let onOpenBin: () -> Void
   let onOpenOdometer: () -> Void
   let onRecord: (Bool) -> Void
@@ -517,6 +534,8 @@ private struct HomeToolbar: ToolbarContent {
             onEnterSelectMode()
           }
           .disabled(isSectionsEmpty)
+
+          Button("Fuel Log", systemImage: "fuelpump", action: onOpenFuelLog)
 
           Button("Bin", systemImage: "trash", action: onOpenBin)
 
@@ -621,10 +640,16 @@ private struct AutomationSetupModifier: ViewModifier {
   let locationDataRecorder = LocationDataRecorderService(locationService: locationService, modelContext: container.mainContext)
   let driveService = RouteRecordingService(modelContext: container.mainContext, locationService: locationService, locationDataRecorder: locationDataRecorder)
 
+  let adapterState = AdapterState()
+  let fuelLogService = FuelLogService(
+    modelContext: container.mainContext, locationService: locationService, adapter: adapterState
+  )
+
   return HomeView(isOnboardingPresented: false)
     .modelContainer(container)
     .environment(driveService)
-    .environment(AdapterState())
+    .environment(adapterState)
+    .environment(fuelLogService)
     .environment(locationService)
     .environment(SpotlightIndexingService())
     .environment(RouteBinService(modelContainer: container, spotlight: SpotlightIndexingService()))

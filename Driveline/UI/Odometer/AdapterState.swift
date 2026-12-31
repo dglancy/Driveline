@@ -17,10 +17,12 @@ final class AdapterState: NSObject, OdometerReadingService {
   private(set) var savedAdapter: Device?
   private(set) var isSampling = false
   private var pendingReconnect: Device?
+  @ObservationIgnored private var fuelSampleID: UUID?
   @ObservationIgnored private var endpointSampleID: UUID?
   @ObservationIgnored private var endpointBackgroundTask = UIBackgroundTaskIdentifier.invalid
 
   var hasSavedAdapter: Bool { savedAdapter != nil }
+  var savedAdapterID: UUID? { savedAdapter?.id }
 
   init(preferences: UserPreferences = UserPreferences()) {
     self.preferences = preferences
@@ -316,26 +318,28 @@ final class AdapterState: NSObject, OdometerReadingService {
 
 extension AdapterState {
   func sampleOdometerMetres(at endpoint: OdometerEndpoint) async -> Double? {
+    if endpoint == .fuelStop, peripheral != nil || scanning || pendingReconnect != nil { return nil }
+    if endpoint != .fuelStop, let fuelSampleID {
+      stopEndpointSample(fuelSampleID)
+      while self.fuelSampleID == fuelSampleID, !Task.isCancelled {
+        try? await Task.sleep(for: .milliseconds(50))
+      }
+    }
     guard !Task.isCancelled, !isSampling, let savedAdapter,
           CBCentralManager.authorization == .allowedAlways else { return nil }
     let sampleID = UUID()
     endpointSampleID = sampleID
+    if endpoint == .fuelStop { fuelSampleID = sampleID }
     isSampling = true
     endpointBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Read route odometer") { [weak self] in
       self?.stopEndpointSample(sampleID, reason: "Background time expired")
     }
-    let arrivalDeadline = endpoint == .arrival ? ContinuousClock.now + OdometerEndpointRetry.arrivalTimeLimit : nil
-    var arrivalTimeout: Task<Void, Never>?
-    if let arrivalDeadline {
-      arrivalTimeout = Task { [weak self] in
-        try? await Task.sleep(until: arrivalDeadline, clock: .continuous)
-        guard !Task.isCancelled else { return }
-        self?.stopEndpointSample(sampleID, reason: "Arrival time limit reached")
-      }
-    }
+    let arrivalDeadline = endpoint != .departure ? ContinuousClock.now + OdometerEndpointRetry.arrivalTimeLimit : nil
+    let arrivalTimeout = arrivalDeadline.map { startArrivalTimeout(until: $0, sampleID: sampleID) }
     defer {
       arrivalTimeout?.cancel()
       stopEndpointSample(sampleID)
+      fuelSampleID = nil
       isSampling = false
     }
 
@@ -359,6 +363,14 @@ extension AdapterState {
       Task { @MainActor in
         self?.stopEndpointSample(sampleID, reason: "Cancelled")
       }
+    }
+  }
+
+  private func startArrivalTimeout(until deadline: ContinuousClock.Instant, sampleID: UUID) -> Task<Void, Never> {
+    Task { [weak self] in
+      try? await Task.sleep(until: deadline, clock: .continuous)
+      guard !Task.isCancelled else { return }
+      self?.stopEndpointSample(sampleID, reason: "Arrival time limit reached")
     }
   }
 

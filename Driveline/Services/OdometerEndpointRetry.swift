@@ -12,7 +12,7 @@ enum OdometerEndpointRetry {
   static let arrivalTimeLimit: Duration = .seconds(5)
 
   static func maximumAttempts(at endpoint: OdometerEndpoint) -> Int {
-    endpoint == .arrival ? 1 : 4
+    endpoint == .departure ? 4 : 1
   }
 
   static func sample(

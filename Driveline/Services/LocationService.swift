@@ -50,6 +50,26 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
   // MARK: - Actions
 
+  func fuelStopLocation() async -> CLLocation? {
+    guard authorizationStatus != .denied, authorizationStatus != .restricted else { return nil }
+    requestWhenInUseAuthorization()
+    if let location = manager.location, isUsable(location) { return location }
+    let updates = streamProvider.locations(configuration: .default)
+    return await withTaskGroup(of: CLLocation?.self) { group in
+      group.addTask { [self] in
+        for await location in updates where isUsable(location) { return location }
+        return nil
+      }
+      group.addTask {
+        try? await Task.sleep(for: .seconds(12))
+        return nil
+      }
+      let location = await group.next() ?? nil
+      group.cancelAll()
+      return location
+    }
+  }
+
   func requestWhenInUseAuthorization() {
     guard authorizationStatus == .notDetermined else { return }
     manager.requestWhenInUseAuthorization()

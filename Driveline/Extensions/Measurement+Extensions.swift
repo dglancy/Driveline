@@ -95,3 +95,14 @@ extension Measurement where UnitType == UnitLength {
     return formatter
   }
 }
+
+extension Measurement where UnitType == UnitTemperature {
+
+  // MARK: - Methods
+
+  func localizedWeatherTemperature(locale: Locale = .current) -> String {
+    formatted(.measurement(
+      width: .abbreviated, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))
+    ).locale(locale))
+  }
+}

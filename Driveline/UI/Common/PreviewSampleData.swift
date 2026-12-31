@@ -15,7 +15,7 @@ enum PreviewSampleData {
 
   static func previewContainer() -> ModelContainer {
     let config = ModelConfiguration(isStoredInMemoryOnly: true)
-    return try! ModelContainer(for: Drive.self, Weather.self, configurations: config) // swiftlint:disable:this force_try
+    return try! ModelContainer(for: Drive.self, Weather.self, FuelStop.self, configurations: config) // swiftlint:disable:this force_try
   }
 
   @MainActor
