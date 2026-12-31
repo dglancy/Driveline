@@ -33,6 +33,24 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
+  func testOBDIIAdvancedScreenContainsDiagnosticControls() {
+    navigateToHomeScreen()
+
+    app.buttons["More options"].tap()
+    app.buttons["OBD-II Adaptor"].tap()
+
+    XCTAssertTrue(app.buttons["Scan"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["Read Odometer"].exists)
+    XCTAssertFalse(app.buttons["Copy Log"].exists)
+
+    app.buttons["Advanced"].tap()
+
+    XCTAssertTrue(app.navigationBars["Advanced"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Read Odometer"].exists)
+    XCTAssertTrue(app.buttons["Copy Log"].exists)
+  }
+
+  @MainActor
   func testFreshLandscapeLaunchShowsBothSplitViewColumns() throws {
     let originalOrientation = XCUIDevice.shared.orientation
     defer { XCUIDevice.shared.orientation = originalOrientation }

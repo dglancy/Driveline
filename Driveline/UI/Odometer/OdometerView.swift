@@ -5,6 +5,7 @@
 //  Created by Damien Glancy on 30/12/2026.
 //
 
+import CoreBluetooth
 import SwiftUI
 import UIKit
 
@@ -14,51 +15,54 @@ struct OdometerView: View {
   @Environment(AdapterState.self) private var adapterState
   @Environment(RouteRecordingService.self) private var driveService
 
+  private var controlsDisabled: Bool {
+    driveService.isRecording || driveService.isFinishing || adapterState.isSampling
+  }
+
   var body: some View {
     @Bindable var adapterState = adapterState
     NavigationStack {
       Form {
         Section("Adapter") {
-          LabeledContent("Adapter", value: adapterState.savedAdapter?.name ?? String(localized: "None selected"))
-          if adapterState.hasSavedAdapter {
-            Button("Delete", role: .destructive) { adapterState.forgetAdapter() }
+          if let savedAdapter = adapterState.savedAdapter {
+            LabeledContent("Adapter", value: savedAdapter.name)
           }
-        }
-        .disabled(driveService.isRecording || driveService.isFinishing || adapterState.isSampling)
 
-        Section("Bluetooth") {
-          LabeledContent("Permission", value: OdometerPresenter.permission(adapterState.authorization))
-          LabeledContent("Radio", value: OdometerPresenter.bluetooth(adapterState.bluetooth))
-          LabeledContent("Connection", value: OdometerPresenter.connection(adapterState.phase))
+          if adapterState.bluetooth == .poweredOff || adapterState.bluetooth == .unauthorized
+            || adapterState.bluetooth == .unsupported {
+            LabeledContent("Bluetooth", value: OdometerPresenter.bluetooth(adapterState.bluetooth))
+          } else if adapterState.phase != .disconnected {
+            Text(OdometerPresenter.connection(adapterState.phase))
+              .foregroundStyle(.secondary)
+          }
+
           Button(adapterState.scanning ? "Scanning…" : "Scan") { adapterState.scan() }
             .disabled(!adapterState.canScan || scenePhase != .active)
-          Picker("Adapter", selection: $adapterState.selection) {
-            Text("Select a device").tag(nil as UUID?)
-            ForEach(adapterState.devices) { device in
-              Text(OdometerPresenter.device(device)).tag(Optional(device.id))
+
+          if !adapterState.devices.isEmpty && !adapterState.canDisconnect && adapterState.phase != .disconnecting {
+            Picker("Select a device", selection: $adapterState.selection) {
+              Text("None selected").tag(nil as UUID?)
+              ForEach(adapterState.devices) { device in
+                Text(OdometerPresenter.device(device)).tag(Optional(device.id))
+              }
             }
+            .pickerStyle(.navigationLink)
+
+            Button("Connect") { adapterState.connect() }
+              .disabled(!adapterState.canConnect || scenePhase != .active)
           }
-          .pickerStyle(.navigationLink)
-          .disabled(adapterState.canDisconnect || adapterState.phase == .disconnecting)
-          Button("Connect") { adapterState.connect() }
-            .disabled(!adapterState.canConnect || scenePhase != .active)
-          Button("Disconnect") { adapterState.disconnect() }
-            .disabled(!adapterState.canDisconnect)
-          LabeledContent("GATT", value: adapterState.profile ?? String(localized: "None selected"))
+
+          if adapterState.canDisconnect {
+            Button("Disconnect") { adapterState.disconnect() }
+          }
         }
+        .disabled(controlsDisabled)
 
-        .disabled(driveService.isRecording || driveService.isFinishing || adapterState.isSampling)
-
-        Section("Odometer") {
-          Text(OdometerPresenter.reading(adapterState.reading))
-            .accessibilityAddTraits(.updatesFrequently)
-          Button("Read Odometer") { adapterState.readOdometer() }
-            .disabled(adapterState.phase != .ready || scenePhase != .active)
+        Section {
+          NavigationLink("Advanced") {
+            OdometerAdvancedView()
+          }
         }
-
-        .disabled(driveService.isRecording || driveService.isFinishing || adapterState.isSampling)
-
-        DiagnosticLogView(log: adapterState.log)
       }
       .navigationTitle("OBD-II Adaptor")
       .toolbar {
@@ -78,6 +82,44 @@ struct OdometerView: View {
     .onDisappear {
       if !adapterState.isSampling { adapterState.disconnect() }
     }
+  }
+}
+
+private struct OdometerAdvancedView: View {
+  @Environment(\.scenePhase) private var scenePhase
+  @Environment(AdapterState.self) private var adapterState
+  @Environment(RouteRecordingService.self) private var driveService
+
+  private var controlsDisabled: Bool {
+    driveService.isRecording || driveService.isFinishing || adapterState.isSampling
+  }
+
+  var body: some View {
+    Form {
+      Section("Odometer") {
+        Text(OdometerPresenter.reading(adapterState.reading))
+          .accessibilityAddTraits(.updatesFrequently)
+        Button("Read Odometer") { adapterState.readOdometer() }
+          .disabled(controlsDisabled || adapterState.phase != .ready || scenePhase != .active)
+      }
+
+      Section("Bluetooth") {
+        LabeledContent("Permission", value: OdometerPresenter.permission(adapterState.authorization))
+        LabeledContent("Radio", value: OdometerPresenter.bluetooth(adapterState.bluetooth))
+        LabeledContent("Connection", value: OdometerPresenter.connection(adapterState.phase))
+        LabeledContent("GATT", value: adapterState.profile ?? String(localized: "None selected"))
+      }
+
+      DiagnosticLogView(log: adapterState.log)
+
+      if adapterState.hasSavedAdapter {
+        Section("Adapter") {
+          Button("Delete", role: .destructive) { adapterState.forgetAdapter() }
+            .disabled(controlsDisabled)
+        }
+      }
+    }
+    .navigationTitle("Advanced")
   }
 }
 
