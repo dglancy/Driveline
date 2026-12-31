@@ -61,17 +61,10 @@ struct RouteDetailView: View {
               driveHeader(presenter: presenter)
               statTiles
               endpointsCard(presenter: presenter)
-              if presenter.startOdometer != nil || presenter.endOdometer != nil {
-                GroupBox("Odometer") {
-                  if let start = presenter.startOdometer {
-                    LabeledContent("Departure", value: start)
-                  }
-                  if let end = presenter.endOdometer {
-                    LabeledContent("Arrival", value: end)
-                  }
-                }
-              }
               RouteDetailWeatherCard(presenter: presenter) { routeState.loadWeatherAttribution() }
+              if presenter.showsOdometer {
+                RouteDetailOdometerCard(start: presenter.startOdometer, end: presenter.endOdometer)
+              }
               RouteDetailMetadataCard(presenter: presenter, maxSpeedMPS: routeState.maxSpeedMetresPerSecond, positionCount: routeState.positionCount)
               shareDriveButton
               Spacer()
@@ -423,6 +416,31 @@ private struct RouteDetailWeatherCard: View {
       }
       .cardBackground(cornerRadius: 16)
       .task { onLoadAttribution() }
+    }
+  }
+}
+
+// MARK: - RouteDetailOdometerCard
+
+private struct RouteDetailOdometerCard: View {
+  let start: String
+  let end: String
+
+  var body: some View {
+    VStack(spacing: 0) {
+      odometerRow(at: String(localized: "Departure"), value: start)
+      Divider().padding(.leading, 52)
+      odometerRow(at: String(localized: "Arrival"), value: end)
+    }
+    .cardBackground(cornerRadius: 16)
+  }
+
+  private func odometerRow(at endpoint: String, value: String) -> some View {
+    IconRow(title: String(localized: "Odometer"), subtitle: endpoint, trailing: value) {
+      Image(systemName: Icons.Stats.speed)
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .dynamicTypeSize(.xSmall ... .accessibility1)
     }
   }
 }

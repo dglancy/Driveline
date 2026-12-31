@@ -92,6 +92,54 @@ struct RouteDetailPresenterTests {
     #expect(presenter.arrivalTime == drive.endedAt?.clockString())
   }
 
+  // MARK: - Odometer
+
+  @Test
+  func formatsBothOdometerReadingsUsingRouteDistanceUnits() {
+    let drive = makeDrive()
+    drive.startOdometerMetres = 54_292_400
+    drive.endOdometerMetres = 54_294_100
+    let presenter = RouteDetailPresenter(route: drive)
+
+    #expect(presenter.showsOdometer)
+    #expect(presenter.startOdometer == Measurement(value: 54_292_400, unit: UnitLength.meters).localizedDistanceString())
+    #expect(presenter.endOdometer == Measurement(value: 54_294_100, unit: UnitLength.meters).localizedDistanceString())
+  }
+
+  @Test
+  func showsUnavailableForMissingOdometerReading() {
+    let drive = makeDrive()
+    drive.startOdometerMetres = 54_292_400
+    let presenter = RouteDetailPresenter(route: drive)
+
+    #expect(presenter.showsOdometer)
+    #expect(presenter.endOdometer == String(localized: "Unavailable"))
+  }
+
+  @Test
+  func showsOdometerWithOnlyAnArrivalReading() {
+    let drive = makeDrive()
+    drive.endOdometerMetres = 54_294_100
+    let presenter = RouteDetailPresenter(route: drive)
+
+    #expect(presenter.showsOdometer)
+    #expect(presenter.startOdometer == String(localized: "Unavailable"))
+  }
+
+  @Test
+  func hidesOdometerWhenBothReadingsAreMissing() {
+    #expect(!RouteDetailPresenter(route: makeDrive()).showsOdometer)
+  }
+
+  @Test
+  func hidesOdometerForWalks() {
+    let walk = makeDrive()
+    walk.category = .walk
+    walk.startOdometerMetres = 54_292_400
+
+    #expect(!RouteDetailPresenter(route: walk).showsOdometer)
+  }
+
   // MARK: - Category
 
   @Test

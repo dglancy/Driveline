@@ -26,11 +26,15 @@ struct RouteDetailPresenter {
   var dateString: String { drive.startedAt.longDateString() }
   var startPlace: String? { drive.startPlaceName }
   var endPlace: String? { drive.endPlaceName }
-  var startOdometer: String? { formattedOdometer(drive.startOdometerMetres) }
-  var endOdometer: String? { formattedOdometer(drive.endOdometerMetres) }
+  var showsOdometer: Bool {
+    !drive.isWalk && (drive.startOdometerMetres != nil || drive.endOdometerMetres != nil)
+  }
+  var startOdometer: String { formattedOdometer(drive.startOdometerMetres) }
+  var endOdometer: String { formattedOdometer(drive.endOdometerMetres) }
 
-  private func formattedOdometer(_ metres: Double?) -> String? {
-    metres.map { Measurement(value: $0, unit: UnitLength.meters).localizedDistanceString() }
+  private func formattedOdometer(_ metres: Double?) -> String {
+    guard let metres else { return String(localized: "Unavailable") }
+    return Measurement(value: metres, unit: UnitLength.meters).localizedDistanceString()
   }
 
   var departureTime: String { drive.startedAt.clockString() }
