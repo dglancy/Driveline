@@ -30,34 +30,26 @@ nonisolated enum PumpPhotoIntelligence {
     var reading: PumpReading? {
       guard let quantity = Self.positiveDecimal(quantity),
             let unitPrice = Self.positiveDecimal(unitPrice),
-            let quantityUnit = Self.volumeUnit(quantityUnit),
-            let priceUnit = Self.volumeUnit(priceUnit) else { return nil }
+            quantityUnit == nil || quantityUnit.flatMap(PumpReading.Volume.init(rawValue:)) != nil,
+            priceUnit == nil || priceUnit.flatMap(PumpReading.Volume.init(rawValue:)) != nil else { return nil }
 
-      var rows = ["Volume \(quantity) \(quantityUnit)", "Unit price \(unitPrice) / \(priceUnit)"]
+      let reading = PumpReading(
+        quantity: quantity,
+        unitPrice: unitPrice,
+        quantityUnit: quantityUnit.flatMap(PumpReading.Volume.init(rawValue:)),
+        priceUnit: priceUnit.flatMap(PumpReading.Volume.init(rawValue:))
+      )
       if let saleTotal {
-        guard let total = Self.positiveDecimal(saleTotal) else { return nil }
-        rows.append("Total \(total)")
+        guard let total = Self.positiveDecimal(saleTotal), reading.matchesSaleTotal(total) else { return nil }
       }
-
-      let reading = PumpReading(rows: rows)
-      guard saleTotal == nil || reading.matchesSaleTotal else { return nil }
       return reading
     }
 
-    private static func positiveDecimal(_ text: String?) -> String? {
+    private static func positiveDecimal(_ text: String?) -> Decimal? {
       guard let text, text.range(of: #"\A[0-9]{1,9}(\.[0-9]{1,6})?\z"#, options: .regularExpression) != nil,
             let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")),
             value > 0 else { return nil }
-      return text
-    }
-
-    private static func volumeUnit(_ text: String?) -> String? {
-      switch text {
-      case "L": "L"
-      case "gal": "gal"
-      case nil: ""
-      default: nil
-      }
+      return value
     }
   }
 

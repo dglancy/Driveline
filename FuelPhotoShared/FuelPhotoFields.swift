@@ -16,9 +16,10 @@ struct FuelPhotoFields {
   var longitude = ""
 
   mutating func apply(_ scan: PumpPhotoScan, historical: Bool, using presenter: FuelStopPresenter) {
-    let reading = scan.reading.converted(litresPerUnit: presenter.litresPerUnit)
-    if let quantity = reading.quantity { self.quantity = presenter.number(quantity) }
-    if let price = reading.price { self.price = presenter.decimal(price) }
+    if let reading = scan.reading?.converted(litresPerUnit: presenter.litresPerUnit) {
+      quantity = presenter.number(reading.quantity)
+      price = presenter.decimal(reading.price)
+    }
     if historical {
       recordedAt = scan.metadata.recordedAt ?? .now
       latitude = presenter.number(scan.metadata.latitude)
