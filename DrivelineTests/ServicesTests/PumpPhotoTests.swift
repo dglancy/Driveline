@@ -16,6 +16,46 @@ import UniformTypeIdentifiers
 @MainActor
 struct PumpPhotoTests {
 
+  @Test func restoresMissingDecimalPointsUsingTheSaleAndGradePrices() {
+    let values = PumpReading(fragments: [
+      .init(text: "Sale £", bounds: CGRect(x: 0, y: 120, width: 40, height: 20)),
+      .init(text: "11973", bounds: CGRect(x: 120, y: 100, width: 115, height: 65)),
+      .init(text: "Litres", bounds: CGRect(x: 0, y: 50, width: 40, height: 20)),
+      .init(text: "6112", bounds: CGRect(x: 120, y: 35, width: 115, height: 60)),
+      .init(text: "1759", bounds: CGRect(x: 260, y: 145, width: 50, height: 20)),
+      .init(text: "1959", bounds: CGRect(x: 260, y: 115, width: 50, height: 20)),
+      .init(text: "2199", bounds: CGRect(x: 260, y: 85, width: 50, height: 20)),
+      .init(text: "Minimum delivery 5 litres", bounds: CGRect(x: 100, y: 0, width: 100, height: 10))
+    ]).converted(litresPerUnit: 1)
+    #expect(abs((values.quantity ?? 0) - 61.12) < 0.0001)
+    #expect(values.price == Decimal(string: "1.959"))
+  }
+
+  @Test func findsQuantityBelowKronaTotalWhenVisionMissesTheLitreLabel() {
+    let values = PumpReading(fragments: [
+      .init(text: "60675", bounds: CGRect(x: 45, y: 110, width: 100, height: 35)),
+      .init(text: "Kr", bounds: CGRect(x: 157, y: 110, width: 25, height: 25)),
+      .init(text: "36,03", bounds: CGRect(x: 75, y: 75, width: 65, height: 25)),
+      .init(text: "Kr/L", bounds: CGRect(x: 80, y: 35, width: 30, height: 15)),
+      .init(text: "16,84", bounds: CGRect(x: 72, y: 5, width: 50, height: 25))
+    ]).converted(litresPerUnit: 1)
+    #expect(abs((values.quantity ?? 0) - 36.03) < 0.0001)
+    #expect(values.price == Decimal(string: "16.84"))
+  }
+
+  @Test func readsGermanPriceInCentsAndChecksMisreadQuantity() {
+    let values = PumpReading(fragments: [
+      .init(text: "BETRAG", bounds: CGRect(x: 0, y: 100, width: 70, height: 20)),
+      .init(text: "165,77", bounds: CGRect(x: 90, y: 90, width: 110, height: 38)),
+      .init(text: "LITER", bounds: CGRect(x: 207, y: 55, width: 50, height: 20)),
+      .init(text: "5249", bounds: CGRect(x: 90, y: 47, width: 110, height: 38)),
+      .init(text: "Preis je Liter", bounds: CGRect(x: 0, y: 10, width: 70, height: 15)),
+      .init(text: "3099 Cent", bounds: CGRect(x: 135, y: 8, width: 100, height: 20))
+    ]).converted(litresPerUnit: 1)
+    #expect(abs((values.quantity ?? 0) - 53.49) < 0.0001)
+    #expect(values.price == Decimal(string: "3.099"))
+  }
+
   @Test func separatesQuantityAndUnitPriceFromTotal() {
     let reading = PumpReading(rows: ["TOTAL € 75,03", "LITRES 42,15", "1,780 €/L"])
     let values = reading.converted(litresPerUnit: 1)

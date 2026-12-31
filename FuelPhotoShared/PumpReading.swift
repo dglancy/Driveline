@@ -39,18 +39,20 @@ nonisolated struct PumpReading: Sendable {
     let reading: Reading
     let field: Field
     let bounds: CGRect
-    let hasThreeDecimalPlaces: Bool
+    let decimalPlaces: Int
   }
 
   private static let volume = #"(?<!\p{L})(lit(?:er|re|ro)s?|ltrs?|l|ℓ|gal(?:lons?)?)(?!\p{L})"#
-  private static let price = #"(?:\b(?:unit price|price per unit|prix unitaire|prix au litre|preis pro liter|literpreis|cena za litr|prijs per liter|precio (?:por litro|unitario)|prezzo (?:al litro|unitario)|preço (?:por litro|unitário)|pris per liter|cena za liter)\b|(?:/\s*|\bper\s+)"# + volume + ")"
+  private static let price = #"(?:\b(?:unit price|price per unit|prix unitaire|prix au litre|preis (?:pro|je) liter|literpreis|cena za litr|prijs per liter|precio (?:por litro|unitario)|prezzo (?:al litro|unitario)|preço (?:por litro|unitário)|pris per liter|cena za liter)\b|(?:/\s*|\bper\s+)"# + volume + ")"
   private static let minorCurrency = #"\b(?:pence|cents?)\b|\bp\s*/|[0-9]p\s*/|¢"#
   private static let total = #"\b(total|sale|amount due|gesamt(?:betrag)?|betrag|totaal|razem|importo|importe|montant|totale|celkem|suma|belopp|beløb)\b"#
-  private static let quantity = #"\b(quantity|volume|menge|hoeveelheid|ilość|quantité|cantidad|quantità|quantidade|množství|mængde|mängd)\b"#
+  private static let quantity = #"\b(quantity|volume|volym|abgabe|menge|hoeveelheid|ilość|quantité|cantidad|quantità|quantidade|množství|mængde|mängd)\b"#
+  private static let notice = #"\b(?:vmin|minimum|minsta)\b|°\s*c"#
   private static let number = try? NSRegularExpression(pattern: #"(?<![\p{L}\p{N}.,-])[0-9]+(?:[.,][0-9]+)?(?![\p{N}.,])"#)
 
   private let quantity: Reading?
   private let unitPrice: Reading?
+  let matchesSaleTotal: Bool
 
   init(rows: [String]) {
     self.init(lines: rows.map { Fragment(text: $0, bounds: .zero) })
@@ -67,10 +69,12 @@ nonisolated struct PumpReading: Sendable {
     let below = labels.count { Self.neighbor(of: $0, offset: 1, rows: rows, lines: lines) != nil }
     let candidates: [Candidate] = rows.indices.compactMap { index in
       let row = rows[index]
+      guard !Self.matches(row, pattern: Self.notice) else { return nil }
       let field = Self.field(in: row)
       let values = Self.values(in: row)
       let valueIndex: Int
       if values.isEmpty, field != .unlabeled {
+        guard lines[index].bounds.isEmpty else { return nil }
         let previous = Self.neighbor(of: index, offset: -1, rows: rows, lines: lines)
         let next = Self.neighbor(of: index, offset: 1, rows: rows, lines: lines)
         let neighbor = above > below ? previous : below > above ? next
@@ -86,31 +90,32 @@ nonisolated struct PumpReading: Sendable {
       let amount = field == .unitPrice && Self.matches(row, pattern: Self.minorCurrency) ? value / 100 : value
       return Candidate(reading: Reading(value: amount, volume: Self.unit(in: row)),
                        field: field, bounds: lines[valueIndex].bounds,
-                       hasThreeDecimalPlaces: Self.matches(rows[valueIndex], pattern: #"[.,][0-9]{3}(?![0-9])"#))
+                       decimalPlaces: Self.decimalPlaces(in: rows[valueIndex]))
     }
 
     let quantities = candidates.filter { $0.field == .quantity }
-    let total = Self.unique(candidates.filter { $0.field == .total })
+    let totals = candidates.filter { $0.field == .total }
     let prices = candidates.filter { $0.field == .unitPrice }
-    let verifiedQuantities = quantities.filter { quantity in
-      guard let total else { return false }
-      return prices.contains { Self.agreesWithTotal(quantity: quantity, price: $0, total: total) }
-    }
-    let selectedQuantity = Self.unique(quantities) ?? Self.unique(verifiedQuantities)
+    let verified = Self.verifiedSale(quantities: quantities, totals: totals, candidates: candidates)
+    let selectedQuantity = verified.quantity ?? Self.unique(quantities)
     quantity = selectedQuantity?.reading
-    unitPrice = Self.selectPrice(from: candidates, quantity: selectedQuantity, total: total)?.reading
+    unitPrice = verified.price?.reading ?? Self.selectPrice(from: candidates, quantity: selectedQuantity)?.reading
+    matchesSaleTotal = verified.quantity != nil && verified.price != nil
   }
 
   private static func field(in row: String) -> Field {
-    if matches(row, pattern: total) { return .total }
     if matches(row, pattern: price) { return .unitPrice }
+    if matches(row, pattern: total) || matches(row, pattern: #"^\s*(?:kr|euro)(?:\s|$)|[0-9]\s+(?:kr|euro)\s*$"#) { return .total }
     if matches(row, pattern: quantity) || unit(in: row) != nil { return .quantity }
+    if matches(row, pattern: minorCurrency) { return .unitPrice }
     return .unlabeled
   }
 
   private static func unique(_ candidates: [Candidate]) -> Candidate? {
-    guard Set(candidates.map(\.reading)).count == 1 else { return nil }
-    return candidates.max { $0.bounds.height < $1.bounds.height }
+    guard Set(candidates.map(\.reading.value)).count == 1,
+          Set(candidates.compactMap(\.reading.volume)).count <= 1 else { return nil }
+    let specified = candidates.filter { $0.reading.volume != nil }
+    return (specified.isEmpty ? candidates : specified).max { $0.bounds.height < $1.bounds.height }
   }
 
   private static func agreesWithTotal(quantity: Candidate, price: Candidate, total: Candidate) -> Bool {
@@ -121,19 +126,93 @@ nonisolated struct PumpReading: Sendable {
     return abs(calculated - total.reading.value) <= Decimal(2) / 100
   }
 
-  private static func selectPrice(from candidates: [Candidate], quantity: Candidate?, total: Candidate?) -> Candidate? {
-    let prices = candidates.filter { $0.field == .unitPrice }
-    guard let quantity else { return unique(prices) }
-    if let total {
-      let matches = candidates.filter { candidate in
-        (candidate.field == .unitPrice || candidate.field == .unlabeled)
-          && agreesWithTotal(quantity: quantity, price: candidate, total: total)
-      }
-      if let verified = unique(matches.filter({ $0.field == .unitPrice })) ?? unique(matches) {
-        return verified
+  private static func verifiedSale(
+    quantities: [Candidate], totals: [Candidate], candidates: [Candidate]
+  ) -> (quantity: Candidate?, price: Candidate?) {
+    let aligned = candidates.filter { candidate in
+      candidate.field == .unlabeled && !candidate.bounds.isEmpty && totals.contains { total in
+        let a = candidate.bounds
+        let b = total.bounds
+        return a.midY < b.midY && b.midY - a.midY <= 2 * b.height
+          && a.minX < b.maxX && b.minX < a.maxX && a.height >= b.height * 0.5
       }
     }
+    let volumes = (quantities + aligned).flatMap { variants($0, divisor: 100) }
+    let totals = totals.flatMap { variants($0, divisor: 100) }
+    let prices = candidates.flatMap { candidate -> [Candidate] in
+      switch candidate.field {
+      case .unitPrice:
+        return variants(candidate, divisor: 10)
+      case .unlabeled:
+        guard candidate.reading.value >= 10 else { return [candidate] }
+        let scaled = scaled(candidate, by: 100)
+        return candidate.decimalPlaces == 0 ? [scaled, Self.scaled(scaled, by: 10)] : [scaled]
+      default:
+        return []
+      }
+    }
+    let pairs = volumes.flatMap { quantity in
+      prices.compactMap { price in
+        guard price.bounds.isEmpty || price.bounds != quantity.bounds,
+              totals.contains(where: {
+                ($0.bounds.isEmpty || ($0.bounds != price.bounds && $0.bounds != quantity.bounds))
+                  && agreesWithTotal(quantity: quantity, price: price, total: $0)
+              }) else {
+          return nil as (Candidate, Candidate)?
+        }
+        return (quantity, price)
+      }
+    }
+    if !pairs.isEmpty {
+      return (unique(pairs.map(\.0)), unique(pairs.map(\.1)))
+    }
 
+    let recovered = totals.flatMap { total in
+      prices.filter { $0.field == .unitPrice }.compactMap { price in
+        recoveredQuantity(from: quantities, total: total, price: price).map { ($0, price) }
+      }
+    }
+    return (unique(recovered.map(\.0)), unique(recovered.map(\.1)))
+  }
+
+  private static func recoveredQuantity(from quantities: [Candidate], total: Candidate, price: Candidate) -> Candidate? {
+    guard !total.bounds.isEmpty, price.reading.value >= 1, total.reading.volume == nil else { return nil }
+    let estimate = rounded(total.reading.value / price.reading.value, places: 2)
+    guard estimate > 0 else { return nil }
+    let difference = abs(estimate * price.reading.value - total.reading.value)
+    guard difference <= Decimal(5) / 1000 else { return nil }
+    let expected = String(NSDecimalNumber(decimal: estimate * 100).intValue)
+    guard let nearby = quantities.first(where: { quantity in
+      guard quantity.reading.volume == price.reading.volume || price.reading.volume == nil,
+            distance(quantity.bounds, total.bounds) <= total.bounds.height * 2 else { return false }
+      let observed = String(NSDecimalNumber(decimal: quantity.reading.value * (quantity.decimalPlaces == 0 ? 1 : 100)).intValue)
+      return observed.count == expected.count && zip(observed, expected).filter { $0 != $1 }.count == 1
+    }) else { return nil }
+    return Candidate(reading: Reading(value: estimate, volume: nearby.reading.volume),
+                     field: .quantity, bounds: nearby.bounds, decimalPlaces: 2)
+  }
+
+  private static func variants(_ candidate: Candidate, divisor: Decimal) -> [Candidate] {
+    guard !candidate.bounds.isEmpty, candidate.reading.value >= 10,
+          candidate.decimalPlaces == 0 else { return [candidate] }
+    return [candidate, scaled(candidate, by: divisor)]
+  }
+
+  private static func scaled(_ candidate: Candidate, by divisor: Decimal) -> Candidate {
+    Candidate(reading: Reading(value: candidate.reading.value / divisor, volume: candidate.reading.volume),
+              field: candidate.field, bounds: candidate.bounds, decimalPlaces: candidate.decimalPlaces)
+  }
+
+  private static func rounded(_ value: Decimal, places: Int) -> Decimal {
+    var value = value
+    var result = Decimal()
+    NSDecimalRound(&result, &value, places, .plain)
+    return result
+  }
+
+  private static func selectPrice(from candidates: [Candidate], quantity: Candidate?) -> Candidate? {
+    let prices = candidates.filter { $0.field == .unitPrice }
+    guard let quantity else { return unique(prices) }
     guard !quantity.bounds.isEmpty else { return unique(prices) }
     let nearby = prices.filter { candidate in
       let height = max(candidate.bounds.height, quantity.bounds.height)
@@ -141,11 +220,14 @@ nonisolated struct PumpReading: Sendable {
         && candidate.bounds.height >= quantity.bounds.height * 0.6
     }
     guard let largest = nearby.max(by: { $0.bounds.height < $1.bounds.height }) else {
+      if let labeled = unique(prices.filter({ distance($0.bounds, quantity.bounds) <= 4 * quantity.bounds.height })) {
+        return labeled
+      }
       return unique(candidates.filter { candidate in
         let bounds = candidate.bounds
         let height = quantity.bounds.height
         return candidate.field == .unlabeled
-          && candidate.hasThreeDecimalPlaces
+          && candidate.decimalPlaces == 3
           && abs(bounds.midY - quantity.bounds.midY) <= height / 3
           && bounds.height >= height * 0.75
           && distance(bounds, quantity.bounds) <= 2 * height
@@ -178,37 +260,30 @@ nonisolated struct PumpReading: Sendable {
     )
   }
 
+}
+
+nonisolated extension PumpReading {
   private static func lines(from fragments: [Fragment]) -> [Fragment] {
-    var rows: [[Fragment]] = []
-    for fragment in fragments.sorted(by: { $0.bounds.midY > $1.bounds.midY }) {
-      if let index = rows.firstIndex(where: { row in
-        guard let anchor = row.first else { return false }
-        let overlap = min(anchor.bounds.maxY, fragment.bounds.maxY) - max(anchor.bounds.minY, fragment.bounds.minY)
-        return overlap >= min(anchor.bounds.height, fragment.bounds.height) / 2
-          || abs(anchor.bounds.midY - fragment.bounds.midY) <= min(anchor.bounds.height, fragment.bounds.height) / 2
-      }) {
-        rows[index].append(fragment)
-      } else {
-        rows.append([fragment])
-      }
+    let fragments = fragments.filter { !matches($0.text.lowercased(), pattern: notice) }
+    let labels = fragments.filter {
+      values(in: $0.text).isEmpty && isLabel($0.text.lowercased())
     }
-    return rows.flatMap { row -> [Fragment] in
-      var groups: [[Fragment]] = []
-      for fragment in row.sorted(by: { $0.bounds.minX < $1.bounds.minX }) {
-        if let previous = groups.last?.last,
-           fragment.bounds.minX - previous.bounds.maxX <= 2 * max(previous.bounds.height, fragment.bounds.height),
-           values(in: fragment.text).isEmpty || groups[groups.count - 1].allSatisfy({ values(in: $0.text).isEmpty }) {
-          groups[groups.count - 1].append(fragment)
-        } else {
-          groups.append([fragment])
-        }
-      }
-      return groups.map { group in
-        let numericBounds = group.first { !values(in: $0.text).isEmpty }?.bounds
-        let bounds = numericBounds ?? group.reduce(CGRect.null) { $0.union($1.bounds) }
-        return Fragment(text: group.map(\.text).joined(separator: " "), bounds: bounds)
-      }
-    }.sorted { $0.bounds.midY > $1.bounds.midY }
+    let numerals = fragments.filter { standaloneValue(in: [$0.text], at: 0) != nil }
+    let labeled = labels.compactMap { label -> Fragment? in
+      let role = field(in: label.text.lowercased())
+      let nearest = numerals.compactMap { numeral -> (Fragment, CGFloat)? in
+        let height = max(label.bounds.height, numeral.bounds.height)
+        let offset = abs(label.bounds.midY - numeral.bounds.midY)
+        let gap = distance(label.bounds, numeral.bounds)
+        let aligned = offset <= height * 0.45 && gap <= height * 10
+        let stacked = role == .unitPrice && gap <= height * 2
+          && label.bounds.minX < numeral.bounds.maxX && numeral.bounds.minX < label.bounds.maxX
+        guard aligned || stacked else { return nil }
+        return (numeral, gap + offset * 4)
+      }.min { $0.1 < $1.1 }?.0
+      return nearest.map { Fragment(text: label.text + " " + $0.text, bounds: $0.bounds) }
+    }
+    return (fragments + labeled).sorted { $0.bounds.midY > $1.bounds.midY }
   }
 
   private static func matches(_ text: String, pattern: String) -> Bool {
@@ -216,8 +291,7 @@ nonisolated struct PumpReading: Sendable {
   }
 
   private static func isLabel(_ text: String) -> Bool {
-    matches(text, pattern: price) || matches(text, pattern: total)
-      || matches(text, pattern: quantity) || unit(in: text) != nil
+    field(in: text) != .unlabeled && !matches(text, pattern: notice)
   }
 
   private static func standaloneValue(in rows: [String], at index: Int) -> Decimal? {
@@ -229,6 +303,11 @@ nonisolated struct PumpReading: Sendable {
   private static func unit(in text: String) -> Volume? {
     guard let range = text.range(of: volume, options: .regularExpression) else { return nil }
     return text[range].hasPrefix("g") ? .gallons : .litres
+  }
+
+  private static func decimalPlaces(in text: String) -> Int {
+    guard let range = text.range(of: #"[.,][0-9]+"#, options: .regularExpression) else { return 0 }
+    return text[range].count - 1
   }
 
   private static func values(in text: String) -> [Decimal] {
