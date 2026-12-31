@@ -87,6 +87,13 @@ struct FuelStopDetailView: View {
             .accessibilityAddTraits(.isHeader)
         }
       }
+      if let photo = stop.pumpPhoto {
+        Section {
+          Button { showingPhoto = true } label: { FuelPumpPhoto(data: photo) }
+        } header: {
+          Text("Pump Photo")
+        }
+      }
       if hasWeather {
         Section {
           if let condition = stop.weatherCondition { LabeledContent("Conditions", value: condition) }
@@ -103,13 +110,6 @@ struct FuelStopDetailView: View {
               darkMarkURL: weatherAttribution.combinedMarkDarkURL
             )
           }
-        }
-      }
-      if let photo = stop.pumpPhoto {
-        Section {
-          Button { showingPhoto = true } label: { FuelPumpPhoto(data: photo) }
-        } header: {
-          Text("Pump Photo")
         }
       }
     }
