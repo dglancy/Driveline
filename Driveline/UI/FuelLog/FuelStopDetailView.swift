@@ -64,20 +64,17 @@ struct FuelStopDetailView: View {
   private func details(presenter: FuelStopPresenter) -> some View {
     List {
       Section {
-        LabeledContent("Date and Time", value: presenter.date(stop.recordedAt))
-        LabeledContent("Fuel Type") {
-          Text(FuelStopPresenter.fuelKindName(stop.fuelKind))
-        }
-        LabeledContent {
-          Text(FuelStopPresenter.octaneName(stop.octane))
-        } label: {
-          Label("Octane", systemImage: "flame")
-        }
-        LabeledContent("Fuel Quantity", value: presenter.quantity(stop.quantityLitres))
-        LabeledContent("Price per Unit", value: presenter.price(stop.pricePerLitre))
-        LabeledContent("Total Cost", value: presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
+        FuelStopDetailRow(field: .dateAndTime, value: Text(presenter.date(stop.recordedAt)))
+        FuelStopDetailRow(field: .fuelType, value: Text(FuelStopPresenter.fuelKindName(stop.fuelKind)))
+        FuelStopDetailRow(field: .octane, value: Text(FuelStopPresenter.octaneName(stop.octane)))
+        FuelStopDetailRow(field: .fuelQuantity, value: Text(presenter.quantity(stop.quantityLitres)))
+        FuelStopDetailRow(field: .pricePerUnit, value: Text(presenter.price(stop.pricePerLitre)))
+        FuelStopDetailRow(
+          field: .totalCost,
+          value: Text(presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
+        )
         if let odometer = presenter.odometer(stop.odometerMetres) {
-          LabeledContent("Odometer", value: odometer)
+          FuelStopDetailRow(field: .odometer, value: Text(odometer))
         }
       } header: {
         if let place = stop.placeName {
@@ -114,9 +111,11 @@ private struct FuelStopWeatherSection: View {
 
   var body: some View {
     Section {
-      if let condition { LabeledContent("Conditions", value: condition) }
+      if let condition {
+        FuelStopDetailRow(field: .conditions, value: Text(condition))
+      }
       if let temperature {
-        LabeledContent("Temperature", value: temperature)
+        FuelStopDetailRow(field: .temperature, value: Text(temperature))
       }
     } header: {
       Text("Weather")
@@ -145,5 +144,53 @@ private struct FuelStopMap: View {
     .mapStyle(.standard(emphasis: .muted))
     .id([coordinate.latitude, coordinate.longitude])
     .frame(height: 230)
+  }
+}
+
+private struct FuelStopDetailRow: View {
+  @ScaledMetric(relativeTo: .body) private var iconWidth = 24
+
+  let field: FuelStopDetailField
+  let value: Text
+
+  var body: some View {
+    LabeledContent {
+      value
+    } label: {
+      Label {
+        Text(field.title)
+      } icon: {
+        Image(systemName: field.rawValue)
+          .foregroundStyle(.secondary)
+          .frame(width: iconWidth)
+          .accessibilityHidden(true)
+      }
+    }
+  }
+}
+
+enum FuelStopDetailField: String, CaseIterable {
+  case dateAndTime = "calendar.badge.clock"
+  case fuelType = "fuelpump"
+  case octane = "flame"
+  case fuelQuantity = "drop"
+  case pricePerUnit = "tag"
+  case totalCost = "creditcard"
+  case odometer = "gauge"
+  case conditions = "cloud.sun"
+  case temperature = "thermometer.medium"
+
+  var title: LocalizedStringResource {
+    switch self {
+    case .dateAndTime: "Date and Time"
+    case .fuelType: "Fuel Type"
+    case .octane: "Octane"
+    case .fuelQuantity: "Fuel Quantity"
+    case .pricePerUnit: "Price per Unit"
+    case .totalCost: "Total Cost"
+    case .odometer: "Odometer"
+    case .conditions: "Conditions"
+    case .temperature: "Temperature"
+    }
   }
 }
