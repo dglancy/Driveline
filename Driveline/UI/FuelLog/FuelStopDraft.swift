@@ -7,11 +7,19 @@
 
 import Foundation
 
+extension FuelStopPresenter {
+  static func octaneName(_ octane: FuelOctane?) -> LocalizedStringResource {
+    guard let octane else { return "Not Recorded" }
+    return "\(octane.rawValue) Octane"
+  }
+}
+
 struct FuelStopDraft {
 
   // MARK: - Properties
 
   var fuelKind: FuelKind?
+  var octane: FuelOctane?
   var photoFields = FuelPhotoFields()
   var odometer = ""
   var placeName = ""
@@ -20,12 +28,17 @@ struct FuelStopDraft {
 
   // MARK: - Lifecycle
 
-  init(stop: FuelStop?, presenter: FuelStopPresenter, defaultFuelKind: FuelKind = .e10Petrol) {
+  init(
+    stop: FuelStop?, presenter: FuelStopPresenter,
+    defaultFuelKind: FuelKind = .e10Petrol, defaultOctane: FuelOctane = .ron95
+  ) {
     guard let stop else {
       fuelKind = defaultFuelKind
+      octane = defaultOctane
       return
     }
     fuelKind = stop.fuelKind
+    octane = stop.octane
     photoFields.quantity = presenter.number(stop.quantityLitres / presenter.litresPerUnit)
     photoFields.price = presenter.decimal(stop.pricePerLitre * Decimal(presenter.litresPerUnit))
     odometer = presenter.number(stop.odometerMetres.map { $0 / presenter.metresPerUnit })
@@ -57,6 +70,9 @@ struct FuelStopDraft {
   func apply(to stop: FuelStop, original: Self, using presenter: FuelStopPresenter) {
     if let fuelKind, fuelKind != original.fuelKind || stop.fuelKind == nil {
       stop.fuelKind = fuelKind
+    }
+    if let octane, octane != original.octane || stop.octane == nil {
+      stop.octane = octane
     }
     if photoFields.quantity != original.photoFields.quantity, let amount = presenter.parse(photoFields.quantity) {
       stop.quantityLitres = amount * presenter.litresPerUnit

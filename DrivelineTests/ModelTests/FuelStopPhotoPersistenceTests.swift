@@ -29,6 +29,7 @@ struct FuelStopPhotoPersistenceTests {
     #expect(stop.pricePerLitre == 2)
     #expect(stop.pumpPhoto == nil)
     #expect(stop.photoImportID == nil)
+    #expect(stop.octane == nil)
   }
 
   @Test func failedSaveKeepsInboxEntryForRetry() throws {

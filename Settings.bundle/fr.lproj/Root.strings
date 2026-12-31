@@ -32,3 +32,10 @@
 "E0 Petrol" = "Essence E0";
 "Diesel" = "Diesel";
 "Bio-Diesel" = "Biodiesel";
+"Default Octane" = "Indice d’octane par défaut";
+"95 Octane" = "Indice d’octane 95";
+"97 Octane" = "Indice d’octane 97";
+"98 Octane" = "Indice d’octane 98";
+"99 Octane" = "Indice d’octane 99";
+"100 Octane" = "Indice d’octane 100";
+"102 Octane" = "Indice d’octane 102";

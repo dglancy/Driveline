@@ -56,6 +56,20 @@ struct UserPreferencesTests {
     #expect(UserPreferences(defaults: defaults).binRetention == expected)
   }
 
+  @Test func defaultFuelOctaneFallsBackTo95() {
+    #expect(makePreferences().defaultFuelOctane == .ron95)
+  }
+
+  @Test(arguments: FuelOctane.allCases.map(\.rawValue) + ["invalid"])
+  func defaultFuelOctaneReadsSettings(value: String) throws {
+    let suiteName = "com.targatrips.Driveline.test-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    defaults.set(value, forKey: "DefaultFuelOctane")
+
+    #expect(UserPreferences(defaults: defaults).defaultFuelOctane == (FuelOctane(rawValue: value) ?? .ron95))
+  }
+
   @Test func defaultFuelKindFallsBackToE10Petrol() {
     #expect(makePreferences().defaultFuelKind == .e10Petrol)
   }

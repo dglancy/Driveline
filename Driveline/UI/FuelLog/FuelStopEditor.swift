@@ -33,7 +33,11 @@ struct FuelStopEditor: View {
     self.driveID = driveID
     let presenter = FuelStopPresenter(locale: locale, currencyCode: stop?.currencyCode ?? locale.currency?.identifier ?? "USD")
     self.presenter = presenter
-    let draft = FuelStopDraft(stop: stop, presenter: presenter, defaultFuelKind: UserPreferences().defaultFuelKind)
+    let preferences = UserPreferences()
+    let draft = FuelStopDraft(
+      stop: stop, presenter: presenter,
+      defaultFuelKind: preferences.defaultFuelKind, defaultOctane: preferences.defaultFuelOctane
+    )
     _original = State(initialValue: draft)
     _draft = State(initialValue: draft)
   }
@@ -51,6 +55,7 @@ struct FuelStopEditor: View {
             Text(FuelStopPresenter.fuelKindName(kind)).tag(Optional(kind))
           }
         }
+        FuelOctanePicker(selection: $draft.octane, includesUnrecorded: original.octane == nil)
         FuelPhotoAmountFields(fields: $draft.photoFields, presenter: presenter)
         numberField("Odometer", unit: presenter.odometerUnit, text: $draft.odometer)
       }
@@ -152,5 +157,21 @@ struct FuelStopEditor: View {
     }
     didSave = true
     dismiss()
+  }
+}
+
+private struct FuelOctanePicker: View {
+  @Binding var selection: FuelOctane?
+  let includesUnrecorded: Bool
+
+  var body: some View {
+    Picker("Octane", selection: $selection) {
+      if includesUnrecorded {
+        Text(FuelStopPresenter.octaneName(nil)).tag(nil as FuelOctane?)
+      }
+      ForEach(FuelOctane.allCases, id: \.self) { octane in
+        Text(FuelStopPresenter.octaneName(octane)).tag(Optional(octane))
+      }
+    }
   }
 }

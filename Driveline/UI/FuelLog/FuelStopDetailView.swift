@@ -68,6 +68,11 @@ struct FuelStopDetailView: View {
         LabeledContent("Fuel Type") {
           Text(FuelStopPresenter.fuelKindName(stop.fuelKind))
         }
+        LabeledContent {
+          Text(FuelStopPresenter.octaneName(stop.octane))
+        } label: {
+          Label("Octane", systemImage: "flame")
+        }
         LabeledContent("Fuel Quantity", value: presenter.quantity(stop.quantityLitres))
         LabeledContent("Price per Unit", value: presenter.price(stop.pricePerLitre))
         LabeledContent("Total Cost", value: presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
