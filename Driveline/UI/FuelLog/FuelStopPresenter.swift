@@ -36,6 +36,17 @@ struct FuelStopPresenter {
     }
   }
 
+  static func octaneName(_ octane: FuelOctane?) -> LocalizedStringResource {
+    guard let octane else { return "Not Recorded" }
+    return "\(octane.rawValue) Octane"
+  }
+
+  func odometerMetres(_ text: String) -> Double? {
+    guard let value = parse(text), value >= 0 else { return nil }
+    let metres = value * metresPerUnit
+    return metres.isFinite ? metres : nil
+  }
+
   func number(_ value: Double?) -> String {
     guard let value else { return "" }
     return value.formatted(.number.precision(.fractionLength(0...10)).locale(locale))

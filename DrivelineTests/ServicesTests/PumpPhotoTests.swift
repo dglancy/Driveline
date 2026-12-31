@@ -227,13 +227,17 @@ struct PumpPhotoTests {
     #expect(metadata.recordedAt == nil)
   }
 
-  @Test func sharedImportCanBeReplayedAndAttachmentPersists() throws {
+  @Test(arguments: [false, true])
+  func sharedImportCanBeReplayedAndAttachmentPersists(includesEntryFields: Bool) throws {
     let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: directory) }
     let inbox = FuelPhotoInbox(directory: directory.appending(path: "inbox"))
     let entry = FuelPhotoImport(
       id: UUID(), recordedAt: .now, quantityLitres: 40, pricePerLitre: 2,
-      currencyCode: "SEK", latitude: 53, longitude: -6, image: Data([1, 2, 3])
+      currencyCode: "SEK", latitude: 53, longitude: -6, image: Data([1, 2, 3]),
+      fuelKindRawValue: includesEntryFields ? FuelKind.e5Petrol.rawValue : nil,
+      octaneRawValue: includesEntryFields ? FuelOctane.ron98.rawValue : nil,
+      odometerMetres: includesEntryFields ? 123_456 : nil
     )
     try inbox.enqueue(entry)
 
@@ -252,5 +256,8 @@ struct PumpPhotoTests {
     #expect(stops.first?.currencyCode == "SEK")
     #expect(stops.first?.pumpPhoto == entry.image)
     #expect(stops.first?.longitude == entry.longitude)
+    #expect(stops.first?.fuelKind == (includesEntryFields ? .e5Petrol : nil))
+    #expect(stops.first?.octane == (includesEntryFields ? .ron98 : nil))
+    #expect(stops.first?.odometerMetres == entry.odometerMetres)
   }
 }

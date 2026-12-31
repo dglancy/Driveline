@@ -7,13 +7,6 @@
 
 import Foundation
 
-extension FuelStopPresenter {
-  static func octaneName(_ octane: FuelOctane?) -> LocalizedStringResource {
-    guard let octane else { return "Not Recorded" }
-    return "\(octane.rawValue) Octane"
-  }
-}
-
 struct FuelStopDraft {
 
   // MARK: - Properties
@@ -54,10 +47,7 @@ struct FuelStopDraft {
 
   func isValid(using presenter: FuelStopPresenter) -> Bool {
     guard photoFields.isValid(using: presenter) else { return false }
-    if !odometer.isEmpty {
-      guard let value = presenter.parse(odometer), value >= 0,
-            (value * presenter.metresPerUnit).isFinite else { return false }
-    }
+    guard odometer.isEmpty || presenter.odometerMetres(odometer) != nil else { return false }
     return temperature.isEmpty || presenter.parse(temperature) != nil
   }
 
@@ -81,7 +71,7 @@ struct FuelStopDraft {
       stop.pricePerLitre = amount / Decimal(presenter.litresPerUnit)
     }
     if odometer != original.odometer {
-      stop.odometerMetres = presenter.parse(odometer).map { $0 * presenter.metresPerUnit }
+      stop.odometerMetres = presenter.odometerMetres(odometer)
       stop.odometerRequestedAt = nil
       stop.odometerAdapterID = nil
     }

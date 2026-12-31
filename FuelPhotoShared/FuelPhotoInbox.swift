@@ -16,6 +16,9 @@ nonisolated struct FuelPhotoImport: Codable, Sendable {
   let latitude: Double?
   let longitude: Double?
   let image: Data
+  var fuelKindRawValue: String?
+  var octaneRawValue: String?
+  var odometerMetres: Double?
 }
 
 nonisolated struct FuelPhotoInbox {
