@@ -39,6 +39,9 @@ enum FuelPhotoImporter {
     stop.latitude = entry.latitude
     stop.longitude = entry.longitude
     stop.pumpPhoto = entry.image
+    stop.fuelKind = entry.fuelKindRawValue.flatMap(FuelKind.init(rawValue:))
+    stop.octane = entry.octaneRawValue.flatMap(FuelOctane.init(rawValue:))
+    stop.odometerMetres = entry.odometerMetres
     context.insert(stop)
     guard context.saveChanges("import shared fuel stop photo") else {
       context.delete(stop)

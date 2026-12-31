@@ -51,24 +51,11 @@ struct FuelStopEditor: View {
   var body: some View {
     Form {
       Section {
-        Picker(selection: $draft.fuelKind) {
-          if original.fuelKind == nil {
-            Text(FuelStopPresenter.fuelKindName(nil)).tag(nil as FuelKind?)
-          }
-          ForEach(FuelKind.allCases, id: \.self) { kind in
-            Text(FuelStopPresenter.fuelKindName(kind)).tag(Optional(kind))
-          }
-        } label: {
-          FuelPhotoFieldLabel(title: "Fuel Type", symbol: newStopSymbol(.fuelType))
-        }
-        FuelOctanePicker(
-          selection: $draft.octane, includesUnrecorded: original.octane == nil, symbol: newStopSymbol(.octane)
+        FuelStopEntryFields(
+          fuelKind: $draft.fuelKind, octane: $draft.octane, fields: $draft.photoFields, odometer: $draft.odometer,
+          presenter: presenter, includesUnrecordedKind: original.fuelKind == nil,
+          includesUnrecordedOctane: original.octane == nil, showsIcons: stop == nil
         )
-        FuelPhotoAmountFields(
-          fields: $draft.photoFields, presenter: presenter,
-          quantitySymbol: newStopSymbol(.fuelQuantity), priceSymbol: newStopSymbol(.pricePerUnit)
-        )
-        numberField("Odometer", unit: presenter.odometerUnit, text: $draft.odometer, symbol: newStopSymbol(.odometer))
       }
       if stop != nil || photoState.isHistorical {
         Section {
@@ -127,10 +114,9 @@ struct FuelStopEditor: View {
 
   private func numberField(
     _ title: LocalizedStringKey, unit: String, text: Binding<String>,
-    keyboard: UIKeyboardType = .decimalPad, symbol: String? = nil
+    keyboard: UIKeyboardType
   ) -> some View {
     HStack {
-      if let symbol { FuelPhotoFieldIcon(symbol: symbol) }
       TextField(title, text: text).keyboardType(keyboard)
       Text(unit).foregroundStyle(.secondary)
     }
@@ -176,24 +162,5 @@ struct FuelStopEditor: View {
     }
     didSave = true
     dismiss()
-  }
-}
-
-private struct FuelOctanePicker: View {
-  @Binding var selection: FuelOctane?
-  let includesUnrecorded: Bool
-  let symbol: String?
-
-  var body: some View {
-    Picker(selection: $selection) {
-      if includesUnrecorded {
-        Text(FuelStopPresenter.octaneName(nil)).tag(nil as FuelOctane?)
-      }
-      ForEach(FuelOctane.allCases, id: \.self) { octane in
-        Text(FuelStopPresenter.octaneName(octane)).tag(Optional(octane))
-      }
-    } label: {
-      FuelPhotoFieldLabel(title: "Octane", symbol: symbol)
-    }
   }
 }

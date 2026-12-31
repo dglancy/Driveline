@@ -128,6 +128,8 @@
 			membershipExceptions = (
 				"Extensions/Measurement+Extensions.swift",
 				Models/FuelKind.swift,
+				Models/FuelOctane.swift,
+				UI/FuelLog/FuelPumpPhotoZoomView.swift,
 				UI/FuelLog/FuelStopPresenter.swift,
 			);
 			target = 6D4090000000000000000001 /* FuelPhotoShareExtension */;
