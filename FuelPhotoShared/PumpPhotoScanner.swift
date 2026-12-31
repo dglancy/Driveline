@@ -21,7 +21,10 @@ nonisolated struct PumpPhotoScan: Sendable {
 nonisolated enum PumpPhotoScanner {
 
   @concurrent
-  static func scan(_ data: Data) async throws -> PumpPhotoScan {
+  static func scan(
+    _ data: Data,
+    extract: @Sendable (CGImage) async -> PumpReading? = PumpPhotoIntelligence.extract(from:)
+  ) async throws -> PumpPhotoScan {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
       throw CocoaError(.fileReadCorruptFile)
     }
@@ -30,9 +33,16 @@ nonisolated enum PumpPhotoScanner {
     guard let image = thumbnail(source, maxSize: 2400) else { throw CocoaError(.fileReadCorruptFile) }
 
     try Task.checkCancellation()
-    let fragments = recognize(CIImage(cgImage: image))
-    let initial = PumpReading(fragments: fragments)
-    let reading = try retryReading(initial, source: source)
+    let extracted = await extract(image)
+    try Task.checkCancellation()
+    let reading: PumpReading
+    if let extracted {
+      reading = extracted
+    } else {
+      let fragments = recognize(CIImage(cgImage: image))
+      let initial = PumpReading(fragments: fragments)
+      reading = try retryReading(initial, source: source)
+    }
 
     let output = NSMutableData()
     guard let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil) else {

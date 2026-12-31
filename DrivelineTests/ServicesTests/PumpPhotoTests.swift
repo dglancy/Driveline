@@ -180,6 +180,47 @@ struct PumpPhotoTests {
     #expect(values.price == nil)
   }
 
+  @Test func cancelledExtractionReturnsNoReading() async throws {
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { _ in }
+    let pixels = try #require(image.cgImage)
+    let task = Task {
+      withUnsafeCurrentTask { $0?.cancel() }
+      return await PumpPhotoIntelligence.extract(from: pixels)
+    }
+
+    #expect(await task.value == nil)
+  }
+
+  @Test func prefersAnExtractedReadingToVisionOCR() async throws {
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { _ in }
+    let data = try #require(image.pngData())
+    let scan = try await PumpPhotoScanner.scan(data) { _ in
+      PumpPhotoIntelligence.Extraction(
+        quantity: "10.0", quantityUnit: "gal", unitPrice: "3.80", priceUnit: "gal", saleTotal: "38.00"
+      ).reading
+    }
+    let values = scan.reading.converted(
+      litresPerUnit: Measurement(value: 1, unit: UnitVolume.gallons).converted(to: .liters).value
+    )
+    #expect(values.quantity == 10)
+    #expect(values.price == Decimal(string: "3.80"))
+  }
+
+  @Test(arguments: [
+    PumpPhotoIntelligence.Extraction(
+      quantity: nil, quantityUnit: "L", unitPrice: "1.60", priceUnit: "L", saleTotal: "64.00"
+    ),
+    PumpPhotoIntelligence.Extraction(
+      quantity: "40.00", quantityUnit: "L", unitPrice: "1.60", priceUnit: "L", saleTotal: "80.00"
+    ),
+    PumpPhotoIntelligence.Extraction(
+      quantity: "40.00", quantityUnit: "L", unitPrice: "0", priceUnit: "L", saleTotal: nil
+    )
+  ])
+  func rejectsIncompleteOrInconsistentModelReadings(extraction: PumpPhotoIntelligence.Extraction) {
+    #expect(extraction.reading == nil)
+  }
+
   @Test func scanReadsPumpFixtureAndStripsLocationFromAttachment() async throws {
     let size = CGSize(width: 1200, height: 600)
     let image = UIGraphicsImageRenderer(size: size).image { context in
@@ -209,7 +250,7 @@ struct PumpPhotoTests {
     ] as CFDictionary)
     try #require(CGImageDestinationFinalize(destination))
 
-    let scan = try await PumpPhotoScanner.scan(output as Data)
+    let scan = try await PumpPhotoScanner.scan(output as Data, extract: { _ in nil })
     let values = scan.reading.converted(litresPerUnit: 1)
     #expect(values.quantity == 40)
     #expect(values.price == Decimal(string: "1.60"))
