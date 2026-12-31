@@ -18,6 +18,7 @@ struct ResizableLayoutTests {
   @Test
   func statsPanelStacksInNarrowWindowAndReturnsToWideLayout() {
     let panel = HomeStatsPanelView(
+      routeCountTitle: HomePresenter.routeCountTitle(for: .all),
       driveCount: 100,
       distanceValue: "10,000",
       distanceUnit: "km",

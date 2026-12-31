@@ -28,6 +28,11 @@ struct HomePresenterTests {
     #expect(RouteRow(route: Route()).categoryLabel == nil)
   }
 
+  @Test(arguments: zip(HomeActivityFilter.allCases, ["ROUTES", "DRIVES", "WALKS"]))
+  func routeCountTitleMatchesActivityFilter(filter: HomeActivityFilter, expectedTitle: String) {
+    #expect(HomePresenter.routeCountTitle(for: filter) == expectedTitle)
+  }
+
   // MARK: - statsScopeLabel
 
   @Test
