@@ -159,13 +159,20 @@ final class HomeScreenUITests: BaseXCTestCase {
 
     app.buttons["NewDriveButton"].tap()
     app.buttons["Start Drive"].tap()
-    XCTAssertTrue(app.buttons["FinishDriveButton"].waitForExistence(timeout: 5))
-    app.buttons["FinishDriveButton"].tap()
+    let finish = app.buttons["FinishDriveButton"]
+    XCTAssertTrue(finish.waitForExistence(timeout: 5))
+    finish.tap()
+    XCTAssertTrue(finish.waitForNonExistence(timeout: 5), "The recording screen should close.")
 
     app.buttons["More options"].tap()
     app.buttons["Select Drives"].tap()
+    XCTAssertTrue(app.staticTexts["0 selected"].waitForExistence(timeout: 5), "Selection mode should open.")
+
     app.buttons["Drive row 0"].tap()
+    XCTAssertTrue(app.staticTexts["1 selected"].waitForExistence(timeout: 5), "The first drive should be selected.")
     app.buttons["Drive row 1"].tap()
+    XCTAssertTrue(app.staticTexts["2 selected"].waitForExistence(timeout: 5), "Both drives should be selected.")
+
     app.buttons["Actions"].tap()
     app.buttons["Merge"].tap()
 
