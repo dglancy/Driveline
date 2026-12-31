@@ -24,7 +24,10 @@ struct FuelPhotoShareView: View {
   @Environment(\.locale) private var locale
 
   private var presenter: FuelStopPresenter {
-    FuelStopPresenter(locale: locale, currencyCode: fields.currencyCode ?? locale.currency?.identifier ?? "USD")
+    FuelStopPresenter(
+      locale: locale, currencyCode: fields.currencyCode ?? locale.currency?.identifier ?? "EUR",
+      inputVolume: fields.inputVolume
+    )
   }
 
   private var canSave: Bool {
@@ -86,7 +89,7 @@ struct FuelPhotoShareView: View {
       return
     }
     let coordinate = fields.coordinate(using: presenter)
-    let entry = FuelPhotoImport(
+    var entry = FuelPhotoImport(
       id: importID,
       recordedAt: fields.recordedAt,
       quantityLitres: amounts.litres,
@@ -99,6 +102,10 @@ struct FuelPhotoShareView: View {
       octaneRawValue: octane?.rawValue,
       odometerMetres: presenter.odometerMetres(odometer)
     )
+    entry.exactQuantityLitres = presenter.parsePrice(fields.quantity).map { $0 * presenter.decimalLitresPerUnit }
+    entry.localTotal = fields.localTotal(using: presenter)
+    entry.reading = scan.reading
+    entry.needsCurrencyDetection = scan.reading?.currencyCode == nil && coordinate != nil
     do {
       try inbox.enqueue(entry)
       finish(true)

@@ -31,8 +31,20 @@ final class FuelStop {
   var metadataRequestID: UUID?
   @Attribute(.externalStorage) var pumpPhoto: Data?
   var photoImportID: UUID?
+  var exactQuantityLitres: Decimal?
+  var localTotal: Decimal?
+  var convertedTotal: Decimal?
+  var homeCurrencyCode: String?
+  var rateData: Data?
+  var pumpReadingData: Data?
+  var needsCurrencyDetection: Bool?
 
   // MARK: - Computed Properties
+
+  var fuelRate: FuelRate? {
+    get { rateData.flatMap { try? JSONDecoder().decode(FuelRate.self, from: $0) } }
+    set { rateData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+  }
 
   var fuelKind: FuelKind? {
     get { fuelKindRawValue.flatMap(FuelKind.init(rawValue:)) }

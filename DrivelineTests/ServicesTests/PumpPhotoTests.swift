@@ -81,8 +81,8 @@ struct PumpPhotoTests {
         quantity: "10.0", quantityUnit: "gal", unitPrice: "3.80", priceUnit: "gal", saleTotal: "38.00", priceCurrency: nil
       ).reading
     }
-    let values = try #require(scan.reading).converted(
-      litresPerUnit: Measurement(value: 1, unit: UnitVolume.gallons).converted(to: .liters).value
+    let values = try #require(scan.reading).decimalAmounts(
+      litresPerUnit: PumpReading.Volume.gallons.decimalLitres
     )
     #expect(values.quantity == 10)
     #expect(values.price == Decimal(string: "3.80"))
@@ -93,13 +93,10 @@ struct PumpPhotoTests {
       quantity: nil, quantityUnit: "L", unitPrice: "1.60", priceUnit: "L", saleTotal: "64.00", priceCurrency: nil
     ),
     PumpPhotoIntelligence.Extraction(
-      quantity: "40.00", quantityUnit: "L", unitPrice: "1.60", priceUnit: "L", saleTotal: "80.00", priceCurrency: nil
-    ),
-    PumpPhotoIntelligence.Extraction(
       quantity: "40.00", quantityUnit: "L", unitPrice: "0", priceUnit: "L", saleTotal: nil, priceCurrency: nil
     )
   ])
-  func rejectsIncompleteOrInconsistentModelReadings(extraction: PumpPhotoIntelligence.Extraction) {
+  func rejectsIncompleteOrInvalidModelReadings(extraction: PumpPhotoIntelligence.Extraction) {
     #expect(extraction.reading == nil)
   }
 
@@ -164,12 +161,35 @@ struct PumpPhotoTests {
     #expect(reading.unitPrice == Decimal(string: "2.059"))
   }
 
-  @Test func rejectsEuroSaleWhenDecimalShiftsCannotReconcileIt() {
+  @Test func flagsEuroSaleWhenDecimalShiftsCannotReconcileIt() throws {
     let extraction = PumpPhotoIntelligence.Extraction(
       quantity: "61.29", quantityUnit: "L", unitPrice: "205.9", priceUnit: "L",
       saleTotal: "95.00", priceCurrency: "EUR cents"
     )
-    #expect(extraction.reading == nil)
+    let reading = try #require(extraction.reading)
+    #expect(reading.needsReview == true)
+    #expect(reading.observedTotal == 95)
+    #expect(reading.observedUnitPrice == "205.9")
+  }
+
+  @Test func interpretsLabelledVisionObservationsForReview() throws {
+    let reading = try #require(PumpPhotoScanner.heuristicReading(from: [
+      "Volume 46,25 L", "Price per L 16,99 SEK", "Total 785,79 SEK"
+    ]))
+    #expect(reading.quantity == Decimal(4_625) / 100)
+    #expect(reading.unitPrice == Decimal(1_699) / 100)
+    #expect(reading.observedTotal == Decimal(78_579) / 100)
+    #expect(reading.currencyCode == "SEK")
+    #expect(reading.needsReview == true)
+  }
+
+  @Test func extractsImperialGallons() throws {
+    let reading = try #require(PumpPhotoIntelligence.Extraction(
+      quantity: "10", quantityUnit: "UK gal", unitPrice: "5", priceUnit: "UK gal",
+      saleTotal: "50", priceCurrency: "GBP"
+    ).reading)
+    #expect(reading.quantityUnit == .imperialGallons)
+    #expect(reading.matchesSaleTotal(50))
   }
 
   @Test func keepsAttachmentAndMetadataWithoutAnExtractedReading() async throws {

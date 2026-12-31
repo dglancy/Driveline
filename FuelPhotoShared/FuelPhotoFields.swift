@@ -12,15 +12,20 @@ struct FuelPhotoFields {
   var quantity = ""
   var price = ""
   private(set) var currencyCode: String?
+  private(set) var reading: PumpReading?
   var recordedAt = Date.now
   var latitude = ""
   var longitude = ""
 
+  var inputVolume: PumpReading.Volume? { reading?.quantityUnit ?? reading?.priceUnit }
+
   mutating func apply(_ scan: PumpPhotoScan, historical: Bool, using presenter: FuelStopPresenter) {
-    if let reading = scan.reading {
-      let amounts = reading.converted(litresPerUnit: presenter.litresPerUnit)
+    reading = scan.reading
+    if let reading {
+      let factor = inputVolume?.decimalLitres ?? presenter.decimalLitresPerUnit
+      let amounts = reading.decimalAmounts(litresPerUnit: factor)
       currencyCode = reading.currencyCode
-      quantity = presenter.number(amounts.quantity)
+      quantity = presenter.decimal(amounts.quantity)
       price = presenter.decimal(amounts.price)
     }
     if historical {
@@ -30,11 +35,18 @@ struct FuelPhotoFields {
     }
   }
 
-  func amounts(using presenter: FuelStopPresenter) -> (litres: Double, pricePerLitre: Decimal)? {
-    guard let quantity = presenter.parse(quantity), quantity > 0,
+  func localTotal(using presenter: FuelStopPresenter) -> Decimal? {
+    guard let quantity = presenter.parsePrice(quantity), quantity > 0,
           let price = presenter.parsePrice(price), price > 0 else { return nil }
-    let litres = quantity * presenter.litresPerUnit
-    let pricePerLitre = price / Decimal(presenter.litresPerUnit)
+    let total = quantity * price
+    return total.isNaN ? nil : total
+  }
+
+  func amounts(using presenter: FuelStopPresenter) -> (litres: Double, pricePerLitre: Decimal)? {
+    guard let quantity = presenter.parsePrice(quantity), quantity > 0,
+          let price = presenter.parsePrice(price), price > 0 else { return nil }
+    let litres = NSDecimalNumber(decimal: quantity * presenter.decimalLitresPerUnit).doubleValue
+    let pricePerLitre = price / presenter.decimalLitresPerUnit
     guard litres.isFinite, pricePerLitre > 0 else { return nil }
     return (litres, pricePerLitre)
   }
@@ -62,11 +74,22 @@ struct FuelPhotoAmountFields: View {
       if let quantitySymbol { FuelPhotoFieldIcon(symbol: quantitySymbol) }
       TextField("Fuel Quantity", text: $fields.quantity).keyboardType(.decimalPad)
       Text(presenter.quantityUnit).foregroundStyle(.secondary)
+      reviewIcon
     }
     HStack {
       if let priceSymbol { FuelPhotoFieldIcon(symbol: priceSymbol) }
       TextField("Price per Unit", text: $fields.price).keyboardType(.decimalPad)
       Text(presenter.priceUnit).foregroundStyle(.secondary)
+      reviewIcon
+    }
+  }
+
+  @ViewBuilder
+  private var reviewIcon: some View {
+    if fields.reading?.needsReview == true {
+      Image(systemName: "exclamationmark.circle")
+        .foregroundStyle(.secondary)
+        .accessibilityHidden(true)
     }
   }
 }

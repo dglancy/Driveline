@@ -32,8 +32,9 @@ struct FuelStopDraft {
     }
     fuelKind = stop.fuelKind
     octane = stop.octane
-    photoFields.quantity = presenter.number(stop.quantityLitres / presenter.litresPerUnit)
-    photoFields.price = presenter.decimal(stop.pricePerLitre * Decimal(presenter.litresPerUnit))
+    photoFields.quantity = stop.exactQuantityLitres.map { presenter.decimal($0 / presenter.decimalLitresPerUnit) }
+      ?? presenter.number(stop.quantityLitres / presenter.litresPerUnit)
+    photoFields.price = presenter.decimal(stop.pricePerLitre * presenter.decimalLitresPerUnit)
     odometer = presenter.number(stop.odometerMetres.map { $0 / presenter.metresPerUnit })
     photoFields.recordedAt = stop.recordedAt
     placeName = stop.placeName ?? ""
@@ -64,11 +65,13 @@ struct FuelStopDraft {
     if let octane, octane != original.octane || stop.octane == nil {
       stop.octane = octane
     }
-    if photoFields.quantity != original.photoFields.quantity, let amount = presenter.parse(photoFields.quantity) {
-      stop.quantityLitres = amount * presenter.litresPerUnit
+    if photoFields.quantity != original.photoFields.quantity, let amount = presenter.parsePrice(photoFields.quantity) {
+      let litres = amount * presenter.decimalLitresPerUnit
+      stop.exactQuantityLitres = litres
+      stop.quantityLitres = NSDecimalNumber(decimal: litres).doubleValue
     }
     if photoFields.price != original.photoFields.price, let amount = presenter.parsePrice(photoFields.price) {
-      stop.pricePerLitre = amount / Decimal(presenter.litresPerUnit)
+      stop.pricePerLitre = amount / presenter.decimalLitresPerUnit
     }
     if odometer != original.odometer {
       stop.odometerMetres = presenter.odometerMetres(odometer)

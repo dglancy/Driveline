@@ -23,6 +23,13 @@ struct UserPreferences {
     }
   }
 
+  static let homeCurrencyKey = "fuelHomeCurrency"
+  static let defaultHomeCurrency = "EUR"
+
+  var homeCurrency: String {
+    defaults.string(forKey: Self.homeCurrencyKey) ?? Self.defaultHomeCurrency
+  }
+
   var binRetention: BinRetention {
     defaults.string(forKey: "BinRetentionDays").flatMap(BinRetention.init(rawValue:)) ?? .thirtyDays
   }
