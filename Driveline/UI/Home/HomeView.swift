@@ -85,7 +85,7 @@ struct HomeView: View {
         HomeActivityPicker(selection: $activityFilter)
         content
       }
-        .navigationTitle("Drives")
+        .navigationTitle("Routes")
         .searchable(text: $searchText, prompt: "Search")
         .searchDictationBehavior(.inline(activation: .onSelect))
         .onChange(of: searchText) { selectedDriveIDs.removeAll() }

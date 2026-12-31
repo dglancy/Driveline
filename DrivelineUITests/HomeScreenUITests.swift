@@ -107,7 +107,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
     XCTAssertTrue(app.buttons["Edit Drive Details"].waitForExistence(timeout: 5))
     app.buttons["Back"].tap()
-    XCTAssertTrue(app.navigationBars["Drives"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.navigationBars["Routes"].waitForExistence(timeout: 5))
   }
 
   @MainActor
