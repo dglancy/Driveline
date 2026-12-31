@@ -95,25 +95,17 @@ struct RouteDetailPresenterTests {
   // MARK: - Category
 
   @Test
-  func hasCategoryIsFalseWhenCategoryIsNone() {
+  func categoryDisplayNameIsNilWhenCategoryIsNone() {
     let presenter = RouteDetailPresenter(route: makeDrive())
-    #expect(presenter.hasCategory == false)
+    #expect(presenter.categoryDisplayName == nil)
   }
 
-  @Test
-  func hasCategoryIsTrueWhenCategoryIsSet() {
+  @Test(arguments: [Route.Category.errand, .urban, .roadTrip, .scenic, .mixed, .walk])
+  func categoryDisplayNameMatchesRouteCategory(category: Route.Category) {
     let drive = makeDrive()
-    drive.category = .scenic
+    drive.category = category
     let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.hasCategory == true)
-  }
-
-  @Test
-  func categoryDisplayNameMatchesDriveCategory() {
-    let drive = makeDrive()
-    drive.category = .roadTrip
-    let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.categoryDisplayName == Drive.Category.roadTrip.displayName)
+    #expect(presenter.categoryDisplayName == category.displayName)
   }
 
   @Test

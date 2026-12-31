@@ -162,10 +162,10 @@ struct RouteDetailView: View {
         .lineLimit(2)
         .minimumScaleFactor(0.1)
         .dynamicTypeSize(.xSmall ... .accessibility1)
-      Text(presenter.dateString)
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .dynamicTypeSize(.xSmall ... .accessibility1)
+      RouteDetailDate(
+        date: presenter.dateString,
+        categoryLabel: presenter.categoryDisplayName
+      )
     }
   }
 
@@ -431,17 +431,6 @@ private struct RouteDetailMetadataCard: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      if presenter.hasCategory {
-        IconRow(title: String(localized: "Category", comment: "Metadata row"), trailing: presenter.categoryDisplayName) {
-          Image(systemName: Icons.Stats.category)
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            .dynamicTypeSize(.xSmall ... .accessibility1)
-        }
-
-        Divider().padding(.leading, 52)
-      }
-
       if presenter.showsTopSpeed {
         IconRow(title: String(localized: "Top Speed", comment: "Metadata row"), trailing: presenter.topSpeed(maxSpeedMPS: maxSpeedMPS)) {
           Image(systemName: Icons.Stats.speed)
@@ -481,6 +470,35 @@ private struct RouteDetailMetadataCard: View {
       }
     }
     .cardBackground(cornerRadius: 16)
+  }
+}
+
+private struct RouteDetailDate: View {
+  let date: String
+  let categoryLabel: String?
+
+  var body: some View {
+    if let categoryLabel {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          dateText
+          RouteCategoryBadge(label: categoryLabel)
+        }
+        VStack(alignment: .leading, spacing: 4) {
+          dateText
+          RouteCategoryBadge(label: categoryLabel)
+        }
+      }
+    } else {
+      dateText
+    }
+  }
+
+  private var dateText: some View {
+    Text(date)
+      .font(.callout)
+      .foregroundStyle(.secondary)
+      .dynamicTypeSize(.xSmall ... .accessibility1)
   }
 }
 

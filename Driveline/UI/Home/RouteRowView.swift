@@ -21,6 +21,7 @@ struct RouteRowView: View {
   let route: Route
   let display: RouteRowDisplay
   var style: Style = .list()
+  var categoryLabel: String?
 
   // MARK: - Body
 
@@ -46,11 +47,19 @@ struct RouteRowView: View {
           .accessibilityHidden(true)
       }
       driveBadge
-      textContent(nameFont: .body.weight(.semibold), dateFont: .subheadline)
+      RouteRowText(
+        name: route.displayName,
+        dateTimeLabel: display.dateTimeLabel,
+        nameFont: .body.weight(.semibold),
+        dateFont: .subheadline,
+        categoryLabel: categoryLabel
+      )
       statsContent(distanceFont: .callout, durationFont: .footnote)
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel(ListFormatter.localizedString(byJoining: [route.displayName, display.formattedDistance, display.dateTimeLabel]))
+    .accessibilityLabel(ListFormatter.localizedString(byJoining:
+      [route.displayName, display.formattedDistance, display.dateTimeLabel, categoryLabel].compactMap { $0 }
+    ))
     .accessibilityAddTraits(isSelected == true ? .isSelected : [])
   }
 
@@ -58,7 +67,12 @@ struct RouteRowView: View {
   private func cardBody(index: Int) -> some View {
     HStack(spacing: 13) {
       indexBadge(index: index)
-      textContent(nameFont: .callout.weight(.semibold), dateFont: .footnote)
+      RouteRowText(
+        name: route.displayName,
+        dateTimeLabel: display.dateTimeLabel,
+        nameFont: .callout.weight(.semibold),
+        dateFont: .footnote
+      )
       statsContent(distanceFont: .callout.weight(.medium), durationFont: .caption)
     }
     .padding(.horizontal, 15)
@@ -91,21 +105,6 @@ struct RouteRowView: View {
     }
   }
 
-  private func textContent(nameFont: Font, dateFont: Font) -> some View {
-    VStack(alignment: .leading, spacing: 1) {
-      Text(route.displayName)
-        .font(nameFont)
-        .lineLimit(2)
-        .dynamicTypeSize(.xSmall ... .accessibility1)
-      Text(display.dateTimeLabel)
-        .font(dateFont)
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
-        .dynamicTypeSize(.xSmall ... .accessibility1)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
   private func statsContent(distanceFont: Font, durationFont: Font) -> some View {
     VStack(alignment: .trailing, spacing: 1) {
       Text(display.formattedDistance)
@@ -118,5 +117,32 @@ struct RouteRowView: View {
           .dynamicTypeSize(.xSmall ... .accessibility1)
       }
     }
+  }
+}
+
+private struct RouteRowText: View {
+  let name: String
+  let dateTimeLabel: String
+  let nameFont: Font
+  let dateFont: Font
+  var categoryLabel: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Text(name)
+        .font(nameFont)
+        .lineLimit(2)
+        .dynamicTypeSize(.xSmall ... .accessibility1)
+      Text(dateTimeLabel)
+        .font(dateFont)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .dynamicTypeSize(.xSmall ... .accessibility1)
+      if let categoryLabel {
+        RouteCategoryBadge(label: categoryLabel)
+          .padding(.top, 3)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

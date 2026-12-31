@@ -34,7 +34,6 @@ enum Icons {
     static let location = "location"
     static let gpsSignal = "antenna.radiowaves.left.and.right"
     static let startedBy = "timer"
-    static let category = "tag"
   }
 
   // MARK: - Navigation

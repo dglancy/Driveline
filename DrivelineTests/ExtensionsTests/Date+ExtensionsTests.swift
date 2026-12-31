@@ -39,9 +39,12 @@ struct DateExtensionsTests {
 
   // MARK: - longDateString
 
-  @Test("longDateString returns wide weekday, wide month, and day in en_GB")
-  func testLongDateStringEnGB() {
-    #expect(referenceDate.longDateString(locale: Locale(identifier: "en_GB")) == "Wednesday 8 January")
+  @Test("longDateString includes the year in the locale’s date order", arguments: [
+    ("en_GB", "Wednesday, 8 January 2025"),
+    ("en_US", "Wednesday, January 8, 2025"),
+  ])
+  func longDateStringIncludesYear(localeIdentifier: String, expected: String) {
+    #expect(referenceDate.longDateString(locale: Locale(identifier: localeIdentifier)) == expected)
   }
 
   // MARK: - weekdayName

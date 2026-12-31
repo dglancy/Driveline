@@ -40,8 +40,7 @@ struct RouteDetailPresenter {
   }
 
   var showsTopSpeed: Bool { !drive.isWalk }
-  var hasCategory: Bool { drive.category != .none }
-  var categoryDisplayName: String { drive.category.displayName }
+  var categoryDisplayName: String? { drive.category == .none ? nil : drive.category.displayName }
   var triggerDisplayName: String { drive.trigger.displayName }
   var locationSourceDisplayName: String? {
     let sources = drive.positions?.map { $0.locationSource ?? .unknown } ?? []

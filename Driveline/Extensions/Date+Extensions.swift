@@ -16,7 +16,7 @@ extension Date {
   }
 
   nonisolated func longDateString(locale: Locale = .current) -> String {
-    formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale))
+    formatted(.dateTime.weekday(.wide).month(.wide).day().year().locale(locale))
   }
 
   nonisolated func weekdayName(locale: Locale = .current) -> String {

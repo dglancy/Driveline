@@ -16,7 +16,6 @@ struct IconsTests {
 
   @Test
   func driveDetailMetadataIconsUseExpectedSymbols() {
-    #expect(Icons.Stats.category == "tag")
     #expect(Icons.Stats.speed == "gauge")
     #expect(Icons.Stats.location == "location")
     #expect(Icons.Stats.gpsSignal == "antenna.radiowaves.left.and.right")
