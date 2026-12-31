@@ -31,6 +31,12 @@ extension Route {
     return startOdometerMetres + distance
   }
 
+  func storeEndOdometerEstimateIfNeeded() {
+    guard let estimate = estimatedEndOdometerMetres else { return }
+    endOdometerMetres = estimate
+    endOdometerIsEstimated = true
+  }
+
   var activeDurationSeconds: Double {
     max(0, (endedAt ?? .now).timeIntervalSince(startedAt))
   }

@@ -29,9 +29,11 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
     #expect(route.startOdometerMetres == 54_292_400)
     locationService.locationPublisher.send(CLLocation(latitude: 53.37, longitude: -6.37))
     #expect(odometer.readCount == 1)
+    route.accumulatedDistanceMetres = 2_500
 
     #expect(await service.finishDrive())
     #expect(route.endOdometerMetres == 54_294_100)
+    #expect(route.endOdometerIsEstimated == false)
     #expect(odometer.readCount == 2)
 
     service.startWalk()
@@ -71,15 +73,41 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
     let (service, _, _) = await makeServices(userPreferences: preferences, odometerService: odometer)
     let drive = try insertFinishedDrive()
     drive.startOdometerMetres = 54_292_400
+    drive.endOdometerMetres = 54_293_000
+    drive.endOdometerIsEstimated = true
 
     service.startDrive(trigger: .automatic)
 
     #expect(service.drive === drive)
     #expect(odometer.prepareCount == 1)
     #expect(odometer.readCount == 0)
+    #expect(drive.endOdometerMetres == nil)
+    #expect(drive.endOdometerIsEstimated == nil)
     #expect(await service.finishDrive())
     #expect(drive.startOdometerMetres == 54_292_400)
     #expect(drive.endOdometerMetres == 54_294_100)
+  }
+
+  @Test
+  func persistsEstimatedArrivalWhenAdapterDoesNotReply() async throws {
+    let odometer = TestOdometer(readings: [54_292_400, nil])
+    let (service, _, _) = await makeServices(odometerService: odometer)
+    service.startDrive()
+    let route = try #require(service.drive)
+    for _ in 0..<100 where route.startOdometerMetres == nil {
+      await Task.yield()
+    }
+    try #require(route.startOdometerMetres != nil)
+    route.accumulatedDistanceMetres = 2_500
+
+    #expect(await service.finishDrive())
+
+    let routeID = route.id
+    let freshContext = ModelContext(try #require(container))
+    let descriptor = FetchDescriptor<Route>(predicate: #Predicate { $0.id == routeID })
+    let persisted = try #require(try freshContext.fetch(descriptor).first)
+    #expect(persisted.endOdometerMetres == 54_294_900)
+    #expect(persisted.endOdometerIsEstimated == true)
   }
 
   @Test

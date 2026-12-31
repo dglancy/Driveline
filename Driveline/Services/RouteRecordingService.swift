@@ -139,9 +139,11 @@ final class RouteRecordingService {
       drive.status = .finished
       finishedDriveDate = drive.startedAt
       locationDataRecorder.stopRecording()
+      drive.storeEndOdometerEstimateIfNeeded()
       savedSuccessfully = modelContext.saveChanges("finishing drive")
       if let metres = await arrivalOdometerTask?.value {
         drive.endOdometerMetres = metres
+        drive.endOdometerIsEstimated = false
         modelContext.saveChanges("saving arrival odometer")
       }
       fetchEndWeather(for: drive)
@@ -212,6 +214,7 @@ final class RouteRecordingService {
     route.endedAt = nil
     route.endPlaceName = nil
     route.endOdometerMetres = nil
+    route.endOdometerIsEstimated = nil
     self.drive = route
     modelContext.saveChanges()
     locationDataRecorder.startRecording(with: route)

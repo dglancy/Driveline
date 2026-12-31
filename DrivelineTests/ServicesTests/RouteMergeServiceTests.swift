@@ -98,6 +98,7 @@ final class RouteMergeServiceTests: SwiftDataBaseTestCase {
     second.endPlaceName = "Shorter drive"
     first.startOdometerMetres = 54_292_400
     first.endOdometerMetres = 54_294_100
+    first.endOdometerIsEstimated = true
     second.startOdometerMetres = 54_293_000
     second.endOdometerMetres = 54_293_600
     try context!.save()
@@ -115,6 +116,7 @@ final class RouteMergeServiceTests: SwiftDataBaseTestCase {
     #expect(merged.endPlaceName == "Destination")
     #expect(merged.startOdometerMetres == 54_292_400)
     #expect(merged.endOdometerMetres == 54_294_100)
+    #expect(merged.endOdometerIsEstimated == true)
   }
 
   // MARK: - merge status

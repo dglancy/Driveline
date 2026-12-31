@@ -62,12 +62,14 @@ actor RouteMergeService {
     merged.endPlaceName = arrival.endPlaceName
     merged.startOdometerMetres = first.startOdometerMetres
     merged.endOdometerMetres = arrival.endOdometerMetres
+    merged.endOdometerIsEstimated = arrival.endOdometerIsEstimated
     merged.weatherReadings = [first.startWeather, arrival.endWeather].compactMap { $0 }
     modelContext.insert(merged)
 
     await reparent(positions: combinedPositions, to: merged, onProgress: onProgress)
 
     merged.accumulatedDistanceMetres = Route.distanceMetres(for: combinedPositions)
+    merged.storeEndOdometerEstimateIfNeeded()
 
     let currentContext = ModelContext(modelContainer)
     guard (try? currentContext.fetchCount(descriptor)) == uniqueIDs.count else {
