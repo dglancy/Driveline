@@ -17,6 +17,7 @@ struct HomeView: View {
 
   @Environment(AdapterState.self) private var adapterState
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(RouteRecordingService.self) private var driveService
   @Environment(SpotlightIndexingService.self) private var spotlightIndexingService
   @Environment(LocationService.self) private var locationService
@@ -43,6 +44,8 @@ struct HomeView: View {
   @State private var mergeSelection: MergeSelection?
   @State private var showingBin = false
   @State private var showingOdometer = false
+  @State private var showingOdometerSheet = false
+  @State private var isUsingInnerDisplay = false
   @State private var showingLocationPrimer: Bool = false
   @State private var showingAutomationSetup: Bool = false
   @State private var hasSeenAutomationSetup: Bool = UserPreferences().hasSeenAutomationSetup
@@ -117,7 +120,17 @@ struct HomeView: View {
         if !isShowing { disconnectOdometerSetup() }
       }
       .onChange(of: scenePhase) { _, phase in
-        if phase == .background && showingOdometer { disconnectOdometerSetup() }
+        if phase == .background && (showingOdometer || showingOdometerSheet) { disconnectOdometerSetup() }
+      }
+      .background {
+        if #available(iOS 27.1, *) {
+          GeometryReader { geometry in
+            let hasFold = !geometry.reservedRegions(kind: .division, options: .includeInactive).isEmpty
+            Color.clear.onChange(of: hasFold && horizontalSizeClass == .regular, initial: true) { _, isInner in
+              isUsingInnerDisplay = isInner
+            }
+          }
+        }
       }
       .onChange(of: columnVisibility, initial: false, updateSidebarVisibilityPreference)
       .onContinueUserActivity(CSSearchableItemActionType, perform: handleSpotlightActivity)
@@ -132,6 +145,11 @@ struct HomeView: View {
       ))
       .sheet(item: $mergeSelection, content: mergeSheet)
       .sheet(isPresented: $showingBin) { RouteBinView() }
+      .sheet(isPresented: $showingOdometerSheet, onDismiss: disconnectOdometerSetup) {
+        NavigationStack {
+          OdometerView(isPresentedAsSheet: true) { showingOdometerSheet = false }
+        }
+      }
   }
 
   // MARK: - Private Views
@@ -139,7 +157,7 @@ struct HomeView: View {
   private var detail: some View {
     NavigationStack {
       if showingOdometer {
-        OdometerView(onBack: closeOdometer)
+        OdometerView(isPresentedAsSheet: false, onBack: closeOdometer)
       } else if let selectedDrive {
         RouteDetailView(
           route: selectedDrive,
@@ -377,6 +395,11 @@ struct HomeView: View {
   }
 
   private func openOdometer() {
+    if isUsingInnerDisplay {
+      showingOdometerSheet = true
+      return
+    }
+
     showingOdometer = true
     selectedDriveID = nil
     preferredCompactColumn = .detail

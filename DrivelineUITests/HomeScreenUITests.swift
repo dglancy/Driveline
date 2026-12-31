@@ -38,7 +38,7 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
-  func testOBDIIAdaptorBackInExpandedWindow() throws {
+  func testOBDIIAdaptorSheetInExpandedWindow() throws {
     let originalOrientation = XCUIDevice.shared.orientation
     defer { XCUIDevice.shared.orientation = originalOrientation }
 
@@ -51,8 +51,8 @@ final class HomeScreenUITests: BaseXCTestCase {
 
     let adaptor = app.navigationBars["OBD-II Adaptor"]
     XCTAssertTrue(adaptor.waitForExistence(timeout: 5))
-    XCTAssertTrue(app.buttons["More options"].isHittable)
-    adaptor.buttons["Back"].tap()
+    XCTAssertFalse(adaptor.buttons["Back"].exists)
+    adaptor.buttons["Close"].tap()
     XCTAssertTrue(adaptor.waitForNonExistence(timeout: 5))
     XCTAssertTrue(app.buttons["More options"].isHittable)
   }

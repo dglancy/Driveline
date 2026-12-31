@@ -16,6 +16,7 @@ struct OdometerView: View {
 
   @State private var showingAdvanced = false
 
+  let isPresentedAsSheet: Bool
   let onBack: () -> Void
 
   private var controlsDisabled: Bool {
@@ -33,15 +34,21 @@ struct OdometerView: View {
     .navigationTitle(showingAdvanced ? "Advanced" : "OBD-II Adaptor")
     .navigationBarBackButtonHidden()
     .toolbar {
-      ToolbarItem(placement: .navigation) {
-        Button {
-          if showingAdvanced {
-            showingAdvanced = false
-          } else {
-            onBack()
+      if isPresentedAsSheet && !showingAdvanced {
+        ToolbarItem(placement: .cancellationAction) {
+          Button("Close", systemImage: "xmark", action: onBack)
+        }
+      } else {
+        ToolbarItem(placement: .navigation) {
+          Button {
+            if showingAdvanced {
+              showingAdvanced = false
+            } else {
+              onBack()
+            }
+          } label: {
+            Label(String(localized: "Back", comment: "Drive detail toolbar action"), systemImage: Icons.Navigation.chevronLeft)
           }
-        } label: {
-          Label(String(localized: "Back", comment: "Drive detail toolbar action"), systemImage: Icons.Navigation.chevronLeft)
         }
       }
     }
