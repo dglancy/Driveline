@@ -35,6 +35,13 @@ extension Measurement where UnitType == UnitLength {
   }
 
   @MainActor
+  func localizedOdometerString(locale: Locale = .current) -> String {
+    let converted = self.converted(to: Self.preferredUnit(for: locale))
+    let whole = Measurement(value: converted.value.rounded(.down), unit: converted.unit)
+    return Self.measurementFormatter(for: locale, fractionDigits: 0).string(from: whole)
+  }
+
+  @MainActor
   func localizedDistanceValueString(locale: Locale = .current) -> String {
     let value = self.converted(to: Self.preferredUnit(for: locale)).value
     let fractionDigits = value > 100 ? 0 : 1

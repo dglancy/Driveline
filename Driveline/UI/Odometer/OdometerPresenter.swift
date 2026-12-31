@@ -57,7 +57,7 @@ enum OdometerPresenter {
     case .transportFailure(true): String(localized: "ECU responded. Adapter communication failed during the odometer read.")
     case .transportFailure(false): String(localized: "Adapter communication failed during the ECU check.")
     case .kilometres(let value):
-      Measurement(value: value, unit: UnitLength.kilometers).localizedDistanceString()
+      Measurement(value: value, unit: UnitLength.kilometers).localizedOdometerString()
     }
   }
 

@@ -118,4 +118,14 @@ struct MeasurementLocalizedDistanceTests {
     #expect(distance.localizedDistanceString(locale: locale, fractionDigits: 0) == whole)
     #expect(distance.localizedDistanceString(locale: locale) == fractional)
   }
+  @Test(arguments: [
+    ("en_IE", 10_999.0, "10 km"),
+    ("en_IE", 11_000.0, "11 km"),
+    ("en_US", 3_218.0, "1 mi"),
+    ("en_US", 3_218.688, "2 mi")
+  ])
+  func odometerTicksOverOnlyAtTheNextWholeUnit(localeID: String, metres: Double, expected: String) {
+    let distance = Measurement(value: metres, unit: UnitLength.meters)
+    #expect(distance.localizedOdometerString(locale: Locale(identifier: localeID)) == expected)
+  }
 }
