@@ -65,11 +65,14 @@ struct FuelPhotoAmountFields: View {
 
 struct FuelPhotoMetadataFields: View {
   @Binding var fields: FuelPhotoFields
+  var showsCoordinates = true
 
   var body: some View {
     DatePicker("Date and Time", selection: $fields.recordedAt)
-    TextField("Latitude", text: $fields.latitude).keyboardType(.numbersAndPunctuation)
-    TextField("Longitude", text: $fields.longitude).keyboardType(.numbersAndPunctuation)
+    if showsCoordinates {
+      TextField("Latitude", text: $fields.latitude).keyboardType(.numbersAndPunctuation)
+      TextField("Longitude", text: $fields.longitude).keyboardType(.numbersAndPunctuation)
+    }
   }
 }
 

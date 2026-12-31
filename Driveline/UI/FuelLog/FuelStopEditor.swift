@@ -56,7 +56,7 @@ struct FuelStopEditor: View {
       }
       if stop != nil || photoState.isHistorical {
         Section {
-          FuelPhotoMetadataFields(fields: $draft.photoFields)
+          FuelPhotoMetadataFields(fields: $draft.photoFields, showsCoordinates: stop != nil)
           if stop != nil { TextField("Location", text: $draft.placeName) }
         }
       }

@@ -88,6 +88,20 @@ struct FuelStopDraftTests {
     #expect(!draft.isValid(using: presenter))
   }
 
+  @Test func newDraftSavesCoordinatesFromPhotoMetadata() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let original = FuelStopDraft(stop: nil, presenter: presenter)
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    var draft = original
+    draft.photoFields.latitude = presenter.number(53.1)
+    draft.photoFields.longitude = presenter.number(-6.2)
+
+    draft.apply(to: stop, original: original, using: presenter)
+
+    #expect(stop.latitude == 53.1)
+    #expect(stop.longitude == -6.2)
+  }
+
   @Test(arguments: ["en_IE", "en_US"])
   func totalCostUsesStoredPriceAndQuantity(localeIdentifier: String) {
     let locale = Locale(identifier: localeIdentifier)
