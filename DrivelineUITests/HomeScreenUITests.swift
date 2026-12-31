@@ -23,6 +23,16 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
+  func testOBDIIAdaptorMenuOpensMatchingScreen() {
+    navigateToHomeScreen()
+
+    app.buttons["More options"].tap()
+    app.buttons["OBD-II Adaptor"].tap()
+
+    XCTAssertTrue(app.navigationBars["OBD-II Adaptor"].waitForExistence(timeout: 5))
+  }
+
+  @MainActor
   func testFreshLandscapeLaunchShowsBothSplitViewColumns() throws {
     let originalOrientation = XCUIDevice.shared.orientation
     defer { XCUIDevice.shared.orientation = originalOrientation }

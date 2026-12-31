@@ -469,7 +469,7 @@ private struct HomeToolbar: ToolbarContent {
 
           Button("Bin", systemImage: "trash", action: onOpenBin)
 
-          Button("OBD-II Odometer", systemImage: "gauge.with.dots.needle.50percent", action: onOpenOdometer)
+          Button("OBD-II Adaptor", systemImage: "gauge.with.dots.needle.50percent", action: onOpenOdometer)
 
           Button(
             String(localized: "Settings", comment: "Menu item to open settings"),

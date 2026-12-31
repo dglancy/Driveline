@@ -60,7 +60,7 @@ struct OdometerView: View {
 
         DiagnosticLogView(log: adapterState.log)
       }
-      .navigationTitle("OBD-II Odometer")
+      .navigationTitle("OBD-II Adaptor")
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button.cancel { dismiss() }
