@@ -1644,7 +1644,7 @@
       }
     },
     "At Arrival" : {
-      "comment" : "Weather row subtitle",
+      "comment" : "Odometer row subtitle\nWeather row subtitle",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1679,7 +1679,7 @@
       }
     },
     "At Departure" : {
-      "comment" : "Weather row subtitle",
+      "comment" : "Odometer row subtitle\nWeather row subtitle",
       "localizations" : {
         "de" : {
           "stringUnit" : {

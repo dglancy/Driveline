@@ -428,9 +428,9 @@ private struct RouteDetailOdometerCard: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      odometerRow(at: String(localized: "Departure"), value: start)
+      odometerRow(at: String(localized: "At Departure", comment: "Odometer row subtitle"), value: start)
       Divider().padding(.leading, 52)
-      odometerRow(at: String(localized: "Arrival"), value: end)
+      odometerRow(at: String(localized: "At Arrival", comment: "Odometer row subtitle"), value: end)
     }
     .cardBackground(cornerRadius: 16)
   }
