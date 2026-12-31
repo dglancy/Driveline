@@ -23,6 +23,14 @@ extension Route {
     return distanceMetres
   }
 
+  var estimatedEndOdometerMetres: Double? {
+    guard !isWalk, status == .finished, endOdometerMetres == nil,
+          let startOdometerMetres else { return nil }
+    let distance = displayDistanceMetres
+    guard distance > 0, distance.isFinite else { return nil }
+    return startOdometerMetres + distance
+  }
+
   var activeDurationSeconds: Double {
     max(0, (endedAt ?? .now).timeIntervalSince(startedAt))
   }

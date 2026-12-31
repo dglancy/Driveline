@@ -30,7 +30,9 @@ struct RouteDetailPresenter {
     !drive.isWalk && (drive.startOdometerMetres != nil || drive.endOdometerMetres != nil)
   }
   var startOdometer: String { formattedOdometer(drive.startOdometerMetres) }
-  var endOdometer: String { formattedOdometer(drive.endOdometerMetres) }
+  var endOdometer: String {
+    formattedOdometer(drive.endOdometerMetres ?? drive.estimatedEndOdometerMetres)
+  }
 
   private func formattedOdometer(_ metres: Double?) -> String {
     guard let metres else { return String(localized: "Unavailable") }
