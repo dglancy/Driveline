@@ -16,6 +16,8 @@
 	<string>Driveline uses Bluetooth to connect to your OBD-II adapter and read the vehicle odometer.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Driveline uses the camera to scan fuel pump readings.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Driveline saves fuel pump photos you take in the app to your photo library.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -40,6 +40,9 @@ struct FuelStopPhotoSection: View {
       FuelStopCamera { data in
         showingCamera = false
         photoState.scan(historical: false, load: { data }, apply: { apply($0, false) })
+        if let data {
+          Task { await FuelStopPhotoLibrary.save(data) }
+        }
       } cancel: {
         showingCamera = false
       }

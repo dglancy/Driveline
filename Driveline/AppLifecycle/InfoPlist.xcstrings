@@ -286,6 +286,48 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - Photo Library Additions Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline sichert Fotos von Zapfsäulen, die du in der App aufnimmst, in deiner Fotomediathek."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Driveline saves fuel pump photos you take in the app to your photo library."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline saves fuel pump photos you take in the app to your photo library."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline enregistre dans votre photothèque les photos de pompes à carburant que vous prenez dans l’app."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Driveline bewaart foto’s van brandstofpompen die je in de app maakt in je fotobibliotheek."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aplikacja Driveline zapisuje w Twojej bibliotece zdjęcia dystrybutorów robione w aplikacji."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
