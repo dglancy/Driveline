@@ -12,13 +12,55 @@ import Testing
 @MainActor
 struct FuelStopDraftTests {
 
+  @Test(arguments: FuelKind.allCases)
+  func savesDefaultFuelKindWhenSelectionIsUntouched(kind: FuelKind) {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let draft = FuelStopDraft(stop: nil, presenter: presenter, defaultFuelKind: kind)
+
+    #expect(draft.fuelKind == kind)
+    draft.apply(to: stop, original: draft, using: presenter)
+    #expect(stop.fuelKind == kind)
+  }
+
+  @Test func savesOverrideAndUsesItWhenEditing() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let newDraft = FuelStopDraft(stop: nil, presenter: presenter, defaultFuelKind: .e10Petrol)
+    var draft = newDraft
+    draft.fuelKind = .diesel
+    draft.apply(to: stop, original: newDraft, using: presenter)
+
+    let editDraft = FuelStopDraft(stop: stop, presenter: presenter, defaultFuelKind: .e5Petrol)
+    #expect(editDraft.fuelKind == .diesel)
+    draft = editDraft
+    draft.fuelKind = .biodiesel
+    draft.apply(to: stop, original: editDraft, using: presenter)
+    #expect(stop.fuelKind == .biodiesel)
+    #expect(!draft.hasMetadataChanges(from: editDraft))
+  }
+
+  @Test func legacyStopRetainsMissingFuelKindUntilSelected() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let original = FuelStopDraft(stop: stop, presenter: presenter, defaultFuelKind: .diesel)
+    #expect(original.fuelKind == nil)
+    original.apply(to: stop, original: original, using: presenter)
+    #expect(stop.fuelKind == nil)
+
+    var draft = original
+    draft.fuelKind = .e0Petrol
+    draft.apply(to: stop, original: original, using: presenter)
+    #expect(stop.fuelKind == .e0Petrol)
+  }
+
   @Test func storesRegionalQuantityPriceAndOdometerInCanonicalUnits() {
     let presenter = FuelStopPresenter(locale: Locale(identifier: "en_US"), currencyCode: "USD")
     let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "USD")
     let original = FuelStopDraft(stop: nil, presenter: presenter)
     var draft = original
-    draft.quantity = "10"
-    draft.price = "3.199"
+    draft.photoFields.quantity = "10"
+    draft.photoFields.price = "3.199"
     draft.odometer = "100"
     #expect(draft.isValid(using: presenter))
 
@@ -31,18 +73,18 @@ struct FuelStopDraftTests {
   @Test func acceptsRegionalDecimalsAndRejectsInvalidInput() {
     let presenter = FuelStopPresenter(locale: Locale(identifier: "de_DE"), currencyCode: "EUR")
     var draft = FuelStopDraft(stop: nil, presenter: presenter)
-    draft.quantity = "25,5"
-    draft.price = "1,739"
+    draft.photoFields.quantity = "25,5"
+    draft.photoFields.price = "1,739"
     #expect(draft.isValid(using: presenter))
 
     draft.odometer = "-1"
     #expect(!draft.isValid(using: presenter))
     draft.odometer = ""
-    draft.latitude = "53,1"
+    draft.photoFields.latitude = "53,1"
     #expect(!draft.isValid(using: presenter))
-    draft.longitude = "-6,2"
+    draft.photoFields.longitude = "-6,2"
     #expect(draft.isValid(using: presenter))
-    draft.price = "0"
+    draft.photoFields.price = "0"
     #expect(!draft.isValid(using: presenter))
   }
 

@@ -25,6 +25,17 @@ struct FuelStopPresenter {
 
   // MARK: - Formatting
 
+  static func fuelKindName(_ fuelKind: FuelKind?) -> LocalizedStringResource {
+    switch fuelKind {
+    case .e10Petrol: "E10 Petrol"
+    case .e5Petrol: "E5 Petrol"
+    case .e0Petrol: "E0 Petrol"
+    case .diesel: "Diesel"
+    case .biodiesel: "Bio-Diesel"
+    case nil: "Not Recorded"
+    }
+  }
+
   func number(_ value: Double?) -> String {
     guard let value else { return "" }
     return value.formatted(.number.precision(.fractionLength(0...10)).locale(locale))

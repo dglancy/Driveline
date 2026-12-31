@@ -92,6 +92,9 @@ struct Driveline: App {
         .onChange(of: scenePhase, initial: true) {
           switch scenePhase {
           case .active:
+            if let inbox = FuelPhotoInbox.shared, !Self.isUITesting() {
+              FuelPhotoImporter.drain(inbox, into: modelContainer.mainContext)
+            }
             Task {
               _ = await driveBinService.cleanUp()
               await driveBinService.scheduleCleanup()

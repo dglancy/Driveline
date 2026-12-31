@@ -56,6 +56,26 @@ struct UserPreferencesTests {
     #expect(UserPreferences(defaults: defaults).binRetention == expected)
   }
 
+  @Test func defaultFuelKindFallsBackToE10Petrol() {
+    #expect(makePreferences().defaultFuelKind == .e10Petrol)
+  }
+
+  @Test(arguments: [
+    ("e10Petrol", FuelKind.e10Petrol),
+    ("e5Petrol", .e5Petrol),
+    ("e0Petrol", .e0Petrol),
+    ("diesel", .diesel),
+    ("biodiesel", .biodiesel),
+    ("invalid", .e10Petrol)
+  ])
+  func defaultFuelKindReadsSettings(value: String, expected: FuelKind) throws {
+    let suiteName = "com.targatrips.Driveline.test-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    defaults.set(value, forKey: "DefaultFuelKind")
+    #expect(UserPreferences(defaults: defaults).defaultFuelKind == expected)
+  }
+
   // MARK: - Migration
 
   @Test func removesLegacyActivityTypeWithoutChangingOtherPreferences() throws {

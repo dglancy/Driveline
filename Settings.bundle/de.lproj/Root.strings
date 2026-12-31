@@ -25,3 +25,10 @@
 "7 Days" = "7 Tagen";
 "30 Days" = "30 Tagen";
 "Never" = "Nie";
+
+"Default Fuel Type" = "Standardkraftstoff";
+"E10 Petrol" = "E10-Benzin";
+"E5 Petrol" = "E5-Benzin";
+"E0 Petrol" = "E0-Benzin";
+"Diesel" = "Diesel";
+"Bio-Diesel" = "Biodiesel";

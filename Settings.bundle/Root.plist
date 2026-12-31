@@ -108,6 +108,32 @@
 			<key>DefaultValue</key>
 			<string>30</string>
 		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Default Fuel Type</string>
+			<key>Key</key>
+			<string>DefaultFuelKind</string>
+			<key>Titles</key>
+			<array>
+				<string>E10 Petrol</string>
+				<string>E5 Petrol</string>
+				<string>E0 Petrol</string>
+				<string>Diesel</string>
+				<string>Bio-Diesel</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>e10Petrol</string>
+				<string>e5Petrol</string>
+				<string>e0Petrol</string>
+				<string>diesel</string>
+				<string>biodiesel</string>
+			</array>
+			<key>DefaultValue</key>
+			<string>e10Petrol</string>
+		</dict>
 	</array>
 </dict>
 </plist>

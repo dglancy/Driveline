@@ -14,6 +14,7 @@ final class FuelStop {
   // MARK: - Properties
 
   var recordedAt: Date = Date()
+  var fuelKindRawValue: String?
   var quantityLitres: Double = 0
   var pricePerLitre: Decimal = 0
   var currencyCode: String = ""
@@ -27,6 +28,15 @@ final class FuelStop {
   var temperatureCelsius: Double?
   var weatherCondition: String?
   var metadataRequestID: UUID?
+  @Attribute(.externalStorage) var pumpPhoto: Data?
+  var photoImportID: UUID?
+
+  // MARK: - Computed Properties
+
+  var fuelKind: FuelKind? {
+    get { fuelKindRawValue.flatMap(FuelKind.init(rawValue:)) }
+    set { fuelKindRawValue = newValue?.rawValue }
+  }
 
   // MARK: - Lifecycle
 

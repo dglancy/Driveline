@@ -15,6 +15,7 @@ struct FuelStopDetailView: View {
 
   let stop: FuelStop
   @Environment(\.locale) private var locale
+  @State private var showingPhoto = false
   @State private var showingEditor = false
   @State private var weatherAttribution: WeatherAttribution?
 
@@ -51,6 +52,15 @@ struct FuelStopDetailView: View {
     .sheet(isPresented: $showingEditor) {
       NavigationStack { FuelStopEditor(stop: stop, locale: locale) }
     }
+    .sheet(isPresented: $showingPhoto) {
+      if let photo = stop.pumpPhoto {
+        NavigationStack {
+          ScrollView { FuelPumpPhoto(data: photo) }
+            .navigationTitle("Pump Photo")
+            .toolbar { Button("Done") { showingPhoto = false } }
+        }
+      }
+    }
   }
 
   // MARK: - Private Views
@@ -59,6 +69,9 @@ struct FuelStopDetailView: View {
     List {
       Section {
         LabeledContent("Date and Time", value: presenter.date(stop.recordedAt))
+        LabeledContent("Fuel Type") {
+          Text(FuelStopPresenter.fuelKindName(stop.fuelKind))
+        }
         LabeledContent("Fuel Quantity", value: presenter.quantity(stop.quantityLitres))
         LabeledContent("Price per Unit", value: presenter.price(stop.pricePerLitre))
         LabeledContent("Total Cost", value: presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
@@ -90,6 +103,13 @@ struct FuelStopDetailView: View {
               darkMarkURL: weatherAttribution.combinedMarkDarkURL
             )
           }
+        }
+      }
+      if let photo = stop.pumpPhoto {
+        Section {
+          Button { showingPhoto = true } label: { FuelPumpPhoto(data: photo) }
+        } header: {
+          Text("Pump Photo")
         }
       }
     }

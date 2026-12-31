@@ -102,6 +102,7 @@ enum AppBootstrap {
     let modelConfiguration = ModelConfiguration(
       schema: schema,
       isStoredInMemoryOnly: inMemoryOnly,
+      groupContainer: .none,
       cloudKitDatabase: inMemoryOnly ? .none : .automatic
     )
     do {

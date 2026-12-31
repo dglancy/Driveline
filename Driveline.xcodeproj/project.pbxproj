@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		6D1E962D2FDC91D2006943C4 /* DriveCategoryClassifier.mlmodel in Sources */ = {isa = PBXBuildFile; fileRef = 6D1E962C2FDC91D2006943C4 /* DriveCategoryClassifier.mlmodel */; };
 		6D1E962F2FDC929F006943C4 /* CoreML.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D1E962E2FDC929F006943C4 /* CoreML.framework */; };
+		6D4090000000000000000003 /* FuelPhotoShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6D4090000000000000000002 /* FuelPhotoShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6D47A5A12FCB2B1500E6C7B7 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D47A5A02FCB2B1500E6C7B7 /* CoreLocation.framework */; };
 		6D47A5C92FCB6AB200E6C7B7 /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 6D47A5C82FCB6AB200E6C7B7 /* Settings.bundle */; };
 		6D61611A2FD447E700F6F3A7 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D6161192FD447E700F6F3A7 /* WidgetKit.framework */; };
@@ -21,6 +22,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		6D4090000000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6D47A5082FCAD20600E6C7B7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6D4090000000000000000001;
+			remoteInfo = FuelPhotoShareExtension;
+		};
 		6D47A5202FCAD20800E6C7B7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6D47A5082FCAD20600E6C7B7 /* Project object */;
@@ -73,6 +81,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				6D6161292FD447E800F6F3A7 /* DriveWidgetExtensionExtension.appex in Embed Foundation Extensions */,
+				6D4090000000000000000003 /* FuelPhotoShareExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -83,6 +92,7 @@
 		6D1E962C2FDC91D2006943C4 /* DriveCategoryClassifier.mlmodel */ = {isa = PBXFileReference; lastKnownFileType = file.mlmodel; path = DriveCategoryClassifier.mlmodel; sourceTree = "<group>"; };
 		6D1E962E2FDC929F006943C4 /* CoreML.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreML.framework; path = System/Library/Frameworks/CoreML.framework; sourceTree = SDKROOT; };
 		6D206A8F2FDBE838009EB720 /* build-MLTrainingDataPrepTool.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "build-MLTrainingDataPrepTool.sh"; sourceTree = "<group>"; };
+		6D4090000000000000000002 /* FuelPhotoShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FuelPhotoShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		6D47A5102FCAD20600E6C7B7 /* Driveline.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Driveline.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6D47A51F2FCAD20800E6C7B7 /* DrivelineTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DrivelineTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6D47A5292FCAD20800E6C7B7 /* DrivelineUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DrivelineUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -106,6 +116,22 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		6D409000000000000000000B /* Exceptions for "FuelPhotoShareExtension" folder in "FuelPhotoShareExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 6D4090000000000000000001 /* FuelPhotoShareExtension */;
+		};
+		6D409000000000000000000C /* Exceptions for "Driveline" folder in "FuelPhotoShareExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Extensions/Measurement+Extensions.swift",
+				Models/FuelKind.swift,
+				UI/FuelLog/FuelStopPresenter.swift,
+			);
+			target = 6D4090000000000000000001 /* FuelPhotoShareExtension */;
+		};
 		6D47A5892FCB019F00E6C7B7 /* Exceptions for "Driveline" folder in "DrivelineUITests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -184,6 +210,19 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		6D4090000000000000000009 /* FuelPhotoShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FuelPhotoShared;
+			sourceTree = "<group>";
+		};
+		6D409000000000000000000A /* FuelPhotoShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6D409000000000000000000B /* Exceptions for "FuelPhotoShareExtension" folder in "FuelPhotoShareExtension" target */,
+			);
+			path = FuelPhotoShareExtension;
+			sourceTree = "<group>";
+		};
 		6D47A5122FCAD20600E6C7B7 /* Driveline */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -191,6 +230,7 @@
 				6D47A59D2FCB1FEB00E6C7B7 /* Exceptions for "Driveline" folder in "DrivelineTests" target */,
 				6D47A5892FCB019F00E6C7B7 /* Exceptions for "Driveline" folder in "DrivelineUITests" target */,
 				6D6161302FD4482100F6F3A7 /* Exceptions for "Driveline" folder in "DriveWidgetExtensionExtension" target */,
+				6D409000000000000000000C /* Exceptions for "Driveline" folder in "FuelPhotoShareExtension" target */,
 				6D700000000000000000000C /* Exceptions for "Driveline" folder in "DriveWidgetExtensionTests" target */,
 			);
 			path = Driveline;
@@ -242,6 +282,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		6D4090000000000000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6D47A50D2FCAD20600E6C7B7 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -315,6 +362,8 @@
 				6D206A8F2FDBE838009EB720 /* build-MLTrainingDataPrepTool.sh */,
 				6D1E962C2FDC91D2006943C4 /* DriveCategoryClassifier.mlmodel */,
 				6D8311CF2FCD81C40036D01E /* workflows */,
+				6D4090000000000000000009 /* FuelPhotoShared */,
+				6D409000000000000000000A /* FuelPhotoShareExtension */,
 				6D47A5122FCAD20600E6C7B7 /* Driveline */,
 				6D47A5222FCAD20800E6C7B7 /* DrivelineTests */,
 				6D47A52C2FCAD20800E6C7B7 /* DrivelineUITests */,
@@ -335,6 +384,7 @@
 				6D47A51F2FCAD20800E6C7B7 /* DrivelineTests.xctest */,
 				6D47A5292FCAD20800E6C7B7 /* DrivelineUITests.xctest */,
 				6D6161182FD447E700F6F3A7 /* DriveWidgetExtensionExtension.appex */,
+				6D4090000000000000000002 /* FuelPhotoShareExtension.appex */,
 				6D7000000000000000000001 /* DriveWidgetExtensionTests.xctest */,
 				6DAB000000000000000003 /* MLTrainingDataPrepTool */,
 				6DAB000000000000000004 /* MLTrainingDataPrepToolTests.xctest */,
@@ -358,6 +408,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		6D4090000000000000000001 /* FuelPhotoShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6D409000000000000000000D /* Build configuration list for PBXNativeTarget "FuelPhotoShareExtension" */;
+			buildPhases = (
+				6D4090000000000000000006 /* Sources */,
+				6D4090000000000000000008 /* Frameworks */,
+				6D4090000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				6D4090000000000000000009 /* FuelPhotoShared */,
+				6D409000000000000000000A /* FuelPhotoShareExtension */,
+			);
+			name = FuelPhotoShareExtension;
+			productName = FuelPhotoShareExtension;
+			productReference = 6D4090000000000000000002 /* FuelPhotoShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		6D47A50F2FCAD20600E6C7B7 /* Driveline */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6D47A5332FCAD20800E6C7B7 /* Build configuration list for PBXNativeTarget "Driveline" */;
@@ -372,8 +443,10 @@
 			dependencies = (
 				6D47A5902FCB124300E6C7B7 /* PBXTargetDependency */,
 				6D6161282FD447E800F6F3A7 /* PBXTargetDependency */,
+				6D4090000000000000000005 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				6D4090000000000000000009 /* FuelPhotoShared */,
 				6D47A5122FCAD20600E6C7B7 /* Driveline */,
 			);
 			name = Driveline;
@@ -585,6 +658,7 @@
 				6D47A51E2FCAD20800E6C7B7 /* DrivelineTests */,
 				6D47A5282FCAD20800E6C7B7 /* DrivelineUITests */,
 				6D6161172FD447E700F6F3A7 /* DriveWidgetExtensionExtension */,
+				6D4090000000000000000001 /* FuelPhotoShareExtension */,
 				6D7000000000000000000002 /* DriveWidgetExtensionTests */,
 				6DAB000000000000000001 /* MLTrainingDataPrepTool */,
 				6DAB000000000000000002 /* MLTrainingDataPrepToolTests */,
@@ -593,6 +667,13 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		6D4090000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6D47A50E2FCAD20600E6C7B7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -646,6 +727,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6D4090000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6D47A50C2FCAD20600E6C7B7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -699,6 +787,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		6D4090000000000000000005 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6D4090000000000000000001 /* FuelPhotoShareExtension */;
+			targetProxy = 6D4090000000000000000004 /* PBXContainerItemProxy */;
+		};
 		6D47A5212FCAD20800E6C7B7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 6D47A50F2FCAD20600E6C7B7 /* Driveline */;
@@ -736,6 +829,74 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		6D409000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FuelPhotoShareExtension/FuelPhotoShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 54;
+				DEVELOPMENT_TEAM = 4U6275HKV3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FuelPhotoShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Driveline;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.targatrips.Driveline.FuelPhotoShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		6D409000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FuelPhotoShareExtension/FuelPhotoShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 54;
+				DEVELOPMENT_TEAM = 4U6275HKV3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FuelPhotoShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Driveline;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.targatrips.Driveline.FuelPhotoShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		6D47A5312FCAD20800E6C7B7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1255,6 +1416,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		6D409000000000000000000D /* Build configuration list for PBXNativeTarget "FuelPhotoShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6D409000000000000000000E /* Debug */,
+				6D409000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		6D47A50B2FCAD20600E6C7B7 /* Build configuration list for PBXProject "Driveline" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
