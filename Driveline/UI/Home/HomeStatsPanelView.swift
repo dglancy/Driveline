@@ -11,6 +11,7 @@ struct HomeStatsPanelView: View {
 
   // MARK: - Properties
 
+  let routeCountTitle: String
   let driveCount: Int
   let distanceValue: String
   let distanceUnit: String
@@ -50,14 +51,13 @@ struct HomeStatsPanelView: View {
   private var statCards: some View {
     StatCard(
       icon: Icons.Panels.drives,
-      label: String(localized: "DRIVES", comment: "Stats panel drives card label"),
+      label: routeCountTitle,
       value: "\(driveCount)",
       unit: nil,
       scopeLabel: scopeLabel
     )
-    .accessibilityLabel(
-      String(localized: "\(driveCount) drives, \(scopeLabel)", comment: "Accessibility label for drives stats card")
-    )
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("HomeStatsRouteCount")
     .accessibilityAddTraits(.isButton)
     .accessibilityHint(Self.scopeToggleHint)
     .accessibilityAction { onTap() }
@@ -109,6 +109,7 @@ private struct StatCard: View {
       VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: 4) {
           Image(systemName: icon)
+            .accessibilityHidden(true)
             .font(.caption2)
             .dynamicTypeSize(.xSmall ... .accessibility1)
           Text(label)
@@ -160,6 +161,7 @@ private struct StatCard: View {
   List {
     Section {
       HomeStatsPanelView(
+        routeCountTitle: HomePresenter.routeCountTitle(for: .all),
         driveCount: 6,
         distanceValue: "10,000",
         distanceUnit: "km",

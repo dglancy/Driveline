@@ -15,6 +15,14 @@ enum HomePresenter {
 
   // MARK: - Labels
 
+  static func routeCountTitle(for filter: HomeActivityFilter) -> String {
+    switch filter {
+    case .all: String(localized: "ROUTES", comment: "Stats panel label for the count of drives and walks")
+    case .drives: String(localized: "DRIVES", comment: "Stats panel drives card label")
+    case .walks: String(localized: "WALKS", comment: "Stats panel walks card label")
+    }
+  }
+
   static func statsScopeLabel(_ scope: StatsScope) -> String {
     scope == .last30Days
       ? String(localized: "last 30 days", comment: "Stats scope label for recent period")

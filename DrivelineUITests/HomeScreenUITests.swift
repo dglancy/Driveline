@@ -221,9 +221,16 @@ final class HomeScreenUITests: BaseXCTestCase {
     XCTAssertTrue(restore.isEnabled)
     XCTAssertGreaterThan(restore.frame.midY, binRow.frame.maxY)
     restore.tap()
-    XCTAssertTrue(app.staticTexts["The Bin Is Empty"].waitForExistence(timeout: 5))
-    app.buttons["Done"].tap()
-    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    XCTAssertTrue(
+      app.staticTexts["The Bin Is Empty"].waitForExistence(timeout: 5),
+      "The Bin should be empty after restoring its only drive."
+    )
+
+    let done = app.buttons["Done"]
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 5), "The Bin sheet should dismiss.")
+    XCTAssertTrue(row.waitForExistence(timeout: 5), "The restored drive should reappear in the Home list.")
+    XCTAssertFalse(app.buttons["Delete Drive"].exists, "Restoring should leave the drive list open.")
   }
 
   @MainActor

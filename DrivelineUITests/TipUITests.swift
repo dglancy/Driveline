@@ -35,12 +35,15 @@ final class TipUITests: BaseXCTestCase {
 
   @MainActor
   func testStatsPanelAppearsAfterFirstDrive() throws {
+    let routeCount = app.buttons["HomeStatsRouteCount"]
+    XCTAssertFalse(routeCount.exists, "The stats panel should be hidden before the first drive.")
+
     navigatePastEmptyState()
     XCTAssertTrue(app.staticTexts["RecordingBanner"].waitForExistence(timeout: 5))
     app.buttons["FinishDriveButton"].tap()
 
-    XCTAssertTrue(app.buttons["Drive row 0"].waitForExistence(timeout: 5))
-    XCTAssertTrue(app.buttons["1 drives, last 30 days"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Drive row 0"].waitForExistence(timeout: 5), "The first drive should appear on Home.")
+    XCTAssertTrue(routeCount.waitForExistence(timeout: 5), "The stats panel should appear after the first drive.")
   }
 
   @MainActor

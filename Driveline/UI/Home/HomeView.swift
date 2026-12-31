@@ -46,12 +46,16 @@ struct HomeView: View {
 
   // MARK: - Computed Properties
 
-  private var sections: [RouteSection] {
-    RouteSectionBuilder.sections(from: drives.filter { activityFilter.includes(isWalk: $0.isWalk) }, searchText: searchText)
+  private var filteredRoutes: [Route] {
+    drives.filter { activityFilter.includes(isWalk: $0.isWalk) }
   }
 
-  private var recentStats: RouteStats { RouteStats.recent(from: drives) }
-  private var allTimeStats: RouteStats { RouteStats.allTime(from: drives) }
+  private var sections: [RouteSection] {
+    RouteSectionBuilder.sections(from: filteredRoutes, searchText: searchText)
+  }
+
+  private var recentStats: RouteStats { RouteStats.recent(from: filteredRoutes) }
+  private var allTimeStats: RouteStats { RouteStats.allTime(from: filteredRoutes) }
   private var activeStats: RouteStats { statsScope == .last30Days ? recentStats : allTimeStats }
   private var activeStatsPresenter: HomeStatsPresenter { HomeStatsPresenter(stats: activeStats) }
 
@@ -98,6 +102,9 @@ struct HomeView: View {
       detail
     }
       .navigationSplitViewStyle(.balanced)
+      .onChange(of: selectedDrive?.id) { previousID, currentID in
+        if previousID != nil && currentID == nil { closeSelectedDrive() }
+      }
       .onChange(of: columnVisibility, initial: false, updateSidebarVisibilityPreference)
       .onContinueUserActivity(CSSearchableItemActionType, perform: handleSpotlightActivity)
       .modifier(RecordingScreenModifier())
@@ -184,6 +191,7 @@ struct HomeView: View {
       if !drives.isEmpty && !isSelectMode && !isSearchActive {
         Section {
           HomeStatsPanelView(
+            routeCountTitle: HomePresenter.routeCountTitle(for: activityFilter),
             driveCount: activeStatsPresenter.driveCount,
             distanceValue: activeStatsPresenter.distanceValue,
             distanceUnit: activeStatsPresenter.distanceUnit,
