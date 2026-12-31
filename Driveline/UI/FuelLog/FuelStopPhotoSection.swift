@@ -10,17 +10,18 @@ import PhotosUI
 import SwiftUI
 
 struct FuelStopPhotoSection: View {
-  @Environment(FuelLogService.self) private var fuelLogService
   @State private var selection: PhotosPickerItem?
-  @State private var showingCamera = false
-  @State private var showingCameraPermission = false
-  @Bindable var photoState: FuelStopPhotoState
+  @Binding var cameraRequest: FuelStopCameraRequest
+  let photoState: FuelStopPhotoState
   let apply: (PumpPhotoScan, Bool) -> Void
 
   var body: some View {
     Section {
       if UIImagePickerController.isSourceTypeAvailable(.camera) {
-        Button("Take Photo", systemImage: "camera", action: openCamera)
+        Button("Take Photo", systemImage: "camera") {
+          cameraRequest = .requestingPermission
+        }
+        .disabled(cameraRequest != .idle)
       }
       PhotosPicker(selection: $selection, matching: .images, preferredItemEncoding: .current) {
         Label("Choose Photo", systemImage: "photo")
@@ -37,39 +38,73 @@ struct FuelStopPhotoSection: View {
       )
       selection = nil
     }
-    .fullScreenCover(isPresented: $showingCamera) {
-      FuelStopCamera { data in
-        showingCamera = false
-        photoState.scan(historical: false, load: { data }, apply: { apply($0, false) })
-        if let data {
-          Task {
-            let location = await fuelLogService.captureLocation()
-            await FuelStopPhotoLibrary.save(data, location: location)
-          }
-        }
-      } cancel: {
-        showingCamera = false
+  }
+}
+
+struct FuelStopPhotoPresentation: ViewModifier {
+  @Environment(FuelLogService.self) private var fuelLogService
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var showingCamera = false
+  @State private var showingCameraPermission = false
+  @Binding var cameraRequest: FuelStopCameraRequest
+  @Bindable var photoState: FuelStopPhotoState
+  let apply: (PumpPhotoScan, Bool) -> Void
+
+  func body(content: Content) -> some View {
+    content
+      .task(id: cameraRequest == .requestingPermission) {
+        guard cameraRequest == .requestingPermission else { return }
+        let granted = await AVCaptureDevice.requestAccess(for: .video)
+        guard !Task.isCancelled else { return }
+        cameraRequest = granted ? .ready : .idle
+        showingCameraPermission = !granted
       }
-      .ignoresSafeArea()
-    }
-    .alert("Unable to Read Photo", isPresented: $photoState.hasError) {
-      Button("OK", role: .cancel) {}
-    }
-    .alert("Take Photo", isPresented: $showingCameraPermission) {
-      Button("OK", role: .cancel) {}
-    } message: {
-      Text("Allow camera access in Settings to take a pump photo.")
-    }
+      .onChange(of: cameraRequest.canPresent(in: scenePhase)) {
+        guard cameraRequest.beginPresentation(in: scenePhase) else { return }
+        showingCamera = true
+      }
+      .fullScreenCover(isPresented: $showingCamera, onDismiss: { cameraRequest = .idle }) {
+        FuelStopCamera(capture: capture) {
+          showingCamera = false
+        }
+        .ignoresSafeArea()
+      }
+      .alert("Unable to Read Photo", isPresented: $photoState.hasError) {
+        Button("OK", role: .cancel) {}
+      }
+      .alert("Take Photo", isPresented: $showingCameraPermission) {
+        Button("OK", role: .cancel) {}
+      } message: {
+        Text("Allow camera access in Settings to take a pump photo.")
+      }
   }
 
-  private func openCamera() {
-    Task {
-      if await AVCaptureDevice.requestAccess(for: .video) {
-        showingCamera = true
-      } else {
-        showingCameraPermission = true
+  private func capture(_ data: Data?) {
+    showingCamera = false
+    photoState.scan(historical: false, load: { data }, apply: { apply($0, false) })
+    if let data {
+      Task {
+        let location = await fuelLogService.captureLocation()
+        await FuelStopPhotoLibrary.save(data, location: location)
       }
     }
+  }
+}
+
+enum FuelStopCameraRequest {
+  case idle
+  case requestingPermission
+  case ready
+  case presenting
+
+  func canPresent(in scenePhase: ScenePhase) -> Bool {
+    self == .ready && scenePhase == .active
+  }
+
+  mutating func beginPresentation(in scenePhase: ScenePhase) -> Bool {
+    guard canPresent(in: scenePhase) else { return false }
+    self = .presenting
+    return true
   }
 }
 

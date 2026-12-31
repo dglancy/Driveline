@@ -20,6 +20,7 @@ struct FuelStopEditor: View {
   @State private var original: FuelStopDraft
   @State private var locationTask: Task<CLLocation?, Never>?
   @State private var photoState = FuelStopPhotoState()
+  @State private var cameraRequest = FuelStopCameraRequest.idle
   @State private var didSave = false
   private let stop: FuelStop?
   private let driveID: UUID?
@@ -60,14 +61,7 @@ struct FuelStopEditor: View {
         }
       }
       if stop == nil {
-        FuelStopPhotoSection(photoState: photoState) { scan, historical in
-          if !historical {
-            draft.photoFields.recordedAt = .now
-            draft.photoFields.latitude = ""
-            draft.photoFields.longitude = ""
-          }
-          draft.photoFields.apply(scan, historical: historical, using: presenter)
-        }
+        FuelStopPhotoSection(cameraRequest: $cameraRequest, photoState: photoState, apply: applyPhotoScan)
       }
       if stop != nil {
         Section("Weather") {
@@ -76,6 +70,9 @@ struct FuelStopEditor: View {
         }
       }
     }
+    .modifier(FuelStopPhotoPresentation(
+      cameraRequest: $cameraRequest, photoState: photoState, apply: applyPhotoScan
+    ))
     .navigationTitle(stop == nil ? "Log Fuel Stop" : "Edit Fuel Stop")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
@@ -104,6 +101,15 @@ struct FuelStopEditor: View {
       TextField(title, text: text).keyboardType(keyboard)
       Text(unit).foregroundStyle(.secondary)
     }
+  }
+
+  private func applyPhotoScan(_ scan: PumpPhotoScan, historical: Bool) {
+    if !historical {
+      draft.photoFields.recordedAt = .now
+      draft.photoFields.latitude = ""
+      draft.photoFields.longitude = ""
+    }
+    draft.photoFields.apply(scan, historical: historical, using: presenter)
   }
 
   private func save() {
