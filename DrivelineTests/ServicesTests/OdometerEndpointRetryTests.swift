@@ -11,6 +11,15 @@ import Testing
 @MainActor
 struct OdometerEndpointRetryTests {
   @Test
+  func readsImmediatelyWhenConnectionIsAlreadyReady() async {
+    let adapter = AttemptedAdapter(connections: [], readings: [54_292_400], isConnected: true)
+
+    #expect(await adapter.sample() == 54_292_400)
+    #expect(adapter.connectionAttempts.isEmpty)
+    #expect(adapter.readAttempts == [1])
+  }
+
+  @Test
   func connectionAndReadingMayEachSucceedOnFourthAttempt() async {
     let adapter = AttemptedAdapter(connections: [false, false, false, true], readings: [nil, nil, nil, 54_292_400])
 
@@ -64,16 +73,17 @@ struct OdometerEndpointRetryTests {
 private final class AttemptedAdapter {
   private var connections: [Bool]
   private var readings: [Double?]
-  private var isConnected = false
+  private var isConnected: Bool
   private var canContinue = true
   private(set) var connectionAttempts: [Int] = []
   private(set) var readAttempts: [Int] = []
   var disconnectAfterReadAttempt: Int?
   var expireAfterReadAttempt: Int?
 
-  init(connections: [Bool], readings: [Double?]) {
+  init(connections: [Bool], readings: [Double?], isConnected: Bool = false) {
     self.connections = connections
     self.readings = readings
+    self.isConnected = isConnected
   }
 
   func sample() async -> Double? {

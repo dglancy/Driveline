@@ -43,6 +43,46 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
   }
 
   @Test
+  func startsArrivalOdometerReadBeforeStoppingGPS() async throws {
+    let odometer = TestOdometer(readings: [54_292_400, 54_294_100])
+    let (service, locationService, _) = await makeServices(odometerService: odometer)
+    service.startDrive()
+    let route = try #require(service.drive)
+    for _ in 0..<100 where route.startOdometerMetres == nil {
+      await Task.yield()
+    }
+    try #require(route.startOdometerMetres != nil)
+    var locationWasRunningAtArrivalRead = false
+    odometer.onRead = { endpoint in
+      if endpoint == .arrival {
+        locationWasRunningAtArrivalRead = locationService.status == .started
+      }
+    }
+
+    #expect(await service.finishDrive())
+    #expect(locationWasRunningAtArrivalRead)
+    #expect(route.endOdometerMetres == 54_294_100)
+  }
+
+  @Test
+  func resumedDriveReopensAdapterWithoutAnotherDepartureRead() async throws {
+    let odometer = TestOdometer(readings: [54_294_100])
+    let preferences = makePreferences(continueDriveIfRecentlyFinished: true)
+    let (service, _, _) = await makeServices(userPreferences: preferences, odometerService: odometer)
+    let drive = try insertFinishedDrive()
+    drive.startOdometerMetres = 54_292_400
+
+    service.startDrive(trigger: .automatic)
+
+    #expect(service.drive === drive)
+    #expect(odometer.prepareCount == 1)
+    #expect(odometer.readCount == 0)
+    #expect(await service.finishDrive())
+    #expect(drive.startOdometerMetres == 54_292_400)
+    #expect(drive.endOdometerMetres == 54_294_100)
+  }
+
+  @Test
   func leavesOdometerEmptyWhenAdapterDoesNotReply() async throws {
     let odometer = TestOdometer(readings: [nil])
     let (service, _, _) = await makeServices(odometerService: odometer)
@@ -873,15 +913,22 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 private final class TestOdometer: OdometerReadingService {
   let hasSavedAdapter = true
   private(set) var readCount = 0
+  var onRead: ((OdometerEndpoint) -> Void)?
+  private(set) var prepareCount = 0
   private var readings: [Double?]
 
   init(readings: [Double?]) {
     self.readings = readings
   }
 
-  func sampleOdometerMetres() async -> Double? {
+  func prepareForArrival() {
+    prepareCount += 1
+  }
+
+  func sampleOdometerMetres(at endpoint: OdometerEndpoint) async -> Double? {
     guard !Task.isCancelled else { return nil }
     readCount += 1
+    onRead?(endpoint)
     return readings.isEmpty ? nil : readings.removeFirst()
   }
 }

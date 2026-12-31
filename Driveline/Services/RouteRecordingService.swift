@@ -85,6 +85,7 @@ final class RouteRecordingService {
     if let initialRoute, initialRoute.status == .recording {
       locationDataRecorder.startRecording(with: initialRoute)
       beginTracking(initialRoute)
+      if !initialRoute.isWalk { odometerService?.prepareForArrival() }
     }
   }
 
@@ -124,7 +125,8 @@ final class RouteRecordingService {
   private func finishRecording() async -> Bool {
     isFinishing = true
     defer { isFinishing = false }
-    startOdometerTask?.cancel()
+    let finishedAt = Date()
+    let arrivalOdometerTask = beginArrivalOdometerRead()
     liveActivityCancellable = nil
     startGeocodeCancellable = nil
     startWeatherCancellable = nil
@@ -133,19 +135,15 @@ final class RouteRecordingService {
     var finishedDriveDate: Date?
     var savedSuccessfully = true
     if let drive {
-      drive.endedAt = Date()
+      drive.endedAt = finishedAt
       drive.status = .finished
       finishedDriveDate = drive.startedAt
       locationDataRecorder.stopRecording()
       savedSuccessfully = modelContext.saveChanges("finishing drive")
-      if !drive.isWalk, let odometerService, odometerService.hasSavedAdapter {
-        await startOdometerTask?.value
-        if let metres = await odometerService.sampleOdometerMetres() {
-          drive.endOdometerMetres = metres
-          modelContext.saveChanges("saving arrival odometer")
-        }
+      if let metres = await arrivalOdometerTask?.value {
+        drive.endOdometerMetres = metres
+        modelContext.saveChanges("saving arrival odometer")
       }
-      startOdometerTask = nil
       fetchEndWeather(for: drive)
       finishTasks.append(Task { await spotlightIndexingService?.indexDrive(drive) })
       if !drive.isWalk {
@@ -174,6 +172,17 @@ final class RouteRecordingService {
 
   // MARK: - Private functions
 
+  private func beginArrivalOdometerRead() -> Task<Double?, Never>? {
+    let departureOdometerTask = startOdometerTask
+    departureOdometerTask?.cancel()
+    guard drive?.isWalk == false, let odometerService, odometerService.hasSavedAdapter else { return nil }
+
+    return Task.immediate { @MainActor in
+      if let departureOdometerTask { await departureOdometerTask.value }
+      return await odometerService.sampleOdometerMetres(at: .arrival)
+    }
+  }
+
   private func cancelFinishTasks() {
     finishTasks.forEach { $0.cancel() }
     finishTasks.removeAll()
@@ -188,7 +197,9 @@ final class RouteRecordingService {
     if !drive.isWalk, let odometerService, odometerService.hasSavedAdapter {
       let routeID = drive.id
       startOdometerTask = Task { [weak self] in
-        guard !Task.isCancelled, let self, let metres = await odometerService.sampleOdometerMetres(),
+        guard let self else { return }
+        defer { self.startOdometerTask = nil }
+        guard !Task.isCancelled, let metres = await odometerService.sampleOdometerMetres(at: .departure),
               !Task.isCancelled, self.drive?.id == routeID else { return }
         self.drive?.startOdometerMetres = metres
         self.modelContext.saveChanges("saving departure odometer")
@@ -205,6 +216,7 @@ final class RouteRecordingService {
     modelContext.saveChanges()
     locationDataRecorder.startRecording(with: route)
     beginTracking(route)
+    odometerService?.prepareForArrival()
   }
 
   private func beginTracking(_ route: Route) {

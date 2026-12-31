@@ -315,7 +315,12 @@ final class AdapterState: NSObject, OdometerReadingService {
 // MARK: - Automatic endpoint reads
 
 extension AdapterState {
-  func sampleOdometerMetres() async -> Double? {
+  func prepareForArrival() {
+    guard !isSampling, CBCentralManager.authorization == .allowedAlways else { return }
+    reconnectSavedAdapter()
+  }
+
+  func sampleOdometerMetres(at endpoint: OdometerEndpoint) async -> Double? {
     guard !Task.isCancelled, !isSampling, let savedAdapter,
           CBCentralManager.authorization == .allowedAlways else { return nil }
     let sampleID = UUID()
@@ -325,7 +330,7 @@ extension AdapterState {
       self?.stopEndpointSample(sampleID, reason: "Background time expired")
     }
     defer {
-      stopEndpointSample(sampleID)
+      stopEndpointSample(sampleID, keepConnection: canKeepConnection(after: endpoint, adapterID: savedAdapter.id))
       isSampling = false
     }
 
@@ -339,9 +344,15 @@ extension AdapterState {
       )
     } onCancel: { [weak self] in
       Task { @MainActor in
-        self?.stopEndpointSample(sampleID, reason: "Cancelled")
+        guard let self else { return }
+        let keepConnection = self.canKeepConnection(after: endpoint, adapterID: savedAdapter.id)
+        self.stopEndpointSample(sampleID, reason: "Cancelled", keepConnection: keepConnection)
       }
     }
+  }
+
+  private func canKeepConnection(after endpoint: OdometerEndpoint, adapterID: UUID) -> Bool {
+    endpoint == .departure && pending == nil && isReady(for: adapterID)
   }
 
   private func canSampleEndpoint(_ sampleID: UUID) -> Bool {
@@ -386,11 +397,11 @@ extension AdapterState {
     return nil
   }
 
-  private func stopEndpointSample(_ sampleID: UUID, reason: String? = nil) {
+  private func stopEndpointSample(_ sampleID: UUID, reason: String? = nil, keepConnection: Bool = false) {
     guard endpointSampleID == sampleID else { return }
     endpointSampleID = nil
     if let reason { record("Endpoint odometer stopped: \(reason)") }
-    disconnect()
+    if !keepConnection { disconnect() }
     if endpointBackgroundTask != .invalid {
       UIApplication.shared.endBackgroundTask(endpointBackgroundTask)
       endpointBackgroundTask = .invalid
