@@ -57,6 +57,7 @@ struct HomeStatsPanelView: View {
       scopeLabel: scopeLabel
     )
     .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("HomeStatsRouteCount")
     .accessibilityAddTraits(.isButton)
     .accessibilityHint(Self.scopeToggleHint)
     .accessibilityAction { onTap() }
