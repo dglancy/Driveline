@@ -10,6 +10,7 @@ import PhotosUI
 import SwiftUI
 
 struct FuelStopPhotoSection: View {
+  @Environment(FuelLogService.self) private var fuelLogService
   @State private var selection: PhotosPickerItem?
   @State private var showingCamera = false
   @State private var showingCameraPermission = false
@@ -41,7 +42,10 @@ struct FuelStopPhotoSection: View {
         showingCamera = false
         photoState.scan(historical: false, load: { data }, apply: { apply($0, false) })
         if let data {
-          Task { await FuelStopPhotoLibrary.save(data) }
+          Task {
+            let location = await fuelLogService.captureLocation()
+            await FuelStopPhotoLibrary.save(data, location: location)
+          }
         }
       } cancel: {
         showingCamera = false

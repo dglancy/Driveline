@@ -5,6 +5,7 @@
 //  Created by Damien Glancy on 31/12/2026.
 //
 
+import CoreLocation
 import Foundation
 import Photos
 
@@ -15,11 +16,14 @@ enum FuelStopPhotoLibrary {
 
   static func save(
     _ data: Data,
+    location: CLLocation?,
     authorizationStatus: () -> PHAuthorizationStatus = { PHPhotoLibrary.authorizationStatus(for: .addOnly) },
     requestAuthorization: () async -> PHAuthorizationStatus = { await PHPhotoLibrary.requestAuthorization(for: .addOnly) },
-    write: (Data) async throws -> Void = { data in
+    write: (Data, CLLocation?) async throws -> Void = { data, location in
       try await PHPhotoLibrary.shared().performChanges {
-        PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)
+        let request = PHAssetCreationRequest.forAsset()
+        request.location = location
+        request.addResource(with: .photo, data: data, options: nil)
       }
     }
   ) async {
@@ -30,7 +34,7 @@ enum FuelStopPhotoLibrary {
     guard status == .authorized || status == .limited else { return }
 
     do {
-      try await write(data)
+      try await write(data, location)
     } catch {
       Log.ui.error("Unable to save fuel pump photo to the photo library: \(error)")
     }
