@@ -10,23 +10,109 @@ import PhotosUI
 import SwiftUI
 
 struct FuelStopPhotoSection: View {
+  @State private var showingPhoto = false
+  let isScanning: Bool
+  let thumbnail: Data?
+  let originalPhoto: Data?
+
+  var body: some View {
+    if isScanning || thumbnail != nil {
+      Section {
+        if isScanning {
+          VStack(spacing: 8) {
+            ProgressView()
+              .accessibilityHidden(true)
+            Text("Analysing Photo")
+              .multilineTextAlignment(.center)
+          }
+          .frame(maxWidth: .infinity, minHeight: 88)
+        }
+        if let thumbnail, let originalPhoto {
+          Button {
+            showingPhoto = true
+          } label: {
+            FuelPumpPhoto(data: thumbnail)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("Pump Photo")
+          .disabled(isScanning)
+          .sheet(isPresented: $showingPhoto) {
+            FuelPumpPhotoViewer(data: originalPhoto)
+          }
+        }
+      }
+    }
+  }
+}
+
+struct FuelPumpPhotoViewer: View {
+  @Environment(\.dismiss) private var dismiss
+  let data: Data
+
+  var body: some View {
+    NavigationStack {
+      FuelPumpPhotoZoomView(data: data)
+        .accessibilityLabel("Pump Photo")
+      .navigationTitle("Pump Photo")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Done") { dismiss() }
+        }
+      }
+    }
+  }
+}
+
+struct FuelStopPhotoControls: View {
   @State private var selection: PhotosPickerItem?
-  @State private var showingCamera = false
-  @State private var showingCameraPermission = false
-  @Bindable var photoState: FuelStopPhotoState
+  @Binding var cameraRequest: FuelStopCameraRequest
+  let photoState: FuelStopPhotoState
   let apply: (PumpPhotoScan, Bool) -> Void
 
   var body: some View {
-    Section {
-      if UIImagePickerController.isSourceTypeAvailable(.camera) {
-        Button("Take Photo", systemImage: "camera", action: openCamera)
+    let hasCamera = UIImagePickerController.isSourceTypeAvailable(.camera)
+
+    ZStack {
+      if hasCamera {
+        Button {
+          cameraRequest.beginRequest()
+        } label: {
+          Circle()
+            .strokeBorder(lineWidth: 3)
+            .overlay {
+              Circle()
+                .fill()
+                .padding(7)
+            }
+            .foregroundStyle(Color.accentColor)
+            .frame(width: 68, height: 68)
+            .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Take Photo")
+        .disabled(!cameraRequest.canRequest)
+        .opacity(cameraRequest.canRequest ? 1 : 0.45)
       }
+
       PhotosPicker(selection: $selection, matching: .images, preferredItemEncoding: .current) {
-        Label("Choose Photo", systemImage: "photo")
+        let label = Label("Choose Photo", systemImage: "photo.on.rectangle")
+        if hasCamera {
+          label.labelStyle(.iconOnly)
+            .frame(minWidth: 24)
+        } else {
+          label.labelStyle(.titleAndIcon)
+            .frame(maxWidth: .infinity)
+        }
       }
-      if photoState.isScanning { ProgressView("Scanning Photo…") }
-      if let image = photoState.image { FuelPumpPhoto(data: image) }
+      .buttonStyle(.bordered)
+      .buttonBorderShape(hasCamera ? .circle : .automatic)
+      .frame(maxWidth: .infinity, alignment: .trailing)
     }
+    .controlSize(.large)
+    .padding(.horizontal, 24)
+    .padding(.vertical, 12)
+    .background(Color(uiColor: .systemGroupedBackground))
     .onChange(of: selection) { _, item in
       guard let item else { return }
       photoState.scan(
@@ -36,33 +122,80 @@ struct FuelStopPhotoSection: View {
       )
       selection = nil
     }
-    .fullScreenCover(isPresented: $showingCamera) {
-      FuelStopCamera { data in
-        showingCamera = false
-        photoState.scan(historical: false, load: { data }, apply: { apply($0, false) })
-      } cancel: {
-        showingCamera = false
+  }
+}
+
+struct FuelStopPhotoPresentation: ViewModifier {
+  @Environment(FuelLogService.self) private var fuelLogService
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var showingCamera = false
+  @State private var showingCameraPermission = false
+  @Binding var cameraRequest: FuelStopCameraRequest
+  @Bindable var photoState: FuelStopPhotoState
+  let apply: (PumpPhotoScan, Bool) -> Void
+
+  func body(content: Content) -> some View {
+    content
+      .task(id: cameraRequest == .requestingPermission) {
+        guard cameraRequest == .requestingPermission else { return }
+        let granted = await AVCaptureDevice.requestAccess(for: .video)
+        guard !Task.isCancelled else { return }
+        cameraRequest = granted ? .ready : .idle
+        showingCameraPermission = !granted
       }
-      .ignoresSafeArea()
-    }
-    .alert("Unable to Read Photo", isPresented: $photoState.hasError) {
-      Button("OK", role: .cancel) {}
-    }
-    .alert("Take Photo", isPresented: $showingCameraPermission) {
-      Button("OK", role: .cancel) {}
-    } message: {
-      Text("Allow camera access in Settings to take a pump photo.")
-    }
+      .onChange(of: cameraRequest.canPresent(in: scenePhase)) {
+        guard cameraRequest.beginPresentation(in: scenePhase) else { return }
+        showingCamera = true
+      }
+      .fullScreenCover(isPresented: $showingCamera, onDismiss: { cameraRequest = .idle }) {
+        FuelStopCamera(capture: capture) {
+          showingCamera = false
+        }
+        .ignoresSafeArea()
+      }
+      .alert("Unable to Read Photo", isPresented: $photoState.hasError) {
+        Button("OK", role: .cancel) {}
+      }
+      .alert("Take Photo", isPresented: $showingCameraPermission) {
+        Button("OK", role: .cancel) {}
+      } message: {
+        Text("Allow camera access in Settings to take a pump photo.")
+      }
   }
 
-  private func openCamera() {
-    Task {
-      if await AVCaptureDevice.requestAccess(for: .video) {
-        showingCamera = true
-      } else {
-        showingCameraPermission = true
+  private func capture(_ data: Data?) {
+    showingCamera = false
+    photoState.scan(historical: false, load: { data }, apply: { apply($0, false) })
+    if let data {
+      Task {
+        let location = await fuelLogService.captureLocation()
+        await FuelStopPhotoLibrary.save(data, location: location)
       }
     }
+  }
+}
+
+enum FuelStopCameraRequest {
+  case idle
+  case requestingPermission
+  case ready
+  case presenting
+
+  var canRequest: Bool { self == .idle }
+
+  mutating func beginRequest() {
+    guard canRequest else { return }
+    self = .requestingPermission
+  }
+
+  func canPresent(in scenePhase: ScenePhase) -> Bool {
+    self == .ready && scenePhase == .active
+  }
+
+  mutating func beginPresentation(in scenePhase: ScenePhase) -> Bool {
+    guard canPresent(in: scenePhase) else { return false }
+    self = .presenting
+    return true
   }
 }
 

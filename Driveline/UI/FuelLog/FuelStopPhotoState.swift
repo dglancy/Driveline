@@ -12,24 +12,27 @@ import SwiftUI
 final class FuelStopPhotoState {
   private var scanTask: Task<Void, Never>?
   private(set) var image: Data?
+  private(set) var originalPhoto: Data?
   private(set) var isHistorical = false
   private(set) var isScanning = false
   var hasError = false
 
+  @discardableResult
   func scan(
     historical: Bool,
     load: @escaping @MainActor () async throws -> Data?,
     apply: @escaping @MainActor (PumpPhotoScan) -> Void
-  ) {
+  ) -> Task<Void, Never> {
     scanTask?.cancel()
     isScanning = true
     hasError = false
-    scanTask = Task {
+    let task = Task {
       do {
         guard let data = try await load() else { throw CocoaError(.fileReadUnknown) }
         let scan = try await PumpPhotoScanner.scan(data)
         try Task.checkCancellation()
         image = scan.image
+        originalPhoto = data
         isHistorical = historical
         apply(scan)
       } catch {
@@ -39,6 +42,8 @@ final class FuelStopPhotoState {
       isScanning = false
       scanTask = nil
     }
+    scanTask = task
+    return task
   }
 
   func cancel() {
