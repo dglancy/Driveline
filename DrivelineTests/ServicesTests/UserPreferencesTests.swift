@@ -41,6 +41,41 @@ struct UserPreferencesTests {
     #expect(makePreferences().binRetention == .thirtyDays)
   }
 
+  @Test func homeCurrencyReadsSettingsBundlePreference() throws {
+    let url = try #require(Bundle.main.url(forResource: "Settings", withExtension: "bundle"))
+      .appending(path: "Root.plist")
+    let data = try Data(contentsOf: url)
+    let root = try #require(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+    let specifiers = try #require(root["PreferenceSpecifiers"] as? [[String: Any]])
+    let setting = try #require(specifiers.first { $0["Key"] as? String == UserPreferences.homeCurrencyKey })
+    let values = try #require(setting["Values"] as? [String])
+    #expect(setting["Type"] as? String == "PSMultiValueSpecifier")
+    let titles = try #require(setting["Titles"] as? [String])
+    #expect(values.count == 30)
+    #expect(values == values.sorted())
+    #expect(titles.count == values.count)
+    for (title, code) in zip(titles, values) {
+      #expect(title.hasPrefix("\(code) – "))
+      #expect(title.count > "\(code) – ".count)
+    }
+    #expect(titles.contains("EUR – Euro"))
+    #expect(titles.contains("GBP – Great British Pound"))
+    #expect(setting["DefaultValue"] as? String == UserPreferences.defaultHomeCurrency)
+    #expect(Set(["EUR", "GBP", "USD", "JPY", "PLN"]).isSubset(of: values))
+    #expect(Set(values).count == values.count)
+
+    let suiteName = "com.targatrips.Driveline.test-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    let preferences = UserPreferences(defaults: defaults)
+    #expect(preferences.homeCurrency == UserPreferences.defaultHomeCurrency)
+    let key = try #require(setting["Key"] as? String)
+    defaults.set("GBP", forKey: key)
+    #expect(preferences.homeCurrency == "GBP")
+    defaults.set("MYR", forKey: key)
+    #expect(preferences.homeCurrency == "MYR")
+  }
+
   @Test(arguments: [
     ("1", UserPreferences.BinRetention.oneDay),
     ("7", .sevenDays),
