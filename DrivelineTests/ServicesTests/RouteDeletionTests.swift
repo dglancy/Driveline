@@ -24,12 +24,12 @@ final class RouteDeletionTests: SwiftDataBaseTestCase {
     let id = drive.persistentModelID
     let now = Date.now
 
-    #expect(await storage.moveToBin([id], now: now) == [drive.id])
+    #expect(await storage.moveToBin([id], now: now).driveIDs == [drive.id])
     #expect(try reload(drive).deletedAt == now)
     #expect(await storage.moveToBin([id], now: now.addingTimeInterval(60)).isEmpty)
     #expect(try reload(drive).deletedAt == now)
 
-    #expect(await storage.restore([id]) == [drive.id])
+    #expect(await storage.restore([id]).driveIDs == [drive.id])
     let restored = try reload(drive)
     #expect(restored.persistentModelID == id)
     #expect(restored.deletedAt == nil)
@@ -56,6 +56,57 @@ final class RouteDeletionTests: SwiftDataBaseTestCase {
     #expect(try reload(unselectedDrive).deletedAt != nil)
   }
 
+  @Test
+  func mixedSelectionRestoresFuelDataAndDrive() async throws {
+    let drive = insertDrive()
+    let stop = insertStop()
+    let photo = Data([1, 2, 3])
+    stop.pumpPhoto = photo
+    stop.quantityLitres = 42
+    try #require(context!.saveChanges())
+    let ids = [drive.persistentModelID, stop.persistentModelID]
+    let bin = RouteBinService(modelContainer: container!, spotlight: SpotlightIndexingService(index: MockSpotlightIndex()))
+    let activeStops = FetchDescriptor<FuelStop>(predicate: #Predicate { $0.deletedAt == nil })
+
+    #expect(await bin.moveToBin(ids))
+    let binnedContext = ModelContext(container!)
+    #expect(try binnedContext.fetch(activeStops).isEmpty)
+    #expect(try reload(drive).deletedAt != nil)
+
+    #expect(await bin.restore(ids))
+    let restoredContext = ModelContext(container!)
+    let restored = try #require(restoredContext.fetch(activeStops).first)
+    #expect(restored.persistentModelID == stop.persistentModelID)
+    #expect(restored.pumpPhoto == photo)
+    #expect(restored.quantityLitres == 42)
+    #expect(try reload(drive).deletedAt == nil)
+  }
+
+  @Test
+  func changingOneTypeLeavesTheOtherTypeAlone() async throws {
+    let drive = insertDrive()
+    let stop = insertStop()
+    try #require(context!.saveChanges())
+    let storage = RouteDeletion(modelContainer: container!)
+    let driveID = drive.persistentModelID
+    let stopID = stop.persistentModelID
+
+    let fuelMove = await storage.moveToBin([stopID])
+    #expect(fuelMove.fuelStopCount == 1)
+    #expect(fuelMove.driveIDs.isEmpty)
+    #expect(try reload(drive).deletedAt == nil)
+
+    let driveMove = await storage.moveToBin([driveID])
+    #expect(driveMove.driveIDs == [drive.id])
+    #expect(driveMove.fuelStopCount == 0)
+
+    let driveRestore = await storage.restore([driveID])
+    #expect(driveRestore.driveIDs == [drive.id])
+    #expect(driveRestore.fuelStopCount == 0)
+    let reader = ModelContext(container!)
+    #expect(try reader.fetch(FetchDescriptor<FuelStop>()).first?.deletedAt != nil)
+  }
+
   @Test(arguments: [
     UserPreferences.BinRetention.oneDay, .sevenDays, .thirtyDays
   ])
@@ -67,12 +118,19 @@ final class RouteDeletionTests: SwiftDataBaseTestCase {
     let recent = insertDrive(deletedAt: cutoff.addingTimeInterval(1))
     let active = insertDrive()
     let expiredID = expired.id
+    insertStop(deletedAt: cutoff)
+    insertStop(deletedAt: cutoff.addingTimeInterval(1))
+    insertStop()
     #expect(context!.saveChanges())
 
     let storage = RouteDeletion(modelContainer: container!)
     #expect(await storage.cleanUp(retention: retention, now: now))
     let persisted = ModelContext(container!)
     #expect(try persisted.fetchCount(FetchDescriptor<Drive>(predicate: #Predicate { $0.id == expiredID })) == 0)
+    let stops = try persisted.fetch(FetchDescriptor<FuelStop>())
+    #expect(stops.count == 2)
+    #expect(stops.contains { $0.deletedAt == cutoff.addingTimeInterval(1) })
+    #expect(stops.contains { $0.deletedAt == nil })
     #expect(try reload(recent).deletedAt != nil)
     #expect(try reload(active).deletedAt == nil)
     #expect(await storage.cleanUp(retention: retention, now: now))
@@ -82,6 +140,8 @@ final class RouteDeletionTests: SwiftDataBaseTestCase {
   func neverRetainsDrivesAndEmptyBinCascades() async throws {
     let drive = insertDrive(deletedAt: .distantPast)
     drive.positions = [makePosition()]
+    insertStop(deletedAt: .distantPast)
+    insertStop()
     let active = insertDrive()
     #expect(context!.saveChanges())
     let storage = RouteDeletion(modelContainer: container!)
@@ -92,7 +152,18 @@ final class RouteDeletionTests: SwiftDataBaseTestCase {
     let persisted = ModelContext(container!)
     #expect(try persisted.fetchCount(FetchDescriptor<Drive>()) == 1)
     #expect(try persisted.fetchCount(FetchDescriptor<Position>()) == 0)
+    let stops = try persisted.fetch(FetchDescriptor<FuelStop>())
+    #expect(stops.count == 1)
+    #expect(stops.first?.deletedAt == nil)
     #expect(try reload(active).deletedAt == nil)
+  }
+
+  @discardableResult
+  private func insertStop(deletedAt: Date? = nil) -> FuelStop {
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    stop.deletedAt = deletedAt
+    context!.insert(stop)
+    return stop
   }
 
   private func insertDrive(deletedAt: Date? = nil) -> Drive {

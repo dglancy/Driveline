@@ -15,10 +15,13 @@ struct FuelStopDetailView: View {
   // MARK: - Properties
 
   let stop: FuelStop
+  @Environment(\.dismiss) private var dismiss
+  @Environment(RouteBinService.self) private var binService
   @Environment(\.modelContext) private var modelContext
   @Environment(\.locale) private var locale
   @State private var showingPhoto = false
   @State private var showingEditor = false
+  @State private var isDeleting = false
   @State private var weatherAttribution: WeatherAttribution?
 
   // MARK: - Computed Properties
@@ -50,6 +53,13 @@ struct FuelStopDetailView: View {
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
         Button("Edit", systemImage: "pencil") { showingEditor = true }
+          .disabled(isDeleting)
+      }
+      ToolbarItem(placement: .bottomBar) {
+        Button(role: .destructive, action: deleteStop) {
+          Label("Delete Fuel Stop", systemImage: "trash")
+        }
+        .disabled(isDeleting)
       }
     }
     .sheet(isPresented: $showingEditor) {
@@ -59,6 +69,16 @@ struct FuelStopDetailView: View {
       if let photo = stop.pumpPhoto {
         FuelPumpPhotoViewer(data: photo)
       }
+    }
+  }
+
+  private func deleteStop() {
+    guard !isDeleting else { return }
+    let id = stop.persistentModelID
+    isDeleting = true
+    Task {
+      defer { isDeleting = false }
+      if await binService.moveToBin([id]) { dismiss() }
     }
   }
 
