@@ -24,21 +24,47 @@ struct FuelLogView: View {
   @AppStorage(UserPreferences.homeCurrencyKey) private var homeCurrency = UserPreferences.defaultHomeCurrency
   @State private var showingCurrencies = false
   @State private var showingEditor = false
+  @State private var isSelecting = false
+  @State private var selectedIDs: Set<PersistentIdentifier> = []
+
+  private var selectedStops: [FuelStop] {
+    stops.filter { selectedIDs.contains($0.persistentModelID) }
+  }
 
   // MARK: - Body
 
   var body: some View {
     List(stops) { stop in
       let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode)
-      NavigationLink {
-        FuelStopDetailView(stop: stop)
-      } label: {
-        FuelLogRow(
-          placeName: stop.placeName,
-          date: presenter.date(stop.recordedAt),
-          quantity: presenter.quantity(stop.quantityLitres),
-          totalCost: stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre)
-        )
+      let id = stop.persistentModelID
+      let row = FuelLogRow(
+        placeName: stop.placeName,
+        date: presenter.date(stop.recordedAt),
+        quantity: presenter.quantity(stop.quantityLitres),
+        totalCost: stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre)
+      )
+      if isSelecting {
+        let isSelected = selectedIDs.contains(id)
+        Button {
+          if isSelected { selectedIDs.remove(id) } else { selectedIDs.insert(id) }
+        } label: {
+          HStack(spacing: 12) {
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+              .foregroundStyle(Color.accentColor)
+              .accessibilityHidden(true)
+            row
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+      } else {
+        NavigationLink {
+          FuelStopDetailView(stop: stop)
+        } label: {
+          row
+        }
       }
     }
     .overlay {
@@ -49,10 +75,33 @@ struct FuelLogView: View {
       await FuelExchangeRates.shared.prefetch(home: homeCurrency, localCurrencies: Set(stops.map(\.currencyCode)))
     }
     .toolbar {
-      ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-      ToolbarItem(placement: .primaryAction) {
-        Button("Home Currency", systemImage: "gearshape") { showingCurrencies = true }
-        Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
+      ToolbarItem(placement: .cancellationAction) {
+        Button("Done") {
+          if isSelecting {
+            isSelecting = false
+            selectedIDs.removeAll()
+          } else {
+            dismiss()
+          }
+        }
+      }
+      if isSelecting {
+        ToolbarItem(placement: .primaryAction) {
+          Button("Select All") { selectedIDs = Set(stops.map(\.persistentModelID)) }
+            .disabled(stops.isEmpty || selectedStops.count == stops.count)
+        }
+        if !selectedStops.isEmpty {
+          ToolbarItem(placement: .bottomBar) {
+            ShareLink(item: FuelLogCSV(stops: selectedStops), preview: SharePreview(Text("Fuel Log")))
+          }
+        }
+      } else {
+        ToolbarItem(placement: .primaryAction) {
+          Button("Select Fuel Stops", systemImage: "checkmark.circle") { isSelecting = true }
+            .disabled(stops.isEmpty)
+          Button("Home Currency", systemImage: "gearshape") { showingCurrencies = true }
+          Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
+        }
       }
     }
     .sheet(isPresented: $showingCurrencies) {
