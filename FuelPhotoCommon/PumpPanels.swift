@@ -34,9 +34,20 @@ private nonisolated enum PumpPanels {
     ), let data = context.data else { return nil }
     context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
     let pixels = data.assumingMemoryBound(to: UInt8.self)
-    var mask = (0..<(width * height)).map { pixels[$0] >= 145 }
-    let panels = rectangles(in: &mask, width: width, height: height)
     let transform = CGAffineTransform(scaleX: 1 / CGFloat(width), y: 1 / CGFloat(height))
+    // Color conversion can shift the LCD background below the initial brightness cutoff.
+    for threshold: UInt8 in [145, 125, 155, 135] {
+      guard !Task.isCancelled else { return nil }
+      var mask = (0..<(width * height)).map { pixels[$0] >= threshold }
+      let panels = rectangles(in: &mask, width: width, height: height)
+      if let pair = matchingPanels(in: panels) {
+        return (pair.sale.applying(transform), pair.price.applying(transform))
+      }
+    }
+    return nil
+  }
+
+  private static func matchingPanels(in panels: [CGRect]) -> (sale: CGRect, price: CGRect)? {
     var match: (CGRect, CGRect)?
     // The smaller price LCD sits below the two sale rows and shares their right edge.
     for sale in panels {
@@ -44,7 +55,7 @@ private nonisolated enum PumpPanels {
         && abs(price.maxX - sale.maxX) < sale.width * 0.1
         && (0...0.8).contains((sale.minY - price.maxY) / sale.height) {
         guard match == nil else { return nil }
-        match = (sale.applying(transform), price.applying(transform))
+        match = (sale, price)
       }
     }
     return match

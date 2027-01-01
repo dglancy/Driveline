@@ -14,6 +14,26 @@ import Testing
 struct PumpPhotoFixtureTests {
   private final class Resources {}
 
+  @Test
+  func readsPencePanelsAfterRGBConversion() async throws {
+    let url = try #require(Bundle(for: Resources.self).url(forResource: "11-UK-Tokheim", withExtension: "jpeg"))
+    let scan = try await PumpPhotoScanner.scan(Data(contentsOf: url)) { image, _ in
+      guard let context = CGContext(
+        data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+      ) else { return nil }
+      context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+      guard let converted = context.makeImage() else { return nil }
+      let label = PumpPhotoScanner.TextObservation(candidates: ["Pence Per Litre"], bounds: .zero)
+      return PumpDisplay(panelsIn: converted, observations: [label])?.reading(image: converted)
+    }
+    let reading = try #require(scan.reading)
+    #expect(reading.quantity == Decimal(5_472) / 100)
+    #expect(reading.unitPrice == Decimal(1_719) / 1_000)
+    #expect(reading.observedTotal == Decimal(9_406) / 100)
+    #expect(reading.currencyCode == "GBP")
+  }
+
   @Test(arguments: [
     ("08-UK-Esso-B", "Price Per", 11_973),
     ("11-UK-Tokheim", "Pence Per Litre", 9_406),
