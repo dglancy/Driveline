@@ -31,6 +31,13 @@ struct PumpPhotoFixtureTests {
       return PumpPhotoScanner.refine(initial, in: image).reading
     }
     #expect(scan.reading?.observedTotal == Decimal(cents) / 100)
+    if label == "Pence Per Litre" {
+      let reading = try #require(scan.reading)
+      #expect(reading.quantity == Decimal(5_472) / 100)
+      #expect(reading.unitPrice == Decimal(1_719) / 1_000)
+      #expect(reading.currencyCode == "GBP")
+      #expect(reading.source == "sevenSegment")
+    }
   }
 
   @Test(arguments: [

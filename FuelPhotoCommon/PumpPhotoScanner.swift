@@ -95,8 +95,12 @@ nonisolated enum PumpPhotoScanner {
       return abs(reading.quantity * reading.unitPrice - total) <= Decimal(5) / 1_000
     }
 
-    guard !roundsToTotal(initial.reading),
-          initial.observations.contains(where: { ["price per", "pence per litre", "preis je liter"].contains($0.text) })
+    guard !Task.isCancelled, !roundsToTotal(initial.reading) else { return initial }
+    if let display = PumpDisplay(panelsIn: image, observations: initial.observations),
+       let reading = display.reading(image: image), roundsToTotal(reading) {
+      return (reading, initial.observations)
+    }
+    guard initial.observations.contains(where: { ["price per", "pence per litre", "preis je liter"].contains($0.text) })
     else { return initial }
 
     // Vision can shift the label bounds enough to clip segments from the digit crops.

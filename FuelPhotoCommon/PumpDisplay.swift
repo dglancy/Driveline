@@ -273,6 +273,8 @@ nonisolated extension PumpDisplay {
   }
 
   private func reread(_ row: Row, scale: Decimal, in image: CGImage) -> Set<Decimal> {
+    guard !total.candidates.isEmpty || !volume.candidates.isEmpty || prices.contains(where: { !$0.candidates.isEmpty })
+    else { return [] }
     var values = Set<Decimal>()
     let areas = [row.area, row.area.insetBy(dx: -row.area.width * 0.12, dy: 0)] + row.alternatives.prefix(2).map(\.bounds)
     for area in areas {
