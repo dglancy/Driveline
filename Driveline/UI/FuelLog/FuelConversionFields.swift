@@ -100,7 +100,10 @@ struct FuelConversionFields: View {
         }
         if let rate {
           if let total {
-            LabeledContent("Home Total", value: presenter.money(total * rate.rate, code: homeCurrency))
+            LabeledContent(
+              presenter.homeTotalTitle(code: homeCurrency),
+              value: presenter.money(total * rate.rate, code: homeCurrency)
+            )
           }
           LabeledContent("Rate Date", value: presenter.rateDate(rate.date))
         } else {
@@ -108,5 +111,11 @@ struct FuelConversionFields: View {
         }
       }
     }
+  }
+}
+
+extension FuelStopPresenter {
+  func homeTotalTitle(code: String) -> String {
+    String(localized: "Total in \(code)", comment: "Fuel cost label. The placeholder is the ISO currency code.")
   }
 }

@@ -77,7 +77,7 @@ struct FuelStopDetailView: View {
           value: Text(stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
         )
         if let rate = stop.fuelRate, rate.base != rate.quote, let total = stop.convertedTotal {
-          LabeledContent("Home Total", value: presenter.money(total, code: rate.quote))
+          LabeledContent(presenter.homeTotalTitle(code: rate.quote), value: presenter.money(total, code: rate.quote))
           LabeledContent("Rate Date", value: presenter.rateDate(rate.date))
         } else if let home = stop.homeCurrencyCode, home != stop.currencyCode, stop.fuelRate == nil {
           Text("Exchange Rate Unavailable").foregroundStyle(.secondary)

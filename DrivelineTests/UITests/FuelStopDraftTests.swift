@@ -7,10 +7,17 @@
 
 import Foundation
 import Testing
+
 @testable import Driveline
 
 @MainActor
 struct FuelStopDraftTests {
+
+  @Test(arguments: ["EUR", "GBP"])
+  func homeTotalTitleIncludesCurrencyCode(code: String) {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "USD")
+    #expect(presenter.homeTotalTitle(code: code).contains(code))
+  }
 
   @Test(arguments: FuelKind.allCases)
   func savesDefaultFuelKindWhenSelectionIsUntouched(kind: FuelKind) {

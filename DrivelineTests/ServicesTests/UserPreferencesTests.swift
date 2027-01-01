@@ -53,6 +53,9 @@ struct UserPreferencesTests {
     let titles = try #require(setting["Titles"] as? [String])
     #expect(values.count == 30)
     #expect(values == values.sorted())
+    let locale = Locale(identifier: "en")
+    #expect(FuelCurrencyDisplay.options(locale: locale, search: "").map(\.code) == values)
+    #expect(FuelCurrencyDisplay.options(locale: locale, search: "MYR").isEmpty)
     #expect(titles.count == values.count)
     for (title, code) in zip(titles, values) {
       #expect(title.hasPrefix("\(code) – "))
