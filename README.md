@@ -111,7 +111,7 @@ Driveline/
 ├── DriveCategoryClassifier.mlproj/ Create ML project for training the drive category classifier
 ├── DriveWidgetExtension/           Lock Screen / Dynamic Island Live Activity widget
 ├── FuelPhotoShareExtension/        Share sheet for logging fuel from a pump photo
-├── FuelPhotoShared/                Photo scanning and entry fields shared by the app and extension
+├── FuelPhotoCommon/                Photo scanning and entry fields shared by the app and extension
 ├── DrivelineTests/                 Unit tests (Swift Testing), mirroring the app's folder structure
 ├── DrivelineUITests/               XCTest UI tests
 ├── MLTrainingData/                 CSV datasets used to train the drive category classifier

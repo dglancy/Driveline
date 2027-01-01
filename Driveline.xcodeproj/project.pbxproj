@@ -208,9 +208,9 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		6D4090000000000000000009 /* FuelPhotoShared */ = {
+		6D4090000000000000000009 /* FuelPhotoCommon */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = FuelPhotoShared;
+			path = FuelPhotoCommon;
 			sourceTree = "<group>";
 		};
 		6D409000000000000000000A /* FuelPhotoShareExtension */ = {
@@ -365,7 +365,7 @@
 				6D206A8F2FDBE838009EB720 /* build-MLTrainingDataPrepTool.sh */,
 				6D1E962C2FDC91D2006943C4 /* DriveCategoryClassifier.mlmodel */,
 				6D8311CF2FCD81C40036D01E /* workflows */,
-				6D4090000000000000000009 /* FuelPhotoShared */,
+				6D4090000000000000000009 /* FuelPhotoCommon */,
 				6D409000000000000000000A /* FuelPhotoShareExtension */,
 				6D47A5122FCAD20600E6C7B7 /* Driveline */,
 				6D47A5222FCAD20800E6C7B7 /* DrivelineTests */,
@@ -425,7 +425,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				6D4090000000000000000009 /* FuelPhotoShared */,
+				6D4090000000000000000009 /* FuelPhotoCommon */,
 				6D409000000000000000000A /* FuelPhotoShareExtension */,
 			);
 			name = FuelPhotoShareExtension;
@@ -450,7 +450,7 @@
 				6D4090000000000000000005 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				6D4090000000000000000009 /* FuelPhotoShared */,
+				6D4090000000000000000009 /* FuelPhotoCommon */,
 				6D47A5122FCAD20600E6C7B7 /* Driveline */,
 			);
 			name = Driveline;
