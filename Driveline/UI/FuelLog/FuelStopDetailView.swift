@@ -49,7 +49,10 @@ struct FuelStopDetailView: View {
       guard hasWeather else { return }
       weatherAttribution = try? await WeatherService.shared.attribution
     }
-    .task { await FuelPhotoImporter.fillConversion(for: stop.persistentModelID, in: modelContext) }
+    .task {
+      guard stop.homeCurrencyCode != nil, stop.fuelRate == nil else { return }
+      await FuelPhotoImporter.fillConversion(for: stop.persistentModelID, in: modelContext)
+    }
     .task(id: stop.persistentModelID) {
       photo = nil
       let loaded = await FuelStopPhotoLoader.load(id: stop.persistentModelID, container: modelContext.container)
@@ -169,22 +172,6 @@ private struct FuelStopWeatherSection: View {
         )
       }
     }
-  }
-}
-
-private struct FuelStopMap: View {
-
-  let coordinate: CLLocationCoordinate2D
-
-  var body: some View {
-    Map(initialPosition: .region(MKCoordinateRegion(
-      center: coordinate, latitudinalMeters: 800, longitudinalMeters: 800
-    )), interactionModes: []) {
-      Marker("Fuel Stop", systemImage: "fuelpump", coordinate: coordinate)
-    }
-    .mapStyle(.standard(emphasis: .muted))
-    .id([coordinate.latitude, coordinate.longitude])
-    .frame(height: 230)
   }
 }
 
