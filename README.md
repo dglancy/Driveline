@@ -26,7 +26,7 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 
 ### Secondary features
 
-- **Fuel pump photo scanning** uses Apple Intelligence’s on-device model when available to read the fuel quantity, unit price, and total. If the model is unavailable or returns no usable result, Driveline falls back to Vision text recognition. Add a photo in the fuel log or share one from Photos to Driveline.
+- **Fuel pump photo scanning** uses Vision, a seven-segment digit reader and arithmetic checks to suggest fill-up details. Apple Intelligence provides an optional on-device fallback. Add a photo in the fuel log or share one from Photos to Driveline.
 - **Vehicle odometer readings** at the start and end of drives and at fuel stops with a compatible Bluetooth Low Energy OBD-II adapter and a vehicle that reports its odometer over OBD-II.
 - **Minimal recording screen** showing elapsed time. There is no live map during recording; see below for why.
 - **Live Activity** on the Lock Screen and Dynamic Island showing elapsed time during a drive or walk.
@@ -56,6 +56,19 @@ The detail screen shows `--` for average speed and omits Top Speed.
 3. Tap **Save**. If you saved from the share sheet, open Driveline to import the stop into the fuel log.
 
 To check whether your vehicle supplies odometer readings, open **More → OBD-II Adaptor**, connect your adapter, and tap **Read Odometer**.
+
+### How pump photo scanning works
+
+The fuel log and the Photos share extension use the same scanner. You can scan a photo without Apple Intelligence.
+
+1. **Prepare the photo.** Image I/O reads the original capture time and GPS coordinates when available, applies the image orientation and scales the longest edge to at most 2,400 pixels. Driveline saves a JPEG attachment without copying the original EXIF or GPS tags. The fuel stop can store the date and location separately.
+2. **Locate the sale.** Vision recognizes text and its position. Driveline looks for the sale total, volume and unit price using nearby labels and display layout. It can retry smaller regions when a distant display is hard to read.
+3. **Check the digits.** The scanner handles decimal commas, missing separators and prices in cents or pence. If the numbers disagree, it rereads the rows and checks the segments of LCD digits against the local background. On pumps showing several grades, the price must fit the quantity and sale total. The scanner uses decimal arithmetic and allows for rounding.
+4. **Use Apple Intelligence when needed.** If the scanner cannot verify a reading and the on-device system model is available, Driveline uses Apple’s Foundation Models framework to send the resized image, positioned OCR text and any GPS hint to that local model. It asks for structured values and checks the result against the sale total. Driveline does not upload the photo to a remote AI service. Currency lookup, exchange rates and iCloud sync are separate from image recognition.
+
+Check the suggested values before saving, especially when glare obscures a digit or a currency symbol has several meanings. A verified pump total is kept while the quantity and unit price are unchanged. Editing those values recalculates the total. You can enter missing details manually.
+
+The `FuelPhotoTrainingImages` folder contains 19 real pump photos with capture dates and GPS tags removed. `PumpPhotoFixtureTests` checks the quantity, price, total, units and currency without calling the language model. These cases cover several European layouts and lighting conditions. They do not measure accuracy on unseen pumps.
 
 ## Philosophy
 
@@ -98,7 +111,7 @@ Driveline/
 ├── DriveCategoryClassifier.mlproj/ Create ML project for training the drive category classifier
 ├── DriveWidgetExtension/           Lock Screen / Dynamic Island Live Activity widget
 ├── FuelPhotoShareExtension/        Share sheet for logging fuel from a pump photo
-├── FuelPhotoShared/                Photo scanning and entry fields shared by the app and extension
+├── FuelPhotoCommon/                Photo scanning and entry fields shared by the app and extension
 ├── DrivelineTests/                 Unit tests (Swift Testing), mirroring the app's folder structure
 ├── DrivelineUITests/               XCTest UI tests
 ├── MLTrainingData/                 CSV datasets used to train the drive category classifier
@@ -142,7 +155,8 @@ Long-running background work (place name and weather backfill, drive category pr
 - Combine for publishing location updates through the service layer
 - Core ML for on-device drive category classification
 - Core Bluetooth for connecting to compatible OBD-II adapters
-- Vision for recognizing text in fuel pump photos
+- Image I/O, Core Graphics and Vision for pump photo processing and text recognition
+- Foundation Models for optional on-device pump reading with Apple Intelligence
 
 **Third-party packages (Swift Package Manager)**
 - The app targets do not depend on third-party packages; they use Apple frameworks.

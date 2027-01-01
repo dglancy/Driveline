@@ -1,0 +1,28 @@
+Neem autoritten automatisch op met Opdrachten, start een wandelopname met één tik en houd al je tankbeurten bij. Bekijk je route op de kaart, deel een video van je route of exporteer een GPX-track voor je favoriete kaartapp.
+
+AUTOMATISCHE RITOPNAME
+Stel in Opdrachten automatiseringen in die een opname starten zodra je iPhone via Bluetooth of CarPlay verbinding maakt met je auto, en stoppen zodra de verbinding wegvalt. Driveline neemt op de achtergrond op en kan een rit na een lange stop beëindigen. Je kunt een pas beëindigde rit ook automatisch laten hervatten zodra je weer wegrijdt.
+
+CARPLAY
+Start of beëindig een rit vanaf het scherm van je auto. Bekijk tijdens het opnemen je afstand, rijtijd, gemiddelde snelheid, topsnelheid, hoogte en gps-nauwkeurigheid.
+
+TANKLOGBOEK EN POMPFOTO’S
+Voer tankbeurten handmatig in of maak een foto van het pompdisplay. Driveline kan op basis van de foto de hoeveelheid brandstof, de prijs per eenheid en het totaalbedrag voorstellen. Je kunt ook een bestaande foto vanuit Foto’s met Driveline delen. Registreer tankbeurten in de lokale valuta en bekijk de kosten in je eigen valuta als er een wisselkoers beschikbaar is. Exporteer geselecteerde tankbeurten als CSV-bestand voor je spreadsheet.
+
+KILOMETERSTANDEN
+Sluit een compatibele Bluetooth Low Energy OBD-II-adapter aan om kilometerstanden bij vertrek, aankomst en tankbeurten vast te leggen, als je voertuig die gegevens doorgeeft.
+
+WANDELINGEN EN LIVE ACTIVITEITEN
+Kies ‘Wandeling starten’ in het menu ‘Neem op’. Tijdens een rit of wandeling toont een live activiteit de verstreken tijd op het toegangsscherm en in het Dynamic Island. Beëindig de opname in de app of direct vanaf het toegangsscherm. Met Opdrachten kun je beide activiteiten starten en stoppen of je laatst voltooide route als GPX exporteren.
+
+AL JE ROUTES
+Blader door opnamen op datum en filter op ‘Alles’, ‘Ritten’ of ‘Wandelingen’. Open een route voor een kaart waarop je kunt inzoomen, de afstand, de duur en het weer bij vertrek en aankomst als dat beschikbaar is. Bij ritten zie je ook de gemiddelde snelheid en topsnelheid. Voeg twee ritten of twee wandelingen samen, of laat Driveline alle opnamen van dezelfde dag per activiteit samenvoegen. Dupliceer ritten afzonderlijk of in één keer en haal verwijderde ritten en tankbeurten terug uit de prullenmand.
+
+EXPORTEREN EN DELEN
+Exporteer GPX-tracks met tijdstempels voor apps zoals Strava, Komoot en QGIS, of gebruik ze om locatiegegevens aan foto’s toe te voegen. Bewaar een kaart als PNG of maak een MP4-video van je route op Apple Kaarten. De video slaat stilstand aan het begin en einde over en kort tussenstops in.
+
+SPOTLIGHT EN RITCATEGORIEËN
+Zoek voltooide routes in Spotlight op naam, vertrekpunt of bestemming. Driveline gebruikt machinelearning op je iPhone om ritten in te delen als ‘Boodschap’, ‘Stedelijk’, ‘Roadtrip’, ‘Schilderachtig’ of ‘Gemengd’. Als de categorie beschikbaar is, wordt die opgenomen in GPX-exports.
+
+IPHONE DUO EN ICLOUD
+Driveline past zich aan het buitenscherm en het uitgevouwen scherm van de iPhone Duo aan, en werkt ook met een gesplitst scherm. Je opnamen en tanklogboek worden via iCloud gesynchroniseerd op al je apparaten.

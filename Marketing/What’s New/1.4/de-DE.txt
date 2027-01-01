@@ -1,0 +1,6 @@
+Driveline 1.4 bringt ein Tankprotokoll und unterstützt Kilometerstände aus dem Fahrzeug.
+
+• Erfasse Tankstopps unter „Routen“ oder während einer Fahrtaufzeichnung. Gib die Daten selbst ein, fotografiere die Anzeige der Zapfsäule oder teile ein vorhandenes Bild aus der Fotos-App. Driveline kann anhand des Fotos die Kraftstoffmenge, den Preis pro Einheit und den Gesamtbetrag vorschlagen.
+• Erfasse Tankkosten in der Landeswährung und sieh den Betrag in deiner Heimatwährung, wenn ein Wechselkurs verfügbar ist. Exportiere ausgewählte Tankstopps als CSV-Datei oder stelle gelöschte Einträge aus dem Papierkorb wieder her.
+• Mit einem kompatiblen Bluetooth-Low-Energy-OBD-II-Adapter kannst du den Kilometerstand bei Abfahrt, Ankunft und Tankstopps erfassen, sofern dein Fahrzeug ihn bereitstellt.
+• Die Routenliste scrollt flüssiger. Im Tankprotokoll kannst du weiterblättern, während Fotos und Karten laden.

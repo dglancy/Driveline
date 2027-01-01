@@ -1,0 +1,28 @@
+Zeichne Autofahrten automatisch mit Kurzbefehlen und Spaziergänge mit einem Tipp auf. Halte jeden Tankstopp im Tankprotokoll fest. Sieh auf der Karte, wo du unterwegs warst, teile deine Strecke als Video oder exportiere sie als GPX-Track für deine Lieblings-Karten-App.
+
+AUTOMATISCHE FAHRTAUFZEICHNUNG
+Richte in Kurzbefehle Automationen ein, die die Aufzeichnung starten, wenn sich dein iPhone per Bluetooth oder CarPlay mit dem Auto verbindet, und sie beim Trennen der Verbindung beenden. Driveline zeichnet im Hintergrund auf und kann eine Fahrt nach einem längeren Halt beenden. Wenn du bald weiterfährst, kannst du die gerade beendete Aufzeichnung automatisch fortsetzen lassen.
+
+CARPLAY
+Starte und beende Fahrten über das Display deines Autos. Sieh während der Aufzeichnung die Strecke, Fahrzeit, Durchschnitts- und Höchstgeschwindigkeit, Höhe und GPS-Genauigkeit.
+
+TANKPROTOKOLL UND ZAPFSÄULENFOTOS
+Erfasse Tankstopps von Hand oder fotografiere die Anzeige der Zapfsäule. Driveline kann anhand des Fotos die Kraftstoffmenge, den Preis pro Einheit und den Gesamtbetrag vorschlagen. Du kannst auch ein vorhandenes Foto aus der Fotos-App mit Driveline teilen. Erfasse Tankkosten in der Landeswährung und sieh den Betrag in deiner Heimatwährung, wenn ein Wechselkurs verfügbar ist. Exportiere ausgewählte Tankstopps als CSV-Datei für deine Tabellenkalkulation.
+
+KILOMETERSTÄNDE
+Verbinde einen kompatiblen Bluetooth-Low-Energy-OBD-II-Adapter, um den Kilometerstand bei Abfahrt, Ankunft und Tankstopps zu erfassen, sofern dein Fahrzeug ihn bereitstellt.
+
+SPAZIERGÄNGE UND LIVE-AKTIVITÄTEN
+Wähle im Menü „Aufnehmen“ die Option „Spaziergang starten“. Bei Fahrten und Spaziergängen zeigt eine Live-Aktivität die verstrichene Zeit auf dem Sperrbildschirm und in der Dynamic Island an. Beende die Aufzeichnung in der App oder direkt auf dem Sperrbildschirm. Mit Kurzbefehlen kannst du beide Aktivitäten starten oder beenden oder die zuletzt abgeschlossene Route als GPX exportieren.
+
+DEINE ROUTEN
+Durchsuche deine Aufzeichnungen nach Datum und filtere nach „Alle“, „Fahrten“ oder „Spaziergänge“. Öffne eine Route für eine zoombare Karte, Strecke, Dauer und, sofern verfügbar, das Wetter bei Abfahrt und Ankunft. Bei Autofahrten siehst du auch die Durchschnitts- und Höchstgeschwindigkeit. Führe zwei Fahrten oder zwei Spaziergänge zusammen oder lass Aufzeichnungen desselben Tages nach Aktivität automatisch zusammenführen. Du kannst Fahrten einzeln oder gesammelt duplizieren und gelöschte Fahrten und Tankstopps aus dem Papierkorb wiederherstellen.
+
+EXPORTIEREN UND TEILEN
+Exportiere GPX-Tracks mit Zeitstempeln für Apps wie Strava, Komoot und QGIS oder nutze sie, um Fotos mit Standortdaten zu versehen. Speichere eine PNG-Karte oder erstelle ein MP4-Video deiner Strecke auf Apple Karten. Das Video überspringt Standzeiten am Anfang und Ende und kürzt Zwischenstopps.
+
+SPOTLIGHT UND FAHRTKATEGORIEN
+Finde abgeschlossene Routen in Spotlight nach Name, Startort oder Ziel. Driveline ordnet Fahrten per maschinellem Lernen auf deinem iPhone den Kategorien „Besorgung“, „Stadt“, „Roadtrip“, „Landschaftlich“ oder „Gemischt“ zu. Wenn eine Kategorie vorliegt, wird sie beim GPX-Export übernommen.
+
+IPHONE DUO UND ICLOUD
+Driveline passt sich dem Außendisplay und dem aufgeklappten Display des iPhone Duo sowie geteilten Ansichten an. Deine Aufzeichnungen und dein Tankprotokoll werden über iCloud auf deinen Geräten synchronisiert.

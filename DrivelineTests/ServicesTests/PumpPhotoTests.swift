@@ -80,7 +80,9 @@ struct PumpPhotoTests {
     let original = try #require(image.pngData())
     let state = FuelStopPhotoState()
 
-    let scan = state.scan(historical: false, load: { original }, apply: { _ in })
+    let scan = state.scan(historical: false, load: { original }, extract: { _, _ in nil }) { result in
+      #expect(result.reading == nil)
+    }
     #expect(state.isScanning)
     await scan.value
 

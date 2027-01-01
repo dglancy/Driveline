@@ -161,7 +161,9 @@ struct FuelLogEntry: View {
       placeName: stop.locationName,
       date: presenter.date(stop.recordedAt),
       quantity: presenter.quantity(stop.quantityLitres),
-      totalCost: stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre)
+      totalCost: presenter.totalCost(
+        litres: stop.quantityLitres, perLitre: stop.pricePerLitre, observedTotal: stop.localTotal
+      )
     )
     let row = HStack(spacing: 13) {
       RowIconBadge.fuelStop

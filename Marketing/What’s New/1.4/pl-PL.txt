@@ -1,0 +1,6 @@
+Driveline 1.4 wprowadza dziennik tankowań i obsługę odczytów licznika przebiegu.
+
+• Dodaj tankowanie z ekranu Trasy lub podczas rejestrowania przejazdu. Wpisz dane ręcznie, zrób zdjęcie wyświetlacza dystrybutora lub udostępnij zdjęcie z aplikacji Zdjęcia. Na podstawie zdjęcia Driveline może zasugerować ilość paliwa, cenę jednostkową i łączną kwotę.
+• Zapisuj koszty tankowania w lokalnej walucie i sprawdzaj je w swojej walucie, jeśli kurs wymiany jest dostępny. Eksportuj wybrane tankowania do pliku CSV lub przywracaj usunięte wpisy z kosza.
+• Podłącz zgodny adapter OBD-II z Bluetooth Low Energy, aby zapisywać przebieg na początku i na końcu przejazdu oraz przy tankowaniu, jeśli pojazd udostępnia te dane.
+• Lista tras przewija się płynniej. Możesz przeglądać dziennik tankowań podczas wczytywania zdjęć i map.

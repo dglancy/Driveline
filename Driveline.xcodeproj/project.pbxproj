@@ -208,9 +208,9 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		6D4090000000000000000009 /* FuelPhotoShared */ = {
+		6D4090000000000000000009 /* FuelPhotoCommon */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = FuelPhotoShared;
+			path = FuelPhotoCommon;
 			sourceTree = "<group>";
 		};
 		6D409000000000000000000A /* FuelPhotoShareExtension */ = {
@@ -275,6 +275,11 @@
 		6DAB000000000000000006 /* MLTrainingDataPrepToolTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = MLTrainingDataPrepToolTests;
+			sourceTree = "<group>";
+		};
+		6D4090000000000000000020 /* FuelPhotoTrainingImages */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FuelPhotoTrainingImages;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -360,10 +365,11 @@
 				6D206A8F2FDBE838009EB720 /* build-MLTrainingDataPrepTool.sh */,
 				6D1E962C2FDC91D2006943C4 /* DriveCategoryClassifier.mlmodel */,
 				6D8311CF2FCD81C40036D01E /* workflows */,
-				6D4090000000000000000009 /* FuelPhotoShared */,
+				6D4090000000000000000009 /* FuelPhotoCommon */,
 				6D409000000000000000000A /* FuelPhotoShareExtension */,
 				6D47A5122FCAD20600E6C7B7 /* Driveline */,
 				6D47A5222FCAD20800E6C7B7 /* DrivelineTests */,
+				6D4090000000000000000020 /* FuelPhotoTrainingImages */,
 				6D47A52C2FCAD20800E6C7B7 /* DrivelineUITests */,
 				6D47A5C82FCB6AB200E6C7B7 /* Settings.bundle */,
 				6D61611D2FD447E700F6F3A7 /* DriveWidgetExtension */,
@@ -419,7 +425,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				6D4090000000000000000009 /* FuelPhotoShared */,
+				6D4090000000000000000009 /* FuelPhotoCommon */,
 				6D409000000000000000000A /* FuelPhotoShareExtension */,
 			);
 			name = FuelPhotoShareExtension;
@@ -444,7 +450,7 @@
 				6D4090000000000000000005 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				6D4090000000000000000009 /* FuelPhotoShared */,
+				6D4090000000000000000009 /* FuelPhotoCommon */,
 				6D47A5122FCAD20600E6C7B7 /* Driveline */,
 			);
 			name = Driveline;
@@ -469,6 +475,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				6D47A5222FCAD20800E6C7B7 /* DrivelineTests */,
+				6D4090000000000000000020 /* FuelPhotoTrainingImages */,
 			);
 			name = DrivelineTests;
 			packageProductDependencies = (
@@ -833,7 +840,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = FuelPhotoShareExtension/FuelPhotoShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FuelPhotoShareExtension/Info.plist;
@@ -867,7 +874,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = FuelPhotoShareExtension/FuelPhotoShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FuelPhotoShareExtension/Info.plist;
@@ -1039,7 +1046,7 @@
 				CODE_SIGN_ENTITLEMENTS = Driveline/Driveline.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -1087,7 +1094,7 @@
 				CODE_SIGN_ENTITLEMENTS = Driveline/Driveline.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -1131,7 +1138,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1156,7 +1163,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1180,7 +1187,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1204,7 +1211,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1231,7 +1238,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = DriveWidgetExtension/Info.plist;
@@ -1266,7 +1273,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = DriveWidgetExtension/Info.plist;
@@ -1299,7 +1306,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1324,7 +1331,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 4U6275HKV3;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
