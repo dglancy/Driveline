@@ -19,6 +19,9 @@ enum AppBootstrap {
     Log.lifecycle.info("App starting")
     migrateUserPreferences()
     let modelContainer = createModelContainer(inMemoryOnly: Driveline.isUITesting())
+    if Driveline.isUITesting() {
+      seedUITestRoutes(in: modelContainer.mainContext, arguments: ProcessInfo.processInfo.arguments)
+    }
     let locationService = setupLocationService()
     let locationDataRecorder = setupLocationDataRecorderService(
       locationService: locationService,
@@ -69,6 +72,41 @@ enum AppBootstrap {
 
     Log.lifecycle.info("App started")
     return AppEnvironment(modelContainer: modelContainer, locationService: locationService, adapterState: adapterState, driveService: driveService, placeNameSweepService: placeNameSweepService, weatherSweepService: weatherSweepService, categoryPredictionSweepService: categoryPredictionSweepService, spotlightIndexingService: spotlightIndexingService, driveBinService: driveBinService, metricKitService: metricKitService)
+  }
+
+  // MARK: - UI Testing
+
+  static func seedUITestRoutes(in context: ModelContext, arguments: [String]) {
+    let categories: [Drive.Category]
+    if arguments.contains("-seed-drive-and-walks") {
+      categories = [.none, .walk, .walk]
+    } else if arguments.contains("-seed-two-drives") {
+      categories = [.none, .none]
+    } else if arguments.contains("-seed-drive") {
+      categories = [.none]
+    } else {
+      return
+    }
+
+    // Keep every row in the same date section, even around midnight.
+    let start = Calendar.current.startOfDay(for: .now).addingTimeInterval(-3600)
+    for (index, category) in categories.enumerated() {
+      let drive = Drive()
+      drive.category = category
+      drive.status = .finished
+      drive.startedAt = start.addingTimeInterval(Double(index) * 600)
+      drive.endedAt = drive.startedAt.addingTimeInterval(10)
+      context.insert(drive)
+      drive.positions = [0, 10].map { offset in
+        Position(
+          timestamp: drive.startedAt.addingTimeInterval(offset),
+          latitude: 51.5074 + offset * 0.00001, longitude: -0.1278, altitude: 0,
+          horizontalAccuracy: 5, verticalAccuracy: 5, course: 0, courseAccuracy: 1,
+          speed: 1.1, speedAccuracy: 1
+        )
+      }
+    }
+    context.saveChanges("seed UI test routes")
   }
 
   // MARK: - Private

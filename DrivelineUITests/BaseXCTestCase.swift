@@ -13,6 +13,7 @@ class BaseXCTestCase: XCTestCase {
   // MARK: - Properties
 
   var app: XCUIApplication!
+  var launchesAutomatically: Bool { true }
   var extraLaunchArguments: [String] = []
   
   // MARK: - Lifecycle
@@ -31,7 +32,7 @@ class BaseXCTestCase: XCTestCase {
       return false
     }
 
-    app.launch()
+    if launchesAutomatically { app.launch() }
   }
 
   override func tearDown() async throws {

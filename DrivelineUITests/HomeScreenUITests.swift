@@ -9,11 +9,18 @@ import XCTest
 
 final class HomeScreenUITests: BaseXCTestCase {
   
+  override var launchesAutomatically: Bool { false }
+
+  private func launchHome(_ fixture: String = "-seed-drive") {
+    app.launchArguments.append(fixture)
+    app.launch()
+  }
+
   // MARK: - Tests
   
   @MainActor
   func testHomeScreen() throws {
-    navigateToHomeScreen()
+    launchHome()
 
     let record = app.buttons["NewDriveButton"]
     let fuelLog = app.buttons["OpenFuelLog"]
@@ -31,7 +38,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testFuelLogAllowsManualEntryAndHidesDoneDuringSelection() {
-    navigateToHomeScreen()
+    launchHome()
     openFuelLog()
     let log = app.navigationBars["Fuel Log"]
     XCTAssertTrue(app.staticTexts["No Fuel Stops"].waitForExistence(timeout: 5))
@@ -58,7 +65,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testFuelDeletionAndMixedBin() {
-    navigateToHomeScreen()
+    launchHome()
     openFuelLog()
     addFuelStop(using: app.navigationBars["Fuel Log"].buttons["AddFuelStopFromLog"])
 
@@ -145,7 +152,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testOBDIIAdaptorMenuOpensMatchingScreen() {
-    navigateToHomeScreen()
+    launchHome()
 
     app.buttons["More options"].tap()
     app.buttons["OBD-II Adaptor"].tap()
@@ -164,7 +171,7 @@ final class HomeScreenUITests: BaseXCTestCase {
     defer { XCUIDevice.shared.orientation = originalOrientation }
 
     XCUIDevice.shared.orientation = .portrait
-    navigateToHomeScreen()
+    launchHome()
     try requireExpandedWindow()
 
     app.buttons["More options"].tap()
@@ -180,7 +187,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testOBDIIAdvancedScreenContainsDiagnosticControls() {
-    navigateToHomeScreen()
+    launchHome()
 
     app.buttons["More options"].tap()
     app.buttons["OBD-II Adaptor"].tap()
@@ -210,7 +217,6 @@ final class HomeScreenUITests: BaseXCTestCase {
     let originalOrientation = XCUIDevice.shared.orientation
     defer { XCUIDevice.shared.orientation = originalOrientation }
 
-    app.terminate()
     XCUIDevice.shared.orientation = .landscapeLeft
     app.launch()
 
@@ -222,7 +228,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testSelectingDriveShowsDetailAndReturnsToList() throws {
-    navigateToHomeScreen()
+    launchHome()
 
     app.buttons["Drive row 0"].tap()
 
@@ -237,7 +243,7 @@ final class HomeScreenUITests: BaseXCTestCase {
     defer { XCUIDevice.shared.orientation = originalOrientation }
 
     XCUIDevice.shared.orientation = .portrait
-    navigateToHomeScreen()
+    launchHome()
 
     app.buttons["Drive row 0"].tap()
 
@@ -254,7 +260,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testFullScreenMapHidesCompassAfterRotation() {
-    navigateToHomeScreen()
+    launchHome()
     app.buttons["Drive row 0"].tap()
 
     let fullScreenMapButton = app.buttons["Full screen map"]
@@ -278,10 +284,10 @@ final class HomeScreenUITests: BaseXCTestCase {
     defer { XCUIDevice.shared.orientation = originalOrientation }
 
     XCUIDevice.shared.orientation = .portrait
+    launchHome()
     if app.buttons["Show Sidebar"].waitForExistence(timeout: 2) {
       app.buttons["Show Sidebar"].tap()
     }
-    navigateToHomeScreen()
     app.buttons["Drive row 0"].tap()
 
     let fullScreenMapButton = app.buttons["Full screen map"]
@@ -308,10 +314,10 @@ final class HomeScreenUITests: BaseXCTestCase {
     defer { XCUIDevice.shared.orientation = originalOrientation }
 
     XCUIDevice.shared.orientation = .portrait
+    launchHome()
     if app.buttons["Show Sidebar"].waitForExistence(timeout: 2) {
       app.buttons["Show Sidebar"].tap()
     }
-    navigateToHomeScreen()
     app.buttons["Drive row 0"].tap()
 
     XCUIDevice.shared.orientation = .landscapeLeft
@@ -338,14 +344,7 @@ final class HomeScreenUITests: BaseXCTestCase {
   
   @MainActor
   func testMergeSheetShowsContentOnFirstPresentation() throws {
-    navigateToHomeScreen()
-
-    app.buttons["NewDriveButton"].tap()
-    app.buttons["Start Drive"].tap()
-    let finish = app.buttons["FinishDriveButton"]
-    XCTAssertTrue(finish.waitForExistence(timeout: 5))
-    finish.tap()
-    XCTAssertTrue(finish.waitForNonExistence(timeout: 5), "The recording screen should close.")
+    launchHome("-seed-two-drives")
 
     app.buttons["More options"].tap()
     app.buttons["Select Drives"].tap()
@@ -366,7 +365,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testDuplicateSelectedDriveReturnsToListWithCopy() {
-    navigateToHomeScreen()
+    launchHome()
 
     app.buttons["More options"].tap()
     app.buttons["Select Drives"].tap()
@@ -391,7 +390,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testDeletingFromDetailAndRestoringFromBin() {
-    navigateToHomeScreen()
+    launchHome()
 
     let row = app.buttons["Drive row 0"]
     XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -425,17 +424,17 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testSwipeAndBulkDeletionCanBeEmptiedFromBin() {
-    navigateToHomeScreen()
+    launchHome("-seed-two-drives")
 
     let row = app.buttons["Drive row 0"]
-    XCTAssertTrue(row.waitForExistence(timeout: 5))
-    row.swipeLeft(velocity: .slow)
+    let secondRow = app.buttons["Drive row 1"]
+    XCTAssertTrue(secondRow.waitForExistence(timeout: 5))
+    secondRow.swipeLeft(velocity: .slow)
     let swipeDelete = app.buttons["Delete"]
     XCTAssertTrue(swipeDelete.waitForExistence(timeout: 5))
     swipeDelete.tap()
-    XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(secondRow.waitForNonExistence(timeout: 5))
 
-    navigateToHomeScreen()
     let more = app.buttons["More options"]
     more.tap()
     app.buttons["Select Drives"].tap()
@@ -468,7 +467,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testSearchNoResults() throws {
-    navigateToHomeScreen()
+    launchHome()
     
     let searchField = activateSearch()
     searchField.tap()
@@ -484,7 +483,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testActivityFilterStaysAvailableWhenWalksAndSearchAreEmpty() {
-    navigateToHomeScreen()
+    launchHome()
     let picker = app.segmentedControls.firstMatch
     picker.buttons["Walks"].tap()
     XCTAssertTrue(app.staticTexts["No Walks"].waitForExistence(timeout: 5))
@@ -501,7 +500,7 @@ final class HomeScreenUITests: BaseXCTestCase {
     let originalOrientation = XCUIDevice.shared.orientation
     defer { XCUIDevice.shared.orientation = originalOrientation }
 
-    navigateToHomeScreen()
+    launchHome()
     XCUIDevice.shared.orientation = .landscapeLeft
     try requireExpandedWindow()
 
@@ -514,12 +513,7 @@ final class HomeScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testMergeAllowsTwoWalksButDisablesMixedActivitySelection() {
-    navigateToHomeScreen()
-    for _ in 0..<2 {
-      app.buttons["NewDriveButton"].tap()
-      app.buttons["Start Walk"].tap()
-      app.buttons["FinishDriveButton"].tap()
-    }
+    launchHome("-seed-drive-and-walks")
 
     app.buttons["More options"].tap()
     app.buttons["Select Drives"].tap()
