@@ -43,10 +43,20 @@ struct FuelLogCSV: Transferable {
     FileRepresentation(exportedContentType: .commaSeparatedText) { csv in
       let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
-      let url = directory.appending(path: "Fuel Log.csv")
+      let url = directory.appending(path: Self.fileName(exportedAt: .now))
       try csv.data.write(to: url, options: [.atomic, .completeFileProtection])
       return SentTransferredFile(url)
     }
+  }
+
+  // MARK: - File Naming
+
+  nonisolated static func fileName(exportedAt date: Date, timeZone: TimeZone = .current) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.timeZone = timeZone
+    formatter.dateFormat = "EEE, d MMM yyyy"
+    return "Fuel Log - \(formatter.string(from: date)).csv"
   }
 
   // MARK: - Private

@@ -11,6 +11,13 @@ import Testing
 
 struct FuelLogCSVTests {
 
+  @Test func fileNameUsesTheLocalExportDateWithoutTime() throws {
+    let exportedAt = try Date.ISO8601FormatStyle().parse("2026-12-29T02:04:05Z")
+    let timeZone = try #require(TimeZone(identifier: "America/New_York"))
+
+    #expect(FuelLogCSV.fileName(exportedAt: exportedAt, timeZone: timeZone) == "Fuel Log - Mon, 28 Dec 2026.csv")
+  }
+
   @Test func exportsOneRecordPerSuppliedStopWithEscapedLocationAndLegacyTotal() {
     let date = Date(timeIntervalSince1970: 0)
     let first = FuelStop(recordedAt: date, driveID: nil, currencyCode: "EUR")

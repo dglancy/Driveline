@@ -41,6 +41,7 @@ final class HomeScreenUITests: BaseXCTestCase {
     XCTAssertTrue(log.buttons["Done"].waitForExistence(timeout: 5))
     let select = log.buttons["Select Fuel Stops"]
     XCTAssertTrue(select.waitForExistence(timeout: 5))
+    XCTAssertTrue(select.isEnabled, "Saving the fuel stop should enable selection in the log.")
     select.tap()
     XCTAssertTrue(log.buttons["Select All"].waitForExistence(timeout: 5))
     log.buttons["Select All"].tap()
