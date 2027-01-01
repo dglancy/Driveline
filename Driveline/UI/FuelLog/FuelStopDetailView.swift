@@ -38,7 +38,7 @@ struct FuelStopDetailView: View {
   // MARK: - Body
 
   var body: some View {
-    let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode)
+    let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode, fuelKind: stop.fuelKind)
     VStack(spacing: 0) {
       if let coordinate {
         FuelStopMap(coordinate: coordinate)
@@ -96,12 +96,19 @@ struct FuelStopDetailView: View {
 
   // MARK: - Private Views
 
+  @ViewBuilder
+  private var fuelClassification: some View {
+    FuelStopDetailRow(field: .fuelType, value: Text(FuelStopPresenter.fuelKindName(stop.fuelKind)))
+    if stop.fuelKind != .electricity {
+      FuelStopDetailRow(field: .octane, value: Text(FuelStopPresenter.octaneName(stop.octane)))
+    }
+  }
+
   private func details(presenter: FuelStopPresenter) -> some View {
     List {
       Section {
         FuelStopDetailRow(field: .dateAndTime, value: Text(presenter.date(stop.recordedAt)))
-        FuelStopDetailRow(field: .fuelType, value: Text(FuelStopPresenter.fuelKindName(stop.fuelKind)))
-        FuelStopDetailRow(field: .octane, value: Text(FuelStopPresenter.octaneName(stop.octane)))
+        fuelClassification
         FuelStopDetailRow(field: .fuelQuantity, value: Text(presenter.quantity(stop.quantityLitres)))
         FuelStopDetailRow(field: .pricePerUnit, value: Text(presenter.price(stop.pricePerLitre)))
         let total = presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre, observedTotal: stop.localTotal)

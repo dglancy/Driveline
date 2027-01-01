@@ -20,14 +20,14 @@ struct FullScreenMapStateTests {
 
   @Test
   func coordinatesAreEmptyWithNoPositions() async {
-    let model = buildModel(route: makeDrive())
+    let model = buildModel(route: Drive(name: "Test Drive"))
     await model.loadRoute()
     #expect(model.coordinateSegments.isEmpty)
   }
 
   @Test
   func coordinatesCountMatchesPositionCount() async {
-    let drive = makeDrive()
+    let drive = Drive(name: "Test Drive")
     drive.positions = [makePosition(latitude: 37.0, longitude: -122.0), makePosition(latitude: 38.0, longitude: -121.0)]
     let model = buildModel(route: drive)
     await model.loadRoute()
@@ -36,7 +36,7 @@ struct FullScreenMapStateTests {
 
   @Test
   func coordinatesPreserveLatitudeAndLongitude() async {
-    let drive = makeDrive()
+    let drive = Drive(name: "Test Drive")
     drive.positions = [makePosition(latitude: 37.5, longitude: -122.4)]
     let model = buildModel(route: drive)
     await model.loadRoute()
@@ -48,14 +48,14 @@ struct FullScreenMapStateTests {
 
   @Test
   func cameraPositionIsAutomaticWithNoPositions() async {
-    let model = buildModel(route: makeDrive())
+    let model = buildModel(route: Drive(name: "Test Drive"))
     await model.loadRoute()
     #expect(model.cameraPosition == .automatic)
   }
 
   @Test
   func cameraPositionIsNotAutomaticWithSinglePosition() async {
-    let drive = makeDrive()
+    let drive = Drive(name: "Test Drive")
     drive.positions = [makePosition(latitude: 37.0, longitude: -122.0)]
     let model = buildModel(route: drive)
     await model.loadRoute()
@@ -64,7 +64,7 @@ struct FullScreenMapStateTests {
 
   @Test
   func loadRouteIsIdempotent() async {
-    let drive = makeDrive()
+    let drive = Drive(name: "Test Drive")
     drive.positions = [makePosition(latitude: 37.0, longitude: -122.0)]
     let model = buildModel(route: drive)
     await model.loadRoute()
@@ -75,33 +75,9 @@ struct FullScreenMapStateTests {
   // MARK: - Helpers
 
   private func buildModel(route: Drive) -> FullScreenMapState {
-    let container = makeContainer()
+    let container = makeRouteTestContainer()
     container.mainContext.insert(route)
-    try? container.mainContext.save()
+    #expect(container.mainContext.saveChanges())
     return FullScreenMapState(route: route, modelContainer: container)
-  }
-
-  private func makeContainer() -> ModelContainer {
-    let schema = Schema([Drive.self, Position.self, Weather.self])
-    let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-    return try! ModelContainer(for: schema, configurations: [configuration])
-  }
-
-  private func makeDrive(name: String = "Test Drive") -> Drive {
-    Drive(name: name)
-  }
-
-  private func makePosition(latitude: Double, longitude: Double) -> Position {
-    Position(
-      latitude: latitude,
-      longitude: longitude,
-      altitude: 50,
-      horizontalAccuracy: 5,
-      verticalAccuracy: 3,
-      course: 0,
-      courseAccuracy: 5,
-      speed: 14,
-      speedAccuracy: 1
-    )
   }
 }

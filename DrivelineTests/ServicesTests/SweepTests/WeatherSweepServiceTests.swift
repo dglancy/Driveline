@@ -12,9 +12,23 @@ import SwiftData
 import Testing
 
 @MainActor
-final class WeatherSweepServiceTests: SwiftDataBaseTestCase {
+final class WeatherSweepServiceTests: RouteSweepTestCase {
 
   // MARK: - sweep
+
+  @Test
+  func sweepUsesChronologicalEndpoints() async throws {
+    let mock = MockWeatherFetchService()
+    let service = await makeSweepService(weatherService: mock)
+    let start = makePosition(latitude: 51)
+    let end = makePosition(latitude: 52)
+    start.timestamp = end.timestamp.addingTimeInterval(-60)
+    try insertFinishedDrive(positions: [end, start])
+
+    await service.sweep()
+
+    #expect(mock.fetchedLocations.map(\.coordinate.latitude) == [51, 52])
+  }
 
   @Test
   func sweepSetsStartWeatherForDriveWithNilStartWeather() async throws {
@@ -229,37 +243,5 @@ final class WeatherSweepServiceTests: SwiftDataBaseTestCase {
     let service = WeatherSweepService(modelContainer: container!)
     await service.configure(weatherService: weatherService)
     return service
-  }
-
-  private func makePosition(latitude: CLLocationDegrees = 51.5, longitude: CLLocationDegrees = -0.1) -> Position {
-    Position(latitude: latitude, longitude: longitude, altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5, course: 0, courseAccuracy: 0, speed: 0, speedAccuracy: 0)
-  }
-
-  @discardableResult
-  private func insertFinishedDrive(
-    startedAt: Date = .now,
-    endedAt: Date = .now,
-    weatherReadings: [Weather] = [],
-    positions: [Position] = []
-  ) throws -> Drive {
-    let drive = Drive(trigger: .manual)
-    drive.status = .finished
-    drive.startedAt = startedAt
-    drive.endedAt = endedAt
-    context!.insert(drive)
-    for position in positions {
-      context!.insert(position)
-    }
-    if !positions.isEmpty {
-      drive.positions = positions
-    }
-    for weather in weatherReadings {
-      context!.insert(weather)
-    }
-    if !weatherReadings.isEmpty {
-      drive.weatherReadings = weatherReadings
-    }
-    try context!.save()
-    return drive
   }
 }

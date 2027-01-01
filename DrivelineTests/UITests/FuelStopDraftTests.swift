@@ -28,6 +28,50 @@ struct FuelStopDraftTests {
     #expect(draft.fuelKind == kind)
     draft.apply(to: stop, original: draft, using: presenter)
     #expect(stop.fuelKind == kind)
+    #expect(stop.octane == (kind == .electricity ? nil : .ron95))
+  }
+
+  @Test(arguments: ["en_US", "en_IE", "de_DE", "fr_FR"])
+  func electricityUsesKilowattHoursAndSelectedCurrency(region: String) {
+    let presenter = FuelStopPresenter(
+      locale: Locale(identifier: region), currencyCode: "CHF", inputVolume: .gallons, fuelKind: .electricity
+    )
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "CHF")
+    let original = FuelStopDraft(stop: nil, presenter: presenter, defaultFuelKind: .electricity)
+    var draft = original
+    draft.photoFields.quantity = presenter.decimal(25)
+    draft.photoFields.price = presenter.decimal(Decimal(42) / 100)
+    #expect(draft.octane == nil)
+    #expect(presenter.quantityUnit == "kWh")
+    #expect(presenter.priceUnit == "CHF/kWh")
+    #expect(presenter.quantity(25).hasSuffix("kWh"))
+    #expect(presenter.price(1).hasSuffix("/ kWh"))
+    #expect(draft.photoFields.localTotal(using: presenter) == Decimal(105) / 10)
+    draft.apply(to: stop, original: original, using: presenter)
+    #expect(stop.quantityLitres == 25)
+    #expect(stop.pricePerLitre == Decimal(42) / 100)
+    let edit = FuelStopDraft(stop: stop, presenter: presenter)
+    #expect(edit.photoFields.quantity == draft.photoFields.quantity)
+    #expect(edit.photoFields.price == draft.photoFields.price)
+  }
+
+  @Test func switchingFromGallonsRewritesUnchangedAmountsAndClearsOctane() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_US"), currencyCode: "USD")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "USD")
+    stop.fuelKind = .e10Petrol
+    stop.octane = .ron95
+    stop.exactQuantityLitres = 10 * presenter.decimalLitresPerUnit
+    stop.pricePerLitre = 3 / presenter.decimalLitresPerUnit
+    stop.pumpReadingData = Data([1])
+    let original = FuelStopDraft(stop: stop, presenter: presenter)
+    var draft = original
+    draft.fuelKind = .electricity
+    draft.apply(to: stop, original: original, using: presenter)
+    #expect(stop.octaneRawValue == nil)
+    #expect(stop.pumpReadingData == nil)
+    #expect(stop.exactQuantityLitres == 10)
+    #expect(stop.pricePerLitre == 3)
+    #expect(FuelStopDraft(stop: stop, presenter: presenter).photoFields.quantity == "10")
   }
 
   @Test func savesOverrideAndUsesItWhenEditing() {

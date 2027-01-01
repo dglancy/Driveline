@@ -17,10 +17,10 @@ struct RoutePositionsLoaderTests {
 
   @Test
   func returnsEmptyForDriveWithNoPositions() async {
-    let container = makeContainer()
-    let drive = makeDrive()
+    let container = makeRouteTestContainer()
+    let drive = Drive(name: "Test Drive")
     container.mainContext.insert(drive)
-    try? container.mainContext.save()
+    #expect(container.mainContext.saveChanges())
 
     let loader = RoutePositionsLoader(modelContainer: container)
     let segments = await loader.simplifiedCoordinates(forDriveID: drive.id, toleranceMeters: 5)
@@ -29,14 +29,14 @@ struct RoutePositionsLoaderTests {
 
   @Test
   func returnsCoordinatesOrderedByTimestamp() async {
-    let container = makeContainer()
-    let drive = makeDrive()
+    let container = makeRouteTestContainer()
+    let drive = Drive(name: "Test Drive")
     drive.positions = [
       makePosition(latitude: 38.0, longitude: -121.0, timestamp: Date(timeIntervalSinceReferenceDate: 50)),
       makePosition(latitude: 37.0, longitude: -122.0, timestamp: Date(timeIntervalSinceReferenceDate: 0))
     ]
     container.mainContext.insert(drive)
-    try? container.mainContext.save()
+    #expect(container.mainContext.saveChanges())
 
     let loader = RoutePositionsLoader(modelContainer: container)
     let segments = await loader.simplifiedCoordinates(forDriveID: drive.id, toleranceMeters: 0)
@@ -48,16 +48,16 @@ struct RoutePositionsLoaderTests {
 
   @Test
   func onlyReturnsCoordinatesForRequestedDrive() async {
-    let container = makeContainer()
-    let drive = makeDrive()
+    let container = makeRouteTestContainer()
+    let drive = Drive(name: "Test Drive")
     drive.positions = [makePosition(latitude: 37.0, longitude: -122.0, timestamp: .now)]
 
-    let otherDrive = makeDrive()
+    let otherDrive = Drive(name: "Test Drive")
     otherDrive.positions = [makePosition(latitude: 51.5, longitude: -0.1, timestamp: .now)]
 
     container.mainContext.insert(drive)
     container.mainContext.insert(otherDrive)
-    try? container.mainContext.save()
+    #expect(container.mainContext.saveChanges())
 
     let loader = RoutePositionsLoader(modelContainer: container)
     let segments = await loader.simplifiedCoordinates(forDriveID: drive.id, toleranceMeters: 0)
@@ -68,8 +68,8 @@ struct RoutePositionsLoaderTests {
 
   @Test
   func splitsIntoMultipleSegmentsWhenGapExceedsThreshold() async {
-    let container = makeContainer()
-    let drive = makeDrive()
+    let container = makeRouteTestContainer()
+    let drive = Drive(name: "Test Drive")
     let base = Date(timeIntervalSinceReferenceDate: 0)
     drive.positions = [
       makePosition(latitude: 37.0, longitude: -122.0, timestamp: base),
@@ -77,7 +77,7 @@ struct RoutePositionsLoaderTests {
       makePosition(latitude: 38.0, longitude: -121.0, timestamp: base.addingTimeInterval(120))
     ]
     container.mainContext.insert(drive)
-    try? container.mainContext.save()
+    #expect(container.mainContext.saveChanges())
 
     let loader = RoutePositionsLoader(modelContainer: container)
     let segments = await loader.simplifiedCoordinates(forDriveID: drive.id, toleranceMeters: 0)
@@ -88,15 +88,15 @@ struct RoutePositionsLoaderTests {
 
   @Test
   func keepsSingleSegmentWhenGapIsBelowThreshold() async {
-    let container = makeContainer()
-    let drive = makeDrive()
+    let container = makeRouteTestContainer()
+    let drive = Drive(name: "Test Drive")
     let base = Date(timeIntervalSinceReferenceDate: 0)
     drive.positions = [
       makePosition(latitude: 37.0, longitude: -122.0, timestamp: base),
       makePosition(latitude: 37.001, longitude: -122.0, timestamp: base.addingTimeInterval(59))
     ]
     container.mainContext.insert(drive)
-    try? container.mainContext.save()
+    #expect(container.mainContext.saveChanges())
 
     let loader = RoutePositionsLoader(modelContainer: container)
     let segments = await loader.simplifiedCoordinates(forDriveID: drive.id, toleranceMeters: 0)
@@ -108,10 +108,10 @@ struct RoutePositionsLoaderTests {
 
   @Test
   func routeDataReturnsZeroCountAndSpeedForDriveWithNoPositions() async {
-    let container = makeContainer()
-    let drive = makeDrive()
+    let container = makeRouteTestContainer()
+    let drive = Drive(name: "Test Drive")
     container.mainContext.insert(drive)
-    try? container.mainContext.save()
+    #expect(container.mainContext.saveChanges())
 
     let loader = RoutePositionsLoader(modelContainer: container)
     let routeData = await loader.routeData(forDriveID: drive.id, toleranceMeters: 5)
@@ -122,14 +122,14 @@ struct RoutePositionsLoaderTests {
 
   @Test
   func routeDataReturnsPositionCountAndMaxSpeed() async {
-    let container = makeContainer()
-    let drive = makeDrive()
+    let container = makeRouteTestContainer()
+    let drive = Drive(name: "Test Drive")
     drive.positions = [
       makePosition(latitude: 37.0, longitude: -122.0, timestamp: Date(timeIntervalSinceReferenceDate: 100), speed: 5),
       makePosition(latitude: 38.0, longitude: -121.0, timestamp: Date(timeIntervalSinceReferenceDate: 200), speed: 20)
     ]
     container.mainContext.insert(drive)
-    try? container.mainContext.save()
+    #expect(container.mainContext.saveChanges())
 
     let loader = RoutePositionsLoader(modelContainer: container)
     let routeData = await loader.routeData(forDriveID: drive.id, toleranceMeters: 0)
@@ -138,30 +138,21 @@ struct RoutePositionsLoaderTests {
     #expect(routeData.segments.flatMap { $0 }.count == 2)
   }
 
-  // MARK: - Helpers
+  @Test
+  func bothLoadersSplitOnlyBeyondTheGapThreshold() async {
+    let container = makeRouteTestContainer()
+    let drive = Drive(name: "Test Drive")
+    let gap = Constants.Configuration.trackSegmentGapThreshold
+    drive.positions = [0, gap, 2 * gap + 1, 3 * gap + 2].enumerated().map { index, offset in
+      makePosition(latitude: Double(index), longitude: 0, timestamp: Date(timeIntervalSinceReferenceDate: offset))
+    }
+    container.mainContext.insert(drive)
+    #expect(container.mainContext.saveChanges())
 
-  private func makeContainer() -> ModelContainer {
-    let schema = Schema([Drive.self, Position.self, Weather.self])
-    let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-    return try! ModelContainer(for: schema, configurations: [configuration])
-  }
-
-  private func makeDrive(name: String = "Test Drive") -> Drive {
-    Drive(name: name)
-  }
-
-  private func makePosition(latitude: CLLocationDegrees, longitude: CLLocationDegrees, timestamp: Date, speed: CLLocationSpeed = 0) -> Position {
-    Position(
-      timestamp: timestamp,
-      latitude: latitude,
-      longitude: longitude,
-      altitude: 0,
-      horizontalAccuracy: 5,
-      verticalAccuracy: 3,
-      course: 0,
-      courseAccuracy: 0,
-      speed: speed,
-      speedAccuracy: 0
-    )
+    let loader = RoutePositionsLoader(modelContainer: container)
+    let coordinates = await loader.simplifiedCoordinates(forDriveID: drive.id, toleranceMeters: 0)
+    let data = await loader.routeData(forDriveID: drive.id, toleranceMeters: 0)
+    #expect(coordinates.map { $0.map(\.latitude) } == [[0, 1], [2], [3]])
+    #expect(data.segments.map { $0.map(\.latitude) } == [[0, 1], [2], [3]])
   }
 }

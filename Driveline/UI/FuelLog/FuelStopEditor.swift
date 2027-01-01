@@ -40,7 +40,7 @@ struct FuelStopEditor: View {
       locale: defaultPresenter.locale,
       currencyCode: selectedCurrency ?? stop?.currencyCode
         ?? draft.photoFields.currencyCode ?? activeDetectedCurrency ?? homeCurrency,
-      inputVolume: draft.photoFields.inputVolume
+      inputVolume: draft.photoFields.inputVolume, fuelKind: draft.fuelKind
     )
   }
 
@@ -139,11 +139,13 @@ struct FuelStopEditor: View {
     }
     .safeAreaInset(edge: .bottom, spacing: 0) {
       if stop == nil {
-        FuelStopPhotoControls(cameraRequest: $cameraRequest, photoState: photoState, apply: applyPhotoScan)
+        FuelStopPhotoControls(
+          cameraRequest: $cameraRequest, photoState: photoState, fuelKind: draft.fuelKind, apply: applyPhotoScan
+        )
       }
     }
     .modifier(FuelStopPhotoPresentation(
-      cameraRequest: $cameraRequest, photoState: photoState, apply: applyPhotoScan
+      cameraRequest: $cameraRequest, photoState: photoState, fuelKind: draft.fuelKind, apply: applyPhotoScan
     ))
     .navigationTitle(stop == nil ? "Log Fuel Stop" : "Edit Fuel Stop")
     .navigationBarTitleDisplayMode(.inline)
@@ -155,6 +157,9 @@ struct FuelStopEditor: View {
             || (!manualRate.isEmpty && activeRate == nil)
         )
       }
+    }
+    .onChange(of: draft.fuelKind) {
+      if draft.fuelKind == .electricity { photoState.cancel() }
     }
     .task(id: rateRequest) { await loadRate(rateRequest) }
     .onChange(of: rateRequest) {
@@ -230,7 +235,8 @@ struct FuelStopEditor: View {
     entry.currencyCode = presenter.currencyCode
     entry.needsCurrencyDetection = false
     entry.homeCurrencyCode = homeCurrency
-    if entry.localTotal == nil || draft.photoFields.quantity != original.photoFields.quantity
+    if entry.localTotal == nil || draft.hasUnitChange(from: original)
+      || draft.photoFields.quantity != original.photoFields.quantity
       || draft.photoFields.price != original.photoFields.price {
       entry.localTotal = draft.photoFields.localTotal(using: presenter)
     }

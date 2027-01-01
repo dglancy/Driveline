@@ -103,6 +103,18 @@ struct PumpPhotoTests {
     #expect(await task.value == nil)
   }
 
+  @Test func electricityKeepsPhotoWithoutAnalyzingIt() async throws {
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { _ in }
+    let data = try #require(image.pngData())
+    let scan = try await PumpPhotoScanner.scan(data, fuelKind: .electricity) { _, _ in
+      Issue.record("Unexpected pump analysis")
+      return nil
+    }
+    #expect(!scan.image.isEmpty)
+    #expect(scan.reading == nil)
+    #expect(scan.suggestedLitres == nil)
+  }
+
   @Test func usesTheExtractedReading() async throws {
     let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { _ in }
     let data = try #require(image.pngData())
@@ -172,6 +184,18 @@ struct PumpPhotoTests {
     #expect(fields.currencyCode == expectedCode)
     #expect(fields.quantity == expectedQuantity)
     #expect(fields.price == expectedPrice)
+
+    var electric = presenter
+    electric.fuelKind = .electricity
+    fields.price = "0.42"
+    fields.clearReading(using: electric)
+    #expect(fields.quantity.isEmpty)
+    #expect(fields.price == "0.42")
+    #expect(fields.currencyCode == nil)
+    fields.apply(scan, historical: true, using: electric)
+    #expect(fields.reading == nil)
+    #expect(fields.inputVolume == nil)
+    #expect(fields.price == "0.42")
   }
 
   @Test func acceptsLargeEuroSaleWhenTheNumbersAgree() throws {

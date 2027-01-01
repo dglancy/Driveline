@@ -13,7 +13,9 @@ struct RowIconBadge: View {
 
   let systemName: String
 
-  static var fuelStop: Self { Self(systemName: "fuelpump.fill") }
+  static func fuelStop(for kind: FuelKind?) -> Self {
+    Self(systemName: kind == .electricity ? "ev.charging.plug.fill" : "fuelpump.fill")
+  }
 
   // MARK: - Body
 

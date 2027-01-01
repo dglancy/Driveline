@@ -17,6 +17,7 @@ final class FuelStop {
   var recordedAt: Date = Date()
   var fuelKindRawValue: String?
   var octaneRawValue: String?
+  // The existing storage fields hold kWh and price per kWh for electricity.
   var quantityLitres: Double = 0
   var pricePerLitre: Decimal = 0
   var currencyCode: String = ""
@@ -57,12 +58,18 @@ final class FuelStop {
 
   var fuelKind: FuelKind? {
     get { fuelKindRawValue.flatMap(FuelKind.init(rawValue:)) }
-    set { fuelKindRawValue = newValue?.rawValue }
+    set {
+      fuelKindRawValue = newValue?.rawValue
+      if newValue == .electricity {
+        octaneRawValue = nil
+        pumpReadingData = nil
+      }
+    }
   }
 
   var octane: FuelOctane? {
     get { octaneRawValue.flatMap(FuelOctane.init(rawValue:)) }
-    set { octaneRawValue = newValue?.rawValue }
+    set { octaneRawValue = fuelKind == .electricity ? nil : newValue?.rawValue }
   }
 
   // MARK: - Lifecycle

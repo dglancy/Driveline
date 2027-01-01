@@ -122,6 +122,7 @@
 				<string>E0 Petrol</string>
 				<string>Diesel</string>
 				<string>Bio-Diesel</string>
+				<string>Electricity</string>
 			</array>
 			<key>Values</key>
 			<array>
@@ -130,6 +131,7 @@
 				<string>e0Petrol</string>
 				<string>diesel</string>
 				<string>biodiesel</string>
+				<string>electricity</string>
 			</array>
 			<key>DefaultValue</key>
 			<string>e10Petrol</string>

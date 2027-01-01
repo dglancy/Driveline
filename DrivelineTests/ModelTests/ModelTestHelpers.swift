@@ -11,8 +11,9 @@ import SwiftData
 
 // MARK: - Helpers
 
-func makePosition(latitude: Double, longitude: Double, timestamp: Date = .now) -> Position {
+func makePosition(latitude: Double, longitude: Double, timestamp: Date = .now, speed: Double = 14) -> Position {
   Position(
+    timestamp: timestamp,
     latitude: latitude,
     longitude: longitude,
     altitude: 50,
@@ -20,7 +21,13 @@ func makePosition(latitude: Double, longitude: Double, timestamp: Date = .now) -
     verticalAccuracy: 3,
     course: 0,
     courseAccuracy: 5,
-    speed: 14,
+    speed: speed,
     speedAccuracy: 1
   )
+}
+
+func makeRouteTestContainer() -> ModelContainer {
+  let schema = Schema([Drive.self, Position.self, Weather.self])
+  let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+  return try! ModelContainer(for: schema, configurations: [configuration])
 }

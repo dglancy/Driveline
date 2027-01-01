@@ -11,4 +11,5 @@ enum FuelKind: String, CaseIterable, Sendable {
   case e0Petrol
   case diesel
   case biodiesel
+  case electricity
 }

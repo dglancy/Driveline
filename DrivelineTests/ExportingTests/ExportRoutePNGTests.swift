@@ -127,6 +127,7 @@ final class ExportRoutePNGTests: SwiftDataBaseTestCase {
   @Test
   func driveWidthInitializesFromStringWithSurroundingWhitespace() {
     #expect(DriveWidth(from: "  thin  ") == .thin)
+    #expect(DriveWidth(from: "\tThIcK\n") == .thick)
   }
 
   @Test

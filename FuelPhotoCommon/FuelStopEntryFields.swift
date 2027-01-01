@@ -28,9 +28,18 @@ struct FuelStopEntryFields: View {
     } label: {
       FuelPhotoFieldLabel(title: "Fuel Type", symbol: showsIcons ? "fuelpump" : nil)
     }
-    FuelOctanePicker(
-      selection: $octane, includesUnrecorded: includesUnrecordedOctane, symbol: showsIcons ? "flame" : nil
-    )
+    .onChange(of: fuelKind) {
+      if fuelKind == .electricity {
+        octane = nil
+        fields.clearReading(using: presenter)
+      }
+    }
+    if fuelKind != .electricity {
+      FuelOctanePicker(
+        selection: $octane, includesUnrecorded: includesUnrecordedOctane || octane == nil,
+        symbol: showsIcons ? "flame" : nil
+      )
+    }
     FuelPhotoAmountFields(
       fields: $fields, presenter: presenter,
       quantitySymbol: showsIcons ? "drop" : nil, priceSymbol: showsIcons ? "tag" : nil

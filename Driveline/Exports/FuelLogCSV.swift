@@ -16,7 +16,10 @@ struct FuelLogCSV {
   // MARK: - Lifecycle
 
   init(stops: [FuelStop], timeZone: TimeZone = .current) {
-    let header = "Date,Odometer (km),Litres,Amount per Litre,Total,Fuel Type,Octane,Location"
+    let includesElectricity = stops.contains { $0.fuelKind == .electricity }
+    let header = includesElectricity
+      ? "Date,Odometer (km),Quantity,Amount per Unit,Total,Fuel Type,Octane,Location,Unit"
+      : "Date,Odometer (km),Litres,Amount per Litre,Total,Fuel Type,Octane,Location"
     let locale = Locale(identifier: "en_US_POSIX")
     let dateFormatter = DateFormatter()
     dateFormatter.locale = locale
@@ -28,7 +31,7 @@ struct FuelLogCSV {
     let records = stops.map { stop in
       let litres = stop.exactQuantityLitres ?? Decimal(stop.quantityLitres)
       let total = stop.localTotal ?? litres * stop.pricePerLitre
-      let columns = [
+      var columns = [
         dateFormatter.string(from: stop.recordedAt),
         stop.odometerMetres.map { String($0 / 1_000) } ?? "",
         litres.formatted(twoDecimals),
@@ -38,6 +41,7 @@ struct FuelLogCSV {
         stop.octaneRawValue ?? "",
         stop.locationName ?? ""
       ]
+      if includesElectricity { columns.append(stop.fuelKind == .electricity ? "kWh" : "L") }
       return columns.map(Self.escape).joined(separator: ",")
     }
     data = Data(([header] + records).joined(separator: "\r\n").appending("\r\n").utf8)

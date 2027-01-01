@@ -9,8 +9,8 @@ import SwiftUI
 
 struct FuelPhotoShareView: View {
   @State private var fields = FuelPhotoFields()
-  @State private var fuelKind: FuelKind? = .e10Petrol
-  @State private var octane: FuelOctane? = .ron95
+  @State private var fuelKind: FuelKind? = FuelPhotoInbox.defaultFuelKind
+  @State private var octane: FuelOctane? = FuelPhotoInbox.defaultFuelKind == .electricity ? nil : .ron95
   @State private var odometer = ""
   @State private var originalPhoto: Data?
   @State private var scan: PumpPhotoScan?
@@ -26,7 +26,7 @@ struct FuelPhotoShareView: View {
   private var presenter: FuelStopPresenter {
     FuelStopPresenter(
       locale: locale, currencyCode: fields.currencyCode ?? locale.currency?.identifier ?? "EUR",
-      inputVolume: fields.inputVolume
+      inputVolume: fields.inputVolume, fuelKind: fuelKind
     )
   }
 
@@ -67,10 +67,12 @@ struct FuelPhotoShareView: View {
       .alert("Unable to Save Fuel Stop", isPresented: $failedToSave) {
         Button("OK", role: .cancel) {}
       }
-      .task {
+      .task(id: fuelKind == .electricity) {
+        guard scan == nil else { return }
         do {
           let data = try await load()
-          let result = try await PumpPhotoScanner.scan(data)
+          try Task.checkCancellation()
+          let result = try await PumpPhotoScanner.scan(data, fuelKind: fuelKind)
           try Task.checkCancellation()
           fields.apply(result, historical: true, using: presenter)
           originalPhoto = data
@@ -99,13 +101,13 @@ struct FuelPhotoShareView: View {
       longitude: coordinate?.longitude,
       image: scan.image,
       fuelKindRawValue: fuelKind?.rawValue,
-      octaneRawValue: octane?.rawValue,
+      octaneRawValue: fuelKind == .electricity ? nil : octane?.rawValue,
       odometerMetres: presenter.odometerMetres(odometer)
     )
     entry.exactQuantityLitres = presenter.parsePrice(fields.quantity).map { $0 * presenter.decimalLitresPerUnit }
     entry.localTotal = fields.localTotal(using: presenter)
-    entry.reading = scan.reading
-    entry.needsCurrencyDetection = scan.reading?.currencyCode == nil && coordinate != nil
+    entry.reading = fields.reading
+    entry.needsCurrencyDetection = fields.currencyCode == nil && coordinate != nil
     do {
       try inbox.enqueue(entry)
       finish(true)

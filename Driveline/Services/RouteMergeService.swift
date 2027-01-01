@@ -49,7 +49,7 @@ actor RouteMergeService {
     } ?? last
 
     let combinedPositions = drives
-      .flatMap { positions(forDriveID: $0.id) }
+      .flatMap { modelContext.orderedPositions(forDriveID: $0.id) }
       .sorted { $0.timestamp < $1.timestamp }
 
     let merged = Route(name: mergedName)
@@ -127,13 +127,5 @@ actor RouteMergeService {
         }
       }
     }
-  }
-
-  private func positions(forDriveID driveID: UUID) -> [Position] {
-    let descriptor = FetchDescriptor<Position>(
-      predicate: #Predicate { $0.drive?.id == driveID },
-      sortBy: [SortDescriptor(\.timestamp, order: .forward)]
-    )
-    return (try? modelContext.fetch(descriptor)) ?? []
   }
 }

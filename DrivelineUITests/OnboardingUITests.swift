@@ -29,9 +29,14 @@ final class OnboardingUITests: BaseXCTestCase {
     XCTAssertTrue(app.staticTexts["Welcome to Driveline"].waitForNonExistence(timeout: 3))
   }
 
-  func testAutomationSetupPanelAppearsAfterFirstDrive() {
+  func testAutomationSetupOpensAfterFirstDrive() {
     app.buttons["Get Started"].tap()
     navigateToHomeScreen()
-    XCTAssertTrue(app.staticTexts["Set Up Automated Recording"].waitForExistence(timeout: 3))
+    let setup = app.buttons["Set Up Automated Recording"]
+    XCTAssertTrue(setup.waitForExistence(timeout: 3))
+    setup.tap()
+    XCTAssertTrue(app.staticTexts["Two quick automations"].waitForExistence(timeout: 3))
+    app.buttons["Set Up Automations"].tap()
+    XCTAssertTrue(app.staticTexts["Set up “Start Route”"].waitForExistence(timeout: 3))
   }
 }

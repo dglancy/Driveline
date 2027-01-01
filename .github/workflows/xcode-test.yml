@@ -53,10 +53,11 @@ jobs:
             spm-${{ runner.os }}
 
       - name: Build & Test
+        id: tests
         run: |
           set -o pipefail
           rm -rf TestResults.xcresult
-          xcodebuild test \
+          python3 .github/run_tests.py xcodebuild test \
             -project Driveline.xcodeproj \
             -scheme "${{ inputs.scheme }}" \
             -destination "${{ inputs.destination }}" \
@@ -65,10 +66,10 @@ jobs:
             -enableCodeCoverage YES \
             -resultBundlePath TestResults.xcresult \
             ${{ inputs.extra_build_settings }} \
-            | xcpretty
+            | tee TestResults.log | xcpretty
 
       - name: Install xcresultparser
-        if: always()
+        if: always() && steps.tests.outputs.interrupted != 'true'
         run: |
           curl --fail --location \
             https://github.com/a7ex/xcresultparser/releases/download/2.2.0/xcresultparser.zip \
@@ -78,11 +79,11 @@ jobs:
           echo "$RUNNER_TEMP/xcresultparser/product" >> "$GITHUB_PATH"
 
       - name: Convert test results to JUnit
-        if: always()
+        if: always() && steps.tests.outputs.interrupted != 'true'
         run: xcresultparser --output-format junit TestResults.xcresult > TestResults.xml
 
       - name: Publish test results
-        if: always()
+        if: always() && steps.tests.outputs.interrupted != 'true'
         uses: dorny/test-reporter@v3
         with:
           name: ${{ inputs.job_name }}
@@ -91,7 +92,7 @@ jobs:
           fail-on-error: false
 
       - name: Report code coverage
-        if: always()
+        if: always() && steps.tests.outputs.interrupted != 'true'
         env:
           COVERAGE_ONLY_TARGET: ${{ inputs.coverage_only_target }}
           COVERAGE_EXCLUDE_XCTEST: ${{ inputs.coverage_exclude_xctest }}
@@ -140,4 +141,6 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: ${{ inputs.artifact_name }}
-          path: TestResults.xcresult
+          path: |
+            TestResults.xcresult
+            TestResults.log

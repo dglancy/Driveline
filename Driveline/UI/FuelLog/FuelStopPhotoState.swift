@@ -20,6 +20,7 @@ final class FuelStopPhotoState {
   @discardableResult
   func scan(
     historical: Bool,
+    fuelKind: FuelKind? = nil,
     load: @escaping @MainActor () async throws -> Data?,
     extract: PumpPhotoScanner.Extractor? = nil,
     apply: @escaping @MainActor (PumpPhotoScan) -> Void
@@ -30,7 +31,7 @@ final class FuelStopPhotoState {
     let task = Task {
       do {
         guard let data = try await load() else { throw CocoaError(.fileReadUnknown) }
-        let scan = try await PumpPhotoScanner.scan(data, extract: extract)
+        let scan = try await PumpPhotoScanner.scan(data, fuelKind: fuelKind, extract: extract)
         try Task.checkCancellation()
         image = scan.image
         originalPhoto = data

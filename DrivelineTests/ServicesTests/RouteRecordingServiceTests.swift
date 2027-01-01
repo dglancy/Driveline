@@ -414,12 +414,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive()
 
-    let goodLocation = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    locationService.locationPublisher.send(goodLocation)
+    locationService.locationPublisher.send(makeLocation())
 
     await Task.yield()
     await Task.yield()
@@ -434,16 +429,8 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive()
 
-    let firstGood = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    let secondGood = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.502, longitude: -0.102),
-      altitude: 0, horizontalAccuracy: 8, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
+    let firstGood = makeLocation()
+    let secondGood = makeLocation(latitude: 51.502, longitude: -0.102, accuracy: 8)
 
     locationService.locationPublisher.send(firstGood)
     locationService.locationPublisher.send(secondGood)
@@ -531,12 +518,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
     let drive = service.drive!
     drive.startPlaceName = "Retry Result"
 
-    let location = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    locationService.locationPublisher.send(location)
+    locationService.locationPublisher.send(makeLocation())
 
     await Task.yield()
     await Task.yield()
@@ -557,12 +539,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive(trigger: .automatic)
 
-    let location = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    locationService.locationPublisher.send(location)
+    locationService.locationPublisher.send(makeLocation())
 
     await Task.yield()
     await Task.yield()
@@ -581,12 +558,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive(trigger: .automatic)
 
-    let location = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    locationService.locationPublisher.send(location)
+    locationService.locationPublisher.send(makeLocation())
 
     await Task.yield()
     await Task.yield()
@@ -612,12 +584,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive(trigger: .automatic)
 
-    let location = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    locationService.locationPublisher.send(location)
+    locationService.locationPublisher.send(makeLocation())
 
     await Task.yield()
     await Task.yield()
@@ -636,12 +603,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive(trigger: .automatic)
 
-    let location = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    locationService.locationPublisher.send(location)
+    locationService.locationPublisher.send(makeLocation())
 
     await Task.yield()
     await Task.yield()
@@ -721,12 +683,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive()
 
-    let location = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    locationService.locationPublisher.send(location)
+    locationService.locationPublisher.send(makeLocation())
 
     await Task.yield()
     await Task.yield()
@@ -744,16 +701,8 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive()
 
-    let first = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    let second = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.502, longitude: -0.102),
-      altitude: 0, horizontalAccuracy: 8, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
+    let first = makeLocation()
+    let second = makeLocation(latitude: 51.502, longitude: -0.102, accuracy: 8)
 
     locationService.locationPublisher.send(first)
     locationService.locationPublisher.send(second)
@@ -772,12 +721,7 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
 
     service.startDrive()
 
-    let location = CLLocation(
-      coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1),
-      altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5,
-      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: Date()
-    )
-    locationService.locationPublisher.send(location)
+    locationService.locationPublisher.send(makeLocation())
 
     await Task.yield()
     await Task.yield()
@@ -884,6 +828,18 @@ final class RouteRecordingServiceTests: SwiftDataBaseTestCase {
       odometerService: odometerService
     )
     return (service, locationService, recorder)
+  }
+
+  private func makeLocation(
+    latitude: CLLocationDegrees = 51.5,
+    longitude: CLLocationDegrees = -0.1,
+    accuracy: CLLocationAccuracy = 10
+  ) -> CLLocation {
+    CLLocation(
+      coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
+      altitude: 0, horizontalAccuracy: accuracy, verticalAccuracy: 5,
+      course: 0, courseAccuracy: 1, speed: 0, speedAccuracy: 0.5, timestamp: .now
+    )
   }
 
   private func makePosition(latitude: CLLocationDegrees = 51.5, longitude: CLLocationDegrees = -0.1) -> Position {
