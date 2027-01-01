@@ -122,8 +122,15 @@ Driveline/
 ├── DrivelineUITests/               XCTest UI tests
 ├── MLTrainingData/                 CSV datasets used to train the drive category classifier
 ├── MLTrainingDataPrepTool/         Command-line tool for building ML training datasets from GPX exports
-├── Marketing/                      App Store and promotional assets
-│   └── App Store Assets/            Screenshots submitted to the App Store
+├── Marketing/                      App Store screenshots and listing text
+│   ├── App Store Assets/            Five screenshots per locale and display
+│   │   └── <locale>/                de-DE, en-GB, en-US, fr-FR, nl-NL, pl-PL
+│   │       ├── iPhone/              Portrait (1290 × 2796)
+│   │       ├── iPhone Duo Outer/    Portrait (1398 × 2034)
+│   │       └── iPhone Duo Inner/    Landscape (2853 × 2007)
+│   ├── App Store Description.txt    English App Store description
+│   ├── App Store Description/       Localized descriptions by locale
+│   └── What’s New/                  Release notes by version and locale
 ├── MLTrainingDataPrepToolTests/    Unit tests for the ML training data prep tool
 └── Settings.bundle/                In-app Settings.app bundle
 ```
