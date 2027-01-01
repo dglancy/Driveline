@@ -75,4 +75,31 @@ final class Position {
     self.speedAccuracy = speedAccuracy
     self.locationSource = locationSource
   }
+
+  // MARK: - Track segments
+
+  nonisolated static func segments(from positions: [Position]) -> [[Position]] {
+    guard !positions.isEmpty else { return [] }
+    var segments: [[Position]] = [[positions[0]]]
+    for i in 1..<positions.count {
+      let gap = positions[i].timestamp.timeIntervalSince(positions[i - 1].timestamp)
+      if gap > Constants.Configuration.trackSegmentGapThreshold {
+        segments.append([positions[i]])
+      } else {
+        segments[segments.count - 1].append(positions[i])
+      }
+    }
+    return segments
+  }
+}
+
+extension ModelContext {
+
+  nonisolated func orderedPositions(forDriveID driveID: UUID) -> [Position] {
+    let descriptor = FetchDescriptor<Position>(
+      predicate: #Predicate { $0.drive?.id == driveID },
+      sortBy: [SortDescriptor(\.timestamp, order: .forward)]
+    )
+    return (try? fetch(descriptor)) ?? []
+  }
 }

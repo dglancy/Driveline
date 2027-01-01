@@ -39,27 +39,20 @@ actor PlaceNameSweepService: SweepServiceProtocol {
     let needsProcessing = modelContext.finishedDrives(since: Constants.Configuration.drivePlaceNameSweepCutoff) {
       $0.startPlaceName == nil || $0.endPlaceName == nil
     }
-    guard !needsProcessing.isEmpty else { return }
 
-    for drive in needsProcessing {
+    drives: for drive in needsProcessing {
       guard !Task.isCancelled else { return }
-      if drive.startPlaceName == nil, let first = drive.orderedPositions.first {
-        let location = CLLocation(latitude: first.latitude, longitude: first.longitude)
+      let positions = drive.orderedPositions
+      let endpoints = [(\Drive.startPlaceName, positions.first), (\Drive.endPlaceName, positions.last)]
+      for (name, position) in endpoints {
+        guard drive[keyPath: name] == nil, let position else { continue }
+        let location = CLLocation(latitude: position.latitude, longitude: position.longitude)
         let placeName = await geocodingService.reverseGeocode(location: location)
         guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else {
           modelContext.rollback()
-          continue
+          continue drives
         }
-        drive.startPlaceName = placeName
-      }
-      if drive.endPlaceName == nil, let last = drive.orderedPositions.last {
-        let location = CLLocation(latitude: last.latitude, longitude: last.longitude)
-        let placeName = await geocodingService.reverseGeocode(location: location)
-        guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else {
-          modelContext.rollback()
-          continue
-        }
-        drive.endPlaceName = placeName
+        drive[keyPath: name] = placeName
       }
       modelContext.saveChanges("place name sweep")
       let item = SpotlightIndexingService.searchableItem(for: drive)

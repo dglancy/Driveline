@@ -34,27 +34,20 @@ actor WeatherSweepService: SweepServiceProtocol {
     let needsProcessing = modelContext.finishedDrives(since: Constants.Configuration.driveWeatherSweepCutoff) {
       $0.startWeather == nil || $0.endWeather == nil
     }
-    guard !needsProcessing.isEmpty else { return }
 
-    for drive in needsProcessing {
+    drives: for drive in needsProcessing {
       guard !Task.isCancelled else { return }
-      if drive.startWeather == nil, let first = drive.orderedPositions.first {
-        let location = CLLocation(latitude: first.latitude, longitude: first.longitude)
-        let weather = try? await weatherService.fetchWeather(at: location, type: .start, date: drive.startedAt)
+      let positions = drive.orderedPositions
+      for type in [Weather.WeatherType.start, .end] {
+        let isStart = type == .start
+        guard (isStart ? drive.startWeather : drive.endWeather) == nil,
+              let position = isStart ? positions.first : positions.last,
+              let date = isStart ? drive.startedAt : drive.endedAt else { continue }
+        let location = CLLocation(latitude: position.latitude, longitude: position.longitude)
+        let weather = try? await weatherService.fetchWeather(at: location, type: type, date: date)
         guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else {
           modelContext.rollback()
-          continue
-        }
-        if let weather {
-          drive.weatherReadings = (drive.weatherReadings ?? []) + [weather]
-        }
-      }
-      if drive.endWeather == nil, let last = drive.orderedPositions.last, let endedAt = drive.endedAt {
-        let location = CLLocation(latitude: last.latitude, longitude: last.longitude)
-        let weather = try? await weatherService.fetchWeather(at: location, type: .end, date: endedAt)
-        guard !Task.isCancelled, modelContext.isAvailableForSweep(drive) else {
-          modelContext.rollback()
-          continue
+          continue drives
         }
         if let weather {
           drive.weatherReadings = (drive.weatherReadings ?? []) + [weather]

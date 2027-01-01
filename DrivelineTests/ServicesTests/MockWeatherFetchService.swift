@@ -27,13 +27,7 @@ final class MockWeatherFetchService: WeatherFetchServiceProtocol, @unchecked Sen
 
   nonisolated func fetchWeather(at location: CLLocation, type: Weather.WeatherType) async throws -> Weather {
     fetchedLocations.append(location)
-    if shouldThrow { throw URLError(.notConnectedToInternet) }
-    return Weather(
-      temperatureCelsius: temperatureCelsius,
-      conditionDescription: conditionDescription,
-      symbolName: symbolName,
-      type: type
-    )
+    return try makeWeather(type: type)
   }
 
   nonisolated func fetchWeather(at location: CLLocation, type: Weather.WeatherType, date: Date) async throws -> Weather {
@@ -42,6 +36,10 @@ final class MockWeatherFetchService: WeatherFetchServiceProtocol, @unchecked Sen
     if let delay {
       try? await Task.sleep(for: delay)
     }
+    return try makeWeather(type: type)
+  }
+
+  private nonisolated func makeWeather(type: Weather.WeatherType) throws -> Weather {
     if shouldThrow { throw URLError(.notConnectedToInternet) }
     return Weather(
       temperatureCelsius: temperatureCelsius,

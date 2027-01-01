@@ -30,7 +30,9 @@ final class ExportRouteGPX: ExportingRoute {
 
   private func xmlString(title: String, positions: [Position], route: Route) -> String {
     let iso = ISO8601DateFormatter()
-    let trksegs = splitIntoSegments(positions).map { trksegsXML(for: $0, iso: iso) }.joined(separator: "\n")
+    let trksegs = Position.segments(from: positions)
+      .map { trksegsXML(for: $0, iso: iso) }
+      .joined(separator: "\n")
 
     return """
     <?xml version="1.0" encoding="UTF-8"?>
@@ -63,20 +65,6 @@ final class ExportRouteGPX: ExportingRoute {
     \(trkpts)
         </trkseg>
     """
-  }
-
-  private func splitIntoSegments(_ positions: [Position]) -> [[Position]] {
-    guard !positions.isEmpty else { return [] }
-    var segments: [[Position]] = [[positions[0]]]
-    for i in 1..<positions.count {
-      let gap = positions[i].timestamp.timeIntervalSince(positions[i - 1].timestamp)
-      if gap > Constants.Configuration.trackSegmentGapThreshold {
-        segments.append([positions[i]])
-      } else {
-        segments[segments.count - 1].append(positions[i])
-      }
-    }
-    return segments
   }
 
   private func extensionsXML(for route: Route) -> String {

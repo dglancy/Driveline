@@ -102,9 +102,23 @@ final class ExportRoutePNG: ExportingRoute {
 
 }
 
+// MARK: - PNG export preferences
+
+protocol PNGExportPreference: RawRepresentable where RawValue == String {}
+
+extension PNGExportPreference {
+
+  // MARK: - Lifecycle
+
+  init?(from string: String) {
+    let key = string.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    self.init(rawValue: key)
+  }
+}
+
 // MARK: - MapSize enum
 
-enum MapSize: String {
+enum MapSize: String, PNGExportPreference {
   case low
   case medium
   case high1
@@ -122,19 +136,11 @@ enum MapSize: String {
     case .highest: return CGSize(width: 2400, height: 1800)
     }
   }
-
-  // MARK: - Lifecycle
-
-  init?(from string: String) {
-    let key = string.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    self.init(rawValue: key)
-  }
-
 }
 
 // MARK: - DriveWidth enum
 
-enum DriveWidth: String {
+enum DriveWidth: String, PNGExportPreference {
   case thin
   case medium
   case thick
@@ -147,12 +153,5 @@ enum DriveWidth: String {
     case .medium: return 6.0
     case .thick: return 9.0
     }
-  }
-
-  // MARK: - Lifecycle
-
-  init?(from string: String) {
-    let key = string.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    self.init(rawValue: key)
   }
 }

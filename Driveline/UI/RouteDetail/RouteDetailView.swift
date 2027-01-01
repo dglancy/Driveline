@@ -366,41 +366,26 @@ private struct RouteDetailWeatherCard: View {
   // MARK: - Body
 
   var body: some View {
-    if presenter.hasWeather {
+    if let departure = presenter.startWeather {
       VStack(spacing: 0) {
-        if let symbol = presenter.startWeatherSymbol,
-           let description = presenter.startWeatherDescription {
-          IconRow(
-            title: description,
-            subtitle: String(localized: "At Departure", comment: "Weather row subtitle"),
-            trailing: presenter.startWeatherTemperature
-          ) {
-            Image(systemName: symbol)
-              .symbolRenderingMode(.multicolor)
-              .font(.callout)
-              .frame(width: 24)
-              .dynamicTypeSize(.xSmall ... .accessibility1)
-          }
-        }
-
-        if let symbol = presenter.endWeatherSymbol,
-           let description = presenter.endWeatherDescription {
+        weatherRow(departure)
+        if let arrival = presenter.endWeather {
           Divider().padding(.leading, 52)
-          IconRow(
-            title: description,
-            subtitle: String(localized: "At Arrival", comment: "Weather row subtitle"),
-            trailing: presenter.endWeatherTemperature
-          ) {
-            Image(systemName: symbol)
-              .symbolRenderingMode(.multicolor)
-              .font(.callout)
-              .frame(width: 24)
-              .dynamicTypeSize(.xSmall ... .accessibility1)
-          }
+          weatherRow(arrival)
         }
       }
       .cardBackground(cornerRadius: 16)
       .task { onLoadAttribution() }
+    }
+  }
+
+  private func weatherRow(_ row: RouteDetailPresenter.WeatherRow) -> some View {
+    IconRow(title: row.condition, subtitle: row.subtitle, trailing: row.temperature) {
+      Image(systemName: row.symbol)
+        .symbolRenderingMode(.multicolor)
+        .font(.callout)
+        .frame(width: 24)
+        .dynamicTypeSize(.xSmall ... .accessibility1)
     }
   }
 }

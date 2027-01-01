@@ -63,48 +63,18 @@ struct OnboardingAutomationDetailView: View {
   // MARK: - Body
 
   var body: some View {
-    VStack(spacing: 0) {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 26) {
-          heroIcon
-          textContent
-          stepsList
-        }
-        .padding(28)
-      }
+    OnboardingPage(
+      symbol: heroSymbol,
+      title: title,
+      message: body1
+    ) {
+      stepsList
+    } footer: {
       footer
-        .padding(.horizontal, 28)
-        .padding(.bottom, 40)
     }
   }
 
   // MARK: - Private Views
-
-  private var heroIcon: some View {
-    ZStack {
-      RoundedRectangle(cornerRadius: 28)
-        .fill(Color.accentColor)
-        .frame(width: 96, height: 96)
-        .shadow(color: Color.accentColor.opacity(0.36), radius: 15, y: 8)
-      Image(systemName: heroSymbol)
-        .font(.system(size: 42, weight: .medium))
-        .foregroundStyle(.white)
-        .accessibilityHidden(true)
-    }
-  }
-
-  private var textContent: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      Text(title)
-        .font(.system(size: 28, weight: .bold))
-        .tracking(-0.5)
-        .fixedSize(horizontal: false, vertical: true)
-      Text(body1)
-        .font(.body)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-  }
 
   private var stepsList: some View {
     VStack(alignment: .leading, spacing: 14) {

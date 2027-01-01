@@ -66,13 +66,27 @@ struct RouteDetailPresenter {
     return nil
   }
 
-  var hasWeather: Bool { drive.startWeather != nil }
-  var startWeatherSymbol: String? { drive.startWeather?.symbolName }
-  var startWeatherDescription: String? { drive.startWeather?.conditionDescription }
-  var startWeatherTemperature: String? { drive.startWeather.map { formatTemperature($0.temperatureCelsius) } }
-  var endWeatherSymbol: String? { drive.endWeather?.symbolName }
-  var endWeatherDescription: String? { drive.endWeather?.conditionDescription }
-  var endWeatherTemperature: String? { drive.endWeather.map { formatTemperature($0.temperatureCelsius) } }
+  // MARK: - Weather
+
+  struct WeatherRow {
+    let symbol: String
+    let condition: String
+    let subtitle: String
+    let temperature: String
+
+    init(_ weather: Weather) {
+      symbol = weather.symbolName
+      condition = weather.conditionDescription
+      subtitle = weather.type == .start
+        ? String(localized: "At Departure", comment: "Weather row subtitle")
+        : String(localized: "At Arrival", comment: "Weather row subtitle")
+      temperature = Measurement(value: weather.temperatureCelsius, unit: UnitTemperature.celsius)
+        .localizedWeatherTemperature()
+    }
+  }
+
+  var startWeather: WeatherRow? { drive.startWeather.map(WeatherRow.init) }
+  var endWeather: WeatherRow? { drive.endWeather.map(WeatherRow.init) }
 
   // MARK: - Accessibility
 
@@ -103,12 +117,5 @@ struct RouteDetailPresenter {
 
   func trackPoints(count: Int) -> String {
     count.formatted()
-  }
-
-  // MARK: - Private
-
-  private func formatTemperature(_ celsius: Double) -> String {
-    Measurement(value: celsius, unit: UnitTemperature.celsius)
-      .localizedWeatherTemperature()
   }
 }

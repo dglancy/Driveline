@@ -12,9 +12,23 @@ import SwiftData
 import Testing
 
 @MainActor
-final class PlaceNameSweepServiceTests: SwiftDataBaseTestCase {
+final class PlaceNameSweepServiceTests: RouteSweepTestCase {
 
   // MARK: - sweep
+
+  @Test
+  func sweepUsesChronologicalEndpoints() async throws {
+    let mock = MockGeocodingService()
+    let service = await makeSweepService(geocodingService: mock)
+    let start = makePosition(latitude: 51)
+    let end = makePosition(latitude: 52)
+    start.timestamp = end.timestamp.addingTimeInterval(-60)
+    try insertFinishedDrive(positions: [end, start])
+
+    await service.sweep()
+
+    #expect(mock.geocodedLocations.map(\.coordinate.latitude) == [51, 52])
+  }
 
   @Test
   func sweepSetsEndPlaceNameForDriveWithNilEndPlaceName() async throws {
@@ -229,33 +243,5 @@ final class PlaceNameSweepServiceTests: SwiftDataBaseTestCase {
     await service.configure(geocodingService: geocodingService)
     await service.configure(spotlightIndexingService: spotlightIndexingService)
     return service
-  }
-
-  private func makePosition(latitude: CLLocationDegrees = 51.5, longitude: CLLocationDegrees = -0.1) -> Position {
-    Position(latitude: latitude, longitude: longitude, altitude: 0, horizontalAccuracy: 10, verticalAccuracy: 5, course: 0, courseAccuracy: 0, speed: 0, speedAccuracy: 0)
-  }
-
-  @discardableResult
-  private func insertFinishedDrive(
-    startedAt: Date = .now,
-    startPlaceName: String? = nil,
-    endPlaceName: String? = nil,
-    positions: [Position] = []
-  ) throws -> Drive {
-    let drive = Drive(trigger: .manual)
-    drive.status = .finished
-    drive.startedAt = startedAt
-    drive.endedAt = .now
-    drive.startPlaceName = startPlaceName
-    drive.endPlaceName = endPlaceName
-    context!.insert(drive)
-    for position in positions {
-      context!.insert(position)
-    }
-    if !positions.isEmpty {
-      drive.positions = positions
-    }
-    try context!.save()
-    return drive
   }
 }

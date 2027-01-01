@@ -229,71 +229,33 @@ struct RouteDetailPresenterTests {
   // MARK: - Weather
 
   @Test
-  func hasWeatherIsFalseWhenNoWeatherSet() {
+  func weatherRowsAreAbsentWithoutReadings() {
     let presenter = RouteDetailPresenter(route: makeDrive())
-    #expect(presenter.hasWeather == false)
+    #expect(presenter.startWeather == nil)
+    #expect(presenter.endWeather == nil)
   }
 
   @Test
-  func hasWeatherIsTrueWhenStartWeatherSet() {
+  func weatherRowsUseTheMatchingEndpoint() throws {
     let drive = makeDrive()
-    drive.weatherReadings = [Weather(temperatureCelsius: 20.0, conditionDescription: "Sunny", symbolName: "sun.max.fill", type: .start)]
+    let start = Weather(temperatureCelsius: 20, conditionDescription: "Sunny", symbolName: "sun.max.fill", type: .start)
+    let end = Weather(temperatureCelsius: 10, conditionDescription: "Cloudy", symbolName: "cloud.fill", type: .end)
+    drive.weatherReadings = [end]
     let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.hasWeather == true)
-  }
+    #expect(presenter.startWeather == nil)
+    let arrival = try #require(presenter.endWeather)
+    #expect(arrival.symbol == end.symbolName)
+    #expect(arrival.condition == end.conditionDescription)
+    #expect(arrival.subtitle == String(localized: "At Arrival"))
+    #expect(!arrival.temperature.isEmpty)
 
-  @Test
-  func startWeatherSymbolIsNilWhenNoWeather() {
-    let presenter = RouteDetailPresenter(route: makeDrive())
-    #expect(presenter.startWeatherSymbol == nil)
-  }
-
-  @Test
-  func startWeatherSymbolReturnsSymbolName() {
-    let drive = makeDrive()
-    drive.weatherReadings = [Weather(temperatureCelsius: 20.0, conditionDescription: "Sunny", symbolName: "sun.max.fill", type: .start)]
-    let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.startWeatherSymbol == "sun.max.fill")
-  }
-
-  @Test
-  func startWeatherDescriptionReturnsCondition() {
-    let drive = makeDrive()
-    drive.weatherReadings = [Weather(temperatureCelsius: 20.0, conditionDescription: "Partly Cloudy", symbolName: "cloud.sun.fill", type: .start)]
-    let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.startWeatherDescription == "Partly Cloudy")
-  }
-
-  @Test
-  func startWeatherTemperatureIsNonNilWhenWeatherSet() {
-    let drive = makeDrive()
-    drive.weatherReadings = [Weather(temperatureCelsius: 20.0, conditionDescription: "Sunny", symbolName: "sun.max.fill", type: .start)]
-    let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.startWeatherTemperature != nil)
-  }
-
-  @Test
-  func endWeatherSymbolReturnsSymbolName() {
-    let drive = makeDrive()
-    drive.weatherReadings = [Weather(temperatureCelsius: 10.0, conditionDescription: "Cloudy", symbolName: "cloud.fill", type: .end)]
-    let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.endWeatherSymbol == "cloud.fill")
-  }
-
-  @Test
-  func endWeatherDescriptionReturnsCondition() {
-    let drive = makeDrive()
-    drive.weatherReadings = [Weather(temperatureCelsius: 10.0, conditionDescription: "Cloudy", symbolName: "cloud.fill", type: .end)]
-    let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.endWeatherDescription == "Cloudy")
-  }
-
-  @Test
-  func endWeatherTemperatureIsNonNilWhenWeatherSet() {
-    let drive = makeDrive()
-    drive.weatherReadings = [Weather(temperatureCelsius: 10.0, conditionDescription: "Cloudy", symbolName: "cloud.fill", type: .end)]
-    let presenter = RouteDetailPresenter(route: drive)
-    #expect(presenter.endWeatherTemperature != nil)
+    drive.weatherReadings = [end, start]
+    let departure = try #require(presenter.startWeather)
+    #expect(departure.symbol == start.symbolName)
+    #expect(departure.condition == start.conditionDescription)
+    #expect(departure.subtitle == String(localized: "At Departure"))
+    #expect(!departure.temperature.isEmpty)
+    #expect(departure.temperature != arrival.temperature)
   }
 
   // MARK: - Stats delegation to RouteStatsPresenter
