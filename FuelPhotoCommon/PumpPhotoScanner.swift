@@ -82,7 +82,42 @@ nonisolated enum PumpPhotoScanner {
     return result
   }
 
-  static func analyze(_ image: CGImage) -> (reading: PumpReading?, observations: [TextObservation]) {
+  typealias Analysis = (reading: PumpReading?, observations: [TextObservation])
+
+  static func analyze(_ image: CGImage) -> Analysis {
+    let initial = analyzeDisplay(image)
+    return refine(initial, in: image)
+  }
+
+  static func refine(_ initial: Analysis, in image: CGImage) -> Analysis {
+    func roundsToTotal(_ reading: PumpReading?) -> Bool {
+      guard let reading, let total = reading.observedTotal else { return false }
+      return abs(reading.quantity * reading.unitPrice - total) <= Decimal(5) / 1_000
+    }
+
+    guard !roundsToTotal(initial.reading),
+          initial.observations.contains(where: { ["price per", "pence per litre", "preis je liter"].contains($0.text) })
+    else { return initial }
+
+    // Vision can shift the label bounds enough to clip segments from the digit crops.
+    let longest = max(image.width, image.height)
+    for size in [2_200, 1_600] where size < longest {
+      guard !Task.isCancelled else { break }
+      let width = image.width * size / longest
+      let height = image.height * size / longest
+      guard let context = CGContext(
+        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+      ) else { continue }
+      context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+      guard let scaled = context.makeImage() else { continue }
+      let retry = analyzeDisplay(scaled)
+      if roundsToTotal(retry.reading) { return retry }
+    }
+    return initial
+  }
+
+  private static func analyzeDisplay(_ image: CGImage) -> Analysis {
     var observations = recognizeText(in: image)
     let original = observations.compactMap { $0.candidates.first }
     guard !Task.isCancelled else { return (nil, []) }

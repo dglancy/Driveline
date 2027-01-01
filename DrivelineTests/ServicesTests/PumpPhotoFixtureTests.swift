@@ -5,6 +5,7 @@
 //  Created by Damien Glancy on 01/01/2027.
 //
 
+import CoreGraphics
 import Foundation
 import Testing
 @testable import Driveline
@@ -12,6 +13,25 @@ import Testing
 @Suite(.serialized)
 struct PumpPhotoFixtureTests {
   private final class Resources {}
+
+  @Test(arguments: [
+    ("08-UK-Esso-B", "Price Per", 11_973),
+    ("11-UK-Tokheim", "Pence Per Litre", 9_406),
+    ("16-Germany-Tokheim", "Preis je Liter", 12_246)
+  ])
+  func retriesMissingOrInaccurateDisplayReadings(name: String, label: String, cents: Int) async throws {
+    let url = try #require(Bundle(for: Resources.self).url(forResource: name, withExtension: "jpeg"))
+    let scan = try await PumpPhotoScanner.scan(Data(contentsOf: url)) { image, _ in
+      let weakReading = PumpReading(
+        quantity: 61.12, unitPrice: 1.95, quantityUnit: .litres, priceUnit: .litres,
+        currencyCode: "GBP", observedTotal: 119.17
+      )
+      let observation = PumpPhotoScanner.TextObservation(candidates: [label], bounds: .zero)
+      let initial: PumpPhotoScanner.Analysis = (label == "Price Per" ? weakReading : nil, [observation])
+      return PumpPhotoScanner.refine(initial, in: image).reading
+    }
+    #expect(scan.reading?.observedTotal == Decimal(cents) / 100)
+  }
 
   @Test(arguments: [
     ("01-Ireland-Gilbarco", 5033, 1979, 9960, "EUR"),
