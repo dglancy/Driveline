@@ -45,6 +45,8 @@ struct FuelStopDetailView: View {
       }
       details(presenter: presenter)
     }
+    .background(Color(.systemGroupedBackground).ignoresSafeArea())
+    .toolbarBackgroundVisibility(.hidden, for: .navigationBar, .bottomBar)
     .task(id: hasWeather) {
       guard hasWeather else { return }
       weatherAttribution = try? await WeatherService.shared.attribution
@@ -145,6 +147,7 @@ struct FuelStopDetailView: View {
       }
     }
     .listStyle(.insetGrouped)
+    .scrollContentBackground(.hidden)
   }
 }
 

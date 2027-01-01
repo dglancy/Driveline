@@ -65,6 +65,10 @@ final class HomeScreenUITests: BaseXCTestCase {
     let row = app.buttons["Fuel log row"].firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 5))
     row.tap()
+    let detail = app.navigationBars["Fuel Stop"]
+    XCTAssertTrue(detail.waitForExistence(timeout: 5))
+    XCTAssertTrue(detail.buttons["Edit"].exists)
+    XCTAssertTrue(app.staticTexts["Fuel Quantity"].exists)
     app.buttons["Delete Fuel Stop"].tap()
     let emptyLog = app.staticTexts["No Fuel Stops"]
     XCTAssertTrue(emptyLog.waitForExistence(timeout: 5))
