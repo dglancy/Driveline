@@ -22,11 +22,16 @@ struct RouteRow: Identifiable {
 
   @MainActor
   var display: RouteRowDisplay {
+    display(distanceMetres: route.displayDistanceMetres)
+  }
+
+  @MainActor
+  func display(distanceMetres: Double?) -> RouteRowDisplay {
     let duration = route.endedAt != nil ? route.activeDurationSeconds.localizedHoursMinutesString() : nil
-    let distance = Measurement(value: route.displayDistanceMetres, unit: UnitLength.meters)
+    let distance = distanceMetres.map { Measurement(value: $0, unit: UnitLength.meters).localizedDistanceString() }
     return RouteRowDisplay(
       dateTimeLabel: RouteStatsPresenter(route: route).startTimeLabel,
-      formattedDistance: distance.localizedDistanceString(),
+      formattedDistance: distance ?? "—",
       formattedDuration: duration,
       iconName: RouteRowDisplay.iconName(for: route.startedAt)
     )

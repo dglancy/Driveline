@@ -39,6 +39,7 @@ struct HomeView: View {
   @State private var activityFilter: HomeActivityFilter = .all
   @State private var pendingWalk = false
   @State private var statsScope: StatsScope = .last30Days
+  @State private var distanceState = HomeDistanceState()
   @State private var isSelectMode: Bool = false
   @State private var selectedDriveIDs: Set<UUID> = []
   @State private var mergeSelection: MergeSelection?
@@ -76,12 +77,16 @@ struct HomeView: View {
       preferredCompactColumn: $preferredCompactColumn
     ) {
       let routes = filteredRoutes
+      let missingIDs = HomeDistanceState.missingIDs(in: routes)
       let sections = RouteSectionBuilder.sections(newestFirst: routes, searchText: searchText)
       VStack(spacing: 0) {
         HomeActivityPicker(selection: $activityFilter)
         content(routes: routes, sections: sections)
       }
         .navigationTitle("Routes")
+        .task(id: missingIDs, priority: .utility) {
+          await distanceState.load(missingIDs, in: modelContext.container)
+        }
         .searchable(text: $searchText, prompt: "Search")
         .searchDictationBehavior(.inline(activation: .onSelect))
         .onChange(of: searchText) { selectedDriveIDs.removeAll() }
@@ -226,16 +231,12 @@ struct HomeView: View {
     List(selection: $selectedDriveID) {
       if !isSelectMode && !isSearchActive {
         Section {
-          let stats = statsScope == .last30Days ? RouteStats.recent(from: routes) : RouteStats.allTime(from: routes)
-          let activeStatsPresenter = HomeStatsPresenter(stats: stats)
-          HomeStatsPanelView(
-            routeCountTitle: HomePresenter.routeCountTitle(for: activityFilter),
-            driveCount: activeStatsPresenter.driveCount,
-            distanceValue: activeStatsPresenter.distanceValue,
-            distanceUnit: activeStatsPresenter.distanceUnit,
-            scopeLabel: HomePresenter.statsScopeLabel(statsScope),
+          HomeRouteStats(
+            routes: routes,
+            distanceState: distanceState,
+            activityFilter: activityFilter,
             isOnboardingPresented: isOnboardingPresented,
-            onTap: { statsScope = statsScope == .last30Days ? .allTime : .last30Days }
+            statsScope: $statsScope
           )
           .listRowInsets(EdgeInsets())
           .listRowBackground(Color.clear)
@@ -287,7 +288,7 @@ struct HomeView: View {
           } label: {
             RouteRowView(
               route: row.route,
-              display: row.display,
+              display: row.display(distanceMetres: distanceState.distance(for: row.route)),
               style: .list(isSelected: selectedDriveIDs.contains(row.route.id)),
               categoryLabel: row.categoryLabel
             )
@@ -299,7 +300,11 @@ struct HomeView: View {
       } else {
         ForEach(section.rows.enumerated(), id: \.element.id) { index, row in
           NavigationLink(value: row.route.id) {
-            RouteRowView(route: row.route, display: row.display, categoryLabel: row.categoryLabel)
+            RouteRowView(
+              route: row.route,
+              display: row.display(distanceMetres: distanceState.distance(for: row.route)),
+              categoryLabel: row.categoryLabel
+            )
           }.accessibilityIdentifier("Drive row \(index)")
         }
         .onDelete { deleteDrives(at: $0, in: section) }
@@ -452,6 +457,32 @@ struct HomeView: View {
     } else if newValue == .all || newValue == .doubleColumn {
       isSidebarHidden = false
     }
+  }
+}
+
+// MARK: - HomeRouteStats
+
+private struct HomeRouteStats: View {
+  let routes: [Route]
+  let distanceState: HomeDistanceState
+  let activityFilter: HomeActivityFilter
+  let isOnboardingPresented: Bool
+  @Binding var statsScope: StatsScope
+
+  var body: some View {
+    let stats = statsScope == .last30Days
+      ? RouteStats.recent(from: routes, distance: distanceState.distance)
+      : RouteStats.allTime(from: routes, distance: distanceState.distance)
+    let activeStatsPresenter = HomeStatsPresenter(stats: stats)
+    HomeStatsPanelView(
+      routeCountTitle: HomePresenter.routeCountTitle(for: activityFilter),
+      driveCount: activeStatsPresenter.driveCount,
+      distanceValue: activeStatsPresenter.distanceValue,
+      distanceUnit: activeStatsPresenter.distanceUnit,
+      scopeLabel: HomePresenter.statsScopeLabel(statsScope),
+      isOnboardingPresented: isOnboardingPresented,
+      onTap: { statsScope = statsScope == .last30Days ? .allTime : .last30Days }
+    )
   }
 }
 
