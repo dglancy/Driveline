@@ -27,6 +27,7 @@ struct FuelStopPhotoPersistenceTests {
     #expect(stops.count == 1)
     #expect(stop.quantityLitres == 42)
     #expect(stop.pricePerLitre == 2)
+    #expect(stop.countryName == nil)
     #expect(stop.pumpPhoto == nil)
     #expect(stop.photoImportID == nil)
     #expect(stop.octane == nil)
@@ -41,6 +42,8 @@ struct FuelStopPhotoPersistenceTests {
     let container = try ModelContainer(for: schema, configurations: [configuration])
     let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "SEK")
     stop.homeCurrencyCode = "EUR"
+    stop.placeName = "Stockholm"
+    stop.countryName = "Sweden"
     stop.exactQuantityLitres = Decimal(4_625) / 100
     stop.localTotal = Decimal(7_857_875) / 10_000
     stop.fuelRate = FuelRate(base: "SEK", quote: "EUR", rate: Decimal(88) / 1_000, date: "2026-12-29", source: .manual)
@@ -54,6 +57,7 @@ struct FuelStopPhotoPersistenceTests {
     #expect(persisted.fuelRate?.date == "2026-12-29")
     #expect(persisted.localTotal == stop.localTotal)
     #expect(persisted.convertedTotal == stop.convertedTotal)
+    #expect(persisted.locationName == "Stockholm, Sweden")
     #expect(persisted.modelContext === reader)
   }
 

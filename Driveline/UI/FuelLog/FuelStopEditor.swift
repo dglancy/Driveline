@@ -117,7 +117,10 @@ struct FuelStopEditor: View {
           FuelPhotoMetadataFields(
             fields: $draft.photoFields, showsCoordinates: stop != nil, dateSymbol: newStopSymbol(.dateAndTime)
           )
-          if stop != nil { TextField("Location", text: $draft.placeName) }
+          if stop != nil {
+            TextField("Location", text: $draft.placeName)
+            TextField("Country", text: $draft.countryName)
+          }
         }
       }
       if stop == nil {
@@ -246,26 +249,35 @@ struct FuelStopEditor: View {
           return
         }
       } else {
-        if locationTask?.isCancelled != false {
-          locationTask = Task { await fuelLogService.captureLocation() }
-        }
-        let requestID = UUID()
-        entry.metadataRequestID = requestID
-        fuelLogService.requestOdometer(for: entry)
-        modelContext.insert(entry)
-        guard modelContext.saveChanges("log fuel stop") else {
-          modelContext.delete(entry)
-          return
-        }
-        Task { await fuelLogService.enrich(entry, requestID: requestID, locationTask: locationTask) }
-        Task { await fuelLogService.fillPendingOdometer() }
+        guard saveLiveStop(entry) else { return }
       }
     } else {
       if draft.hasMetadataChanges(from: original) { entry.metadataRequestID = nil }
       guard modelContext.saveChanges("edit fuel stop") else { return }
     }
+    let id = entry.persistentModelID
+    if stop != nil || photoState.isHistorical {
+      Task { await fuelLogService.resolveStoredLocation(for: id) }
+    }
     didSave = true
     dismiss()
+  }
+
+  private func saveLiveStop(_ entry: FuelStop) -> Bool {
+    if locationTask?.isCancelled != false {
+      locationTask = Task { await fuelLogService.captureLocation() }
+    }
+    let requestID = UUID()
+    entry.metadataRequestID = requestID
+    fuelLogService.requestOdometer(for: entry)
+    modelContext.insert(entry)
+    guard modelContext.saveChanges("log fuel stop") else {
+      modelContext.delete(entry)
+      return false
+    }
+    Task { await fuelLogService.enrich(entry, requestID: requestID, locationTask: locationTask) }
+    Task { await fuelLogService.fillPendingOdometer() }
+    return true
   }
 }
 

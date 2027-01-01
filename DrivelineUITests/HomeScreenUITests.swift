@@ -23,6 +23,36 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
+  func testFuelLogHidesDoneDuringSelection() {
+    navigateToHomeScreen()
+    app.buttons["LogFuelStop"].tap()
+    let quantity = app.textFields["Fuel Quantity"]
+    XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+    quantity.tap()
+    quantity.typeText("40")
+    let price = app.textFields["Price per Unit"]
+    price.tap()
+    price.typeText("2")
+    app.navigationBars["Log Fuel Stop"].buttons["Save"].tap()
+
+    app.buttons["More options"].tap()
+    app.buttons["Fuel Log"].tap()
+    let log = app.navigationBars["Fuel Log"]
+    XCTAssertTrue(log.buttons["Done"].waitForExistence(timeout: 5))
+    let select = log.buttons["Select Fuel Stops"]
+    XCTAssertTrue(select.waitForExistence(timeout: 5))
+    XCTAssertTrue(select.isEnabled, "Saving the fuel stop should enable selection in the log.")
+    select.tap()
+    XCTAssertTrue(log.buttons["Select All"].waitForExistence(timeout: 5))
+    log.buttons["Select All"].tap()
+    XCTAssertFalse(log.buttons["Done"].exists)
+
+    log.buttons["Cancel"].tap()
+    XCTAssertTrue(log.buttons["Done"].waitForExistence(timeout: 5))
+    XCTAssertFalse(log.buttons["Select All"].exists)
+  }
+
+  @MainActor
   func testOBDIIAdaptorMenuOpensMatchingScreen() {
     navigateToHomeScreen()
 

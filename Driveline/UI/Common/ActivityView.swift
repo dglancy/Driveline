@@ -13,11 +13,16 @@ struct ActivityView: UIViewControllerRepresentable {
   // MARK: - Properties
 
   let activityItems: [Any]
+  var onCompletion: ((Bool) -> Void)?
 
   // MARK: - UIViewControllerRepresentable
 
   func makeUIViewController(context: Context) -> UIActivityViewController {
-    UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    let controller = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    controller.completionWithItemsHandler = { _, completed, _, error in
+      onCompletion?(completed && error == nil)
+    }
+    return controller
   }
 
   func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}

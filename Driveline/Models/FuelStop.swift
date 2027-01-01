@@ -24,6 +24,7 @@ final class FuelStop {
   var odometerAdapterID: UUID?
   var driveID: UUID?
   var placeName: String?
+  var countryName: String?
   var latitude: Double?
   var longitude: Double?
   var temperatureCelsius: Double?
@@ -40,6 +41,13 @@ final class FuelStop {
   var needsCurrencyDetection: Bool?
 
   // MARK: - Computed Properties
+
+  var locationName: String? {
+    guard let country = countryName?.trimmingCharacters(in: .whitespacesAndNewlines), !country.isEmpty else { return nil }
+    guard let place = placeName?.trimmingCharacters(in: .whitespacesAndNewlines), !place.isEmpty else { return country }
+    let lastComponent = place.components(separatedBy: ",").last?.trimmingCharacters(in: .whitespacesAndNewlines)
+    return lastComponent?.localizedCaseInsensitiveCompare(country) == .orderedSame ? place : "\(place), \(country)"
+  }
 
   var fuelRate: FuelRate? {
     get { rateData.flatMap { try? JSONDecoder().decode(FuelRate.self, from: $0) } }

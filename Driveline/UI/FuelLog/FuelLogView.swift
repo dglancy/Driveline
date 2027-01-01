@@ -20,39 +20,67 @@ struct FuelLogView: View {
 
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
+  @Environment(FuelLogService.self) private var fuelLogService
   @Query(sort: \FuelStop.recordedAt, order: .reverse) private var stops: [FuelStop]
   @AppStorage(UserPreferences.homeCurrencyKey) private var homeCurrency = UserPreferences.defaultHomeCurrency
   @State private var showingCurrencies = false
   @State private var showingEditor = false
+  @State private var isSelecting = false
+  @State private var selectedIDs: Set<PersistentIdentifier> = []
+  @State private var shareItem: ShareItem?
+  @State private var showingExportError = false
+
+  private var selectedStops: [FuelStop] {
+    stops.filter { selectedIDs.contains($0.persistentModelID) }
+  }
 
   // MARK: - Body
 
   var body: some View {
     List(stops) { stop in
-      let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode)
-      NavigationLink {
-        FuelStopDetailView(stop: stop)
-      } label: {
-        FuelLogRow(
-          placeName: stop.placeName,
-          date: presenter.date(stop.recordedAt),
-          quantity: presenter.quantity(stop.quantityLitres),
-          totalCost: stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre)
-        )
+      FuelLogEntry(
+        stop: stop,
+        isSelected: isSelecting ? selectedIDs.contains(stop.persistentModelID) : nil
+      ) {
+        let id = stop.persistentModelID
+        if selectedIDs.contains(id) { selectedIDs.remove(id) } else { selectedIDs.insert(id) }
       }
     }
     .overlay {
       if stops.isEmpty { ContentUnavailableView("No Fuel Stops", systemImage: "fuelpump") }
     }
     .navigationTitle("Fuel Log")
+    .task(id: stops.map(\.persistentModelID)) {
+      await fuelLogService.resolveStoredLocations(for: stops.map(\.persistentModelID))
+    }
     .task(id: homeCurrency) {
       await FuelExchangeRates.shared.prefetch(home: homeCurrency, localCurrencies: Set(stops.map(\.currencyCode)))
     }
     .toolbar {
-      ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-      ToolbarItem(placement: .primaryAction) {
-        Button("Home Currency", systemImage: "gearshape") { showingCurrencies = true }
-        Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
+      ToolbarItem(placement: .cancellationAction) {
+        if isSelecting {
+          Button.cancel(action: exitSelection)
+        } else {
+          Button("Done") { dismiss() }
+        }
+      }
+      if isSelecting {
+        ToolbarItem(placement: .primaryAction) {
+          Button("Select All") { selectedIDs = Set(stops.map(\.persistentModelID)) }
+            .disabled(stops.isEmpty || selectedStops.count == stops.count)
+        }
+        if !selectedStops.isEmpty {
+          ToolbarItem(placement: .bottomBar) {
+            Button("Share", systemImage: "square.and.arrow.up", action: shareSelection)
+          }
+        }
+      } else {
+        ToolbarItem(placement: .primaryAction) {
+          Button("Select Fuel Stops", systemImage: "checkmark.circle") { isSelecting = true }
+            .disabled(stops.isEmpty)
+          Button("Home Currency", systemImage: "gearshape") { showingCurrencies = true }
+          Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
+        }
       }
     }
     .sheet(isPresented: $showingCurrencies) {
@@ -64,6 +92,68 @@ struct FuelLogView: View {
     }
     .sheet(isPresented: $showingEditor) {
       NavigationStack { FuelStopEditor(locale: locale) }
+    }
+    .sheet(item: $shareItem) { item in
+      ActivityView(activityItems: [item.url]) { completed in
+        shareItem = nil
+        if completed { exitSelection() }
+      }
+    }
+    .alert(ExportError.fileWriteFailure.errorDescription ?? "", isPresented: $showingExportError) {
+      Button("OK", role: .cancel) {}
+    }
+  }
+
+  private func shareSelection() {
+    do {
+      let url = try FuelLogCSV(stops: selectedStops).writeFile()
+      shareItem = ShareItem(url: url)
+    } catch {
+      Log.ui.error("Failed to write fuel log CSV: \(error.localizedDescription)")
+      showingExportError = true
+    }
+  }
+
+  private func exitSelection() {
+    isSelecting = false
+    selectedIDs.removeAll()
+  }
+}
+
+private struct FuelLogEntry: View {
+  @Environment(\.locale) private var locale
+
+  let stop: FuelStop
+  let isSelected: Bool?
+  let onToggle: () -> Void
+
+  var body: some View {
+    let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode)
+    let row = FuelLogRow(
+      placeName: stop.locationName,
+      date: presenter.date(stop.recordedAt),
+      quantity: presenter.quantity(stop.quantityLitres),
+      totalCost: stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre)
+    )
+    if let isSelected {
+      Button(action: onToggle) {
+        HStack(spacing: 12) {
+          Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+            .foregroundStyle(Color.accentColor)
+            .accessibilityHidden(true)
+          row
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityAddTraits(isSelected ? .isSelected : [])
+    } else {
+      NavigationLink {
+        FuelStopDetailView(stop: stop)
+      } label: {
+        row
+      }
     }
   }
 }

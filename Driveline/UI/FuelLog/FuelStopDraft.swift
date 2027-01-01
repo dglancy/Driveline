@@ -16,6 +16,7 @@ struct FuelStopDraft {
   var photoFields = FuelPhotoFields()
   var odometer = ""
   var placeName = ""
+  var countryName = ""
   var temperature = ""
   var weather = ""
 
@@ -38,6 +39,7 @@ struct FuelStopDraft {
     odometer = presenter.number(stop.odometerMetres.map { $0 / presenter.metresPerUnit })
     photoFields.recordedAt = stop.recordedAt
     placeName = stop.placeName ?? ""
+    countryName = stop.countryName ?? ""
     photoFields.latitude = presenter.number(stop.latitude)
     photoFields.longitude = presenter.number(stop.longitude)
     temperature = presenter.number(stop.temperatureCelsius)
@@ -54,7 +56,7 @@ struct FuelStopDraft {
 
   func hasMetadataChanges(from original: Self) -> Bool {
     photoFields.recordedAt != original.photoFields.recordedAt || placeName != original.placeName
-      || photoFields.latitude != original.photoFields.latitude || photoFields.longitude != original.photoFields.longitude
+      || countryName != original.countryName || hasCoordinateChanges(from: original)
       || temperature != original.temperature || weather != original.weather
   }
 
@@ -81,9 +83,25 @@ struct FuelStopDraft {
     applyMetadata(to: stop, original: original, using: presenter)
   }
 
+  private func hasCoordinateChanges(from original: Self) -> Bool {
+    photoFields.latitude != original.photoFields.latitude || photoFields.longitude != original.photoFields.longitude
+  }
+
   private func applyMetadata(to stop: FuelStop, original: Self, using presenter: FuelStopPresenter) {
     if photoFields.recordedAt != original.photoFields.recordedAt { stop.recordedAt = photoFields.recordedAt }
-    if placeName != original.placeName { stop.placeName = placeName.isEmpty ? nil : placeName }
+    let coordinatesChanged = hasCoordinateChanges(from: original)
+    if placeName != original.placeName {
+      let name = placeName.trimmingCharacters(in: .whitespacesAndNewlines)
+      stop.placeName = name.isEmpty ? nil : name
+    } else if coordinatesChanged {
+      stop.placeName = nil
+    }
+    if countryName != original.countryName {
+      let country = countryName.trimmingCharacters(in: .whitespacesAndNewlines)
+      stop.countryName = country.isEmpty ? nil : country
+    } else if coordinatesChanged {
+      stop.countryName = nil
+    }
     if photoFields.latitude != original.photoFields.latitude { stop.latitude = presenter.parse(photoFields.latitude) }
     if photoFields.longitude != original.photoFields.longitude { stop.longitude = presenter.parse(photoFields.longitude) }
     if temperature != original.temperature { stop.temperatureCelsius = presenter.parse(temperature) }
