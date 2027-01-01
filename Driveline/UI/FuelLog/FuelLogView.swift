@@ -156,17 +156,18 @@ struct FuelLogEntry: View {
   let onToggle: () -> Void
 
   var body: some View {
-    let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode)
+    let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode, fuelKind: stop.fuelKind)
     let details = FuelLogRow(
       placeName: stop.locationName,
       date: presenter.date(stop.recordedAt),
+      fuelKindLabel: presenter.fuelKindLabel,
       quantity: presenter.quantity(stop.quantityLitres),
       totalCost: presenter.totalCost(
         litres: stop.quantityLitres, perLitre: stop.pricePerLitre, observedTotal: stop.localTotal
       )
     )
     let row = HStack(spacing: 13) {
-      RowIconBadge.fuelStop
+      RowIconBadge.fuelStop(for: stop.fuelKind)
       details
     }
     if let isSelected {
@@ -198,6 +199,7 @@ private struct FuelLogRow: View {
 
   let placeName: String?
   let date: String
+  let fuelKindLabel: String
   let quantity: String
   let totalCost: String
 
@@ -224,6 +226,7 @@ private struct FuelLogRow: View {
         }
       }
       .font(.subheadline)
+      RouteCategoryBadge(label: fuelKindLabel)
     }
   }
 }

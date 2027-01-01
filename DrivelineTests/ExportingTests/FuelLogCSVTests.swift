@@ -12,6 +12,19 @@ import Testing
 @MainActor
 struct FuelLogCSVTests {
 
+  @Test func mixedFuelExportIdentifiesUnits() {
+    let charge = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    charge.fuelKind = .electricity
+    charge.quantityLitres = 30
+    charge.pricePerLitre = Decimal(4) / 10
+    let fuel = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    fuel.fuelKind = .diesel
+    let csv = String(decoding: FuelLogCSV(stops: [charge, fuel]).data, as: UTF8.self)
+    #expect(csv.contains("Quantity,Amount per Unit"))
+    #expect(csv.contains(",30.00,0.40,12.00,electricity,,,kWh"))
+    #expect(csv.contains(",diesel,,,L"))
+  }
+
   @Test func fileNameUsesTheLocalExportDateWithoutTime() throws {
     let exportedAt = try Date.ISO8601FormatStyle().parse("2026-12-29T02:04:05Z")
     let timeZone = try #require(TimeZone(identifier: "America/New_York"))

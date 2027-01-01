@@ -13,6 +13,7 @@ struct FuelStopPhotoControls: View {
   @State private var selection: PhotosPickerItem?
   @Binding var cameraRequest: FuelStopCameraRequest
   let photoState: FuelStopPhotoState
+  let fuelKind: FuelKind?
   let apply: (PumpPhotoScan, Bool) -> Void
 
   var body: some View {
@@ -61,7 +62,7 @@ struct FuelStopPhotoControls: View {
     .onChange(of: selection) { _, item in
       guard let item else { return }
       photoState.scan(
-        historical: true,
+        historical: true, fuelKind: fuelKind,
         load: { try await item.loadTransferable(type: Data.self) },
         apply: { apply($0, true) }
       )
@@ -77,6 +78,7 @@ struct FuelStopPhotoPresentation: ViewModifier {
   @State private var showingCameraPermission = false
   @Binding var cameraRequest: FuelStopCameraRequest
   @Bindable var photoState: FuelStopPhotoState
+  let fuelKind: FuelKind?
   let apply: (PumpPhotoScan, Bool) -> Void
 
   func body(content: Content) -> some View {
@@ -114,7 +116,7 @@ struct FuelStopPhotoPresentation: ViewModifier {
 
   private func capture(_ data: Data?) {
     showingCamera = false
-    photoState.scan(historical: false, load: { data }, apply: { apply($0, false) })
+    photoState.scan(historical: false, fuelKind: fuelKind, load: { data }, apply: { apply($0, false) })
     if let data {
       Task {
         let location = await fuelLogService.captureLocation()

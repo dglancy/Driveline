@@ -26,10 +26,19 @@ nonisolated struct FuelPhotoImport: Codable, Sendable {
 }
 
 nonisolated struct FuelPhotoInbox {
+  private static let groupID = "group.com.targatrips.Driveline"
   let directory: URL
 
+  @MainActor static var defaultFuelKind: FuelKind {
+    get {
+      UserDefaults(suiteName: groupID)?.string(forKey: "DefaultFuelKind")
+        .flatMap(FuelKind.init(rawValue:)) ?? .e10Petrol
+    }
+    set { UserDefaults(suiteName: groupID)?.set(newValue.rawValue, forKey: "DefaultFuelKind") }
+  }
+
   static var shared: Self? {
-    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.targatrips.Driveline")
+    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID)
       .map { Self(directory: $0.appending(path: "FuelPhotoInbox", directoryHint: .isDirectory)) }
   }
 

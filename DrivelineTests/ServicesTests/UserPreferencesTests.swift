@@ -118,6 +118,7 @@ struct UserPreferencesTests {
     ("e0Petrol", .e0Petrol),
     ("diesel", .diesel),
     ("biodiesel", .biodiesel),
+    ("electricity", .electricity),
     ("invalid", .e10Petrol)
   ])
   func defaultFuelKindReadsSettings(value: String, expected: FuelKind) throws {

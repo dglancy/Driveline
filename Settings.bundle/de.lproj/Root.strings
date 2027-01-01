@@ -32,6 +32,7 @@
 "E0 Petrol" = "E0-Benzin";
 "Diesel" = "Diesel";
 "Bio-Diesel" = "Biodiesel";
+"Electricity" = "Strom";
 "Default Octane" = "Standardoktanzahl";
 "95 Octane" = "95 Oktan";
 "97 Octane" = "97 Oktan";

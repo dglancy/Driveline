@@ -14,6 +14,7 @@ struct FuelStopPresenter {
   let locale: Locale
   let currencyCode: String
   var inputVolume: PumpReading.Volume?
+  var fuelKind: FuelKind?
 
   var volumeUnit: UnitVolume {
     switch inputVolume {
@@ -25,14 +26,21 @@ struct FuelStopPresenter {
   }
   var distanceUnit: UnitLength { locale.measurementSystem == .metric ? .kilometers : .miles }
   var decimalLitresPerUnit: Decimal {
-    inputVolume?.decimalLitres ?? (volumeUnit == .gallons ? PumpReading.Volume.gallons.decimalLitres : 1)
+    guard fuelKind != .electricity else { return 1 }
+    return inputVolume?.decimalLitres ?? (volumeUnit == .gallons ? PumpReading.Volume.gallons.decimalLitres : 1)
   }
   var litresPerUnit: Double { NSDecimalNumber(decimal: decimalLitresPerUnit).doubleValue }
   var metresPerUnit: Double { Measurement(value: 1, unit: distanceUnit).converted(to: .meters).value }
 
-  var quantityUnit: String { inputVolume?.rawValue ?? volumeUnit.symbol }
+  var quantityUnit: String { fuelKind == .electricity ? "kWh" : inputVolume?.rawValue ?? volumeUnit.symbol }
   var priceUnit: String { "\(currencyCode)/\(quantityUnit)" }
   var odometerUnit: String { distanceUnit.symbol }
+
+  var fuelKindLabel: String {
+    var name = Self.fuelKindName(fuelKind)
+    name.locale = locale
+    return String(localized: name)
+  }
 
   // MARK: - Formatting
 
@@ -43,6 +51,7 @@ struct FuelStopPresenter {
     case .e0Petrol: "E0 Petrol"
     case .diesel: "Diesel"
     case .biodiesel: "Bio-Diesel"
+    case .electricity: "Electricity"
     case nil: "Not Recorded"
     }
   }
@@ -72,7 +81,8 @@ struct FuelStopPresenter {
   }
 
   func quantity(_ litres: Double) -> String {
-    Measurement(value: litres / litresPerUnit, unit: volumeUnit)
+    if fuelKind == .electricity { return "\(number(litres)) \(quantityUnit)" }
+    return Measurement(value: litres / litresPerUnit, unit: volumeUnit)
       .formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(locale))
   }
 

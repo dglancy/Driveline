@@ -21,7 +21,7 @@ struct FuelPhotoFields {
   var inputVolume: PumpReading.Volume? { reading?.quantityUnit ?? reading?.priceUnit ?? (suggestedLitres == nil ? nil : .litres) }
   var needsReview: Bool { reading?.needsReview == true || suggestedLitres != nil }
 
-  mutating func apply(_ scan: PumpPhotoScan, historical: Bool, using presenter: FuelStopPresenter) {
+  mutating func clearReading(using presenter: FuelStopPresenter) {
     if let reading {
       let factor = inputVolume?.decimalLitres ?? presenter.decimalLitresPerUnit
       let previous = reading.decimalAmounts(litresPerUnit: factor)
@@ -29,6 +29,19 @@ struct FuelPhotoFields {
       if price == presenter.decimal(previous.price) { price = "" }
     }
     if let suggestedLitres, quantity == presenter.decimal(suggestedLitres) { quantity = "" }
+    suggestedLitres = nil
+    reading = nil
+    currencyCode = nil
+  }
+
+  mutating func apply(_ scan: PumpPhotoScan, historical: Bool, using presenter: FuelStopPresenter) {
+    clearReading(using: presenter)
+    if historical {
+      recordedAt = scan.metadata.recordedAt ?? .now
+      latitude = presenter.number(scan.metadata.latitude)
+      longitude = presenter.number(scan.metadata.longitude)
+    }
+    guard presenter.fuelKind != .electricity else { return }
     suggestedLitres = scan.suggestedLitres
     if let suggestedLitres, quantity.isEmpty, price.isEmpty {
       quantity = presenter.decimal(suggestedLitres)
@@ -42,11 +55,6 @@ struct FuelPhotoFields {
       let amounts = reading.decimalAmounts(litresPerUnit: factor)
       quantity = presenter.decimal(amounts.quantity)
       price = presenter.decimal(amounts.price)
-    }
-    if historical {
-      recordedAt = scan.metadata.recordedAt ?? .now
-      latitude = presenter.number(scan.metadata.latitude)
-      longitude = presenter.number(scan.metadata.longitude)
     }
   }
 

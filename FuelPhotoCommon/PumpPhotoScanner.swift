@@ -24,6 +24,7 @@ nonisolated enum PumpPhotoScanner {
   @concurrent
   static func scan(
     _ data: Data,
+    fuelKind: FuelKind? = nil,
     extract: Extractor? = nil
   ) async throws -> PumpPhotoScan {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
@@ -36,7 +37,9 @@ nonisolated enum PumpPhotoScanner {
     try Task.checkCancellation()
     let reading: PumpReading?
     var suggestedLitres: Decimal?
-    if let extract {
+    if fuelKind == .electricity {
+      reading = nil
+    } else if let extract {
       reading = await extract(image, metadata)
     } else {
       let analysis = analyze(image)

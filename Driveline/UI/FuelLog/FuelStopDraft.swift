@@ -11,7 +11,11 @@ struct FuelStopDraft {
 
   // MARK: - Properties
 
-  var fuelKind: FuelKind?
+  var fuelKind: FuelKind? {
+    didSet {
+      if fuelKind == .electricity { octane = nil }
+    }
+  }
   var octane: FuelOctane?
   var photoFields = FuelPhotoFields()
   var odometer = ""
@@ -28,9 +32,11 @@ struct FuelStopDraft {
   ) {
     guard let stop else {
       fuelKind = defaultFuelKind
-      octane = defaultOctane
+      octane = defaultFuelKind == .electricity ? nil : defaultOctane
       return
     }
+    var presenter = presenter
+    presenter.fuelKind = stop.fuelKind
     fuelKind = stop.fuelKind
     octane = stop.octane
     photoFields.quantity = stop.exactQuantityLitres.map { presenter.decimal($0 / presenter.decimalLitresPerUnit) }
@@ -60,19 +66,26 @@ struct FuelStopDraft {
       || temperature != original.temperature || weather != original.weather
   }
 
+  func hasUnitChange(from original: Self) -> Bool {
+    (fuelKind == .electricity) != (original.fuelKind == .electricity)
+  }
+
   func apply(to stop: FuelStop, original: Self, using presenter: FuelStopPresenter) {
     if let fuelKind, fuelKind != original.fuelKind || stop.fuelKind == nil {
       stop.fuelKind = fuelKind
     }
-    if let octane, octane != original.octane || stop.octane == nil {
+    if octane != original.octane || stop.octane == nil {
       stop.octane = octane
     }
-    if photoFields.quantity != original.photoFields.quantity, let amount = presenter.parsePrice(photoFields.quantity) {
+    var presenter = presenter
+    presenter.fuelKind = fuelKind
+    let changedUnit = hasUnitChange(from: original)
+    if changedUnit || photoFields.quantity != original.photoFields.quantity, let amount = presenter.parsePrice(photoFields.quantity) {
       let litres = amount * presenter.decimalLitresPerUnit
       stop.exactQuantityLitres = litres
       stop.quantityLitres = NSDecimalNumber(decimal: litres).doubleValue
     }
-    if photoFields.price != original.photoFields.price, let amount = presenter.parsePrice(photoFields.price) {
+    if changedUnit || photoFields.price != original.photoFields.price, let amount = presenter.parsePrice(photoFields.price) {
       stop.pricePerLitre = amount / presenter.decimalLitresPerUnit
     }
     if odometer != original.odometer {
