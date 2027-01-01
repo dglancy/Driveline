@@ -75,6 +75,24 @@ struct RouteSectionBuilderTests {
   // MARK: - Grouping
 
   @Test
+  func newestFirstRoutesKeepRecentDaysSeparateFromMonthlyHistory() throws {
+    let calendar = Calendar.current
+    let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 12)))
+    let routes = [0, 6, 7, 8, 14, 15, 16].map { offset in
+      let route = Drive(name: "Commute")
+      route.startedAt = calendar.date(byAdding: .day, value: -offset, to: now)!
+      return route
+    }
+    let sections = RouteSectionBuilder.sections(newestFirst: routes, searchText: "commute", now: now)
+    #expect(sections.map(\.rows.count) == [1, 1, 3, 2])
+    #expect(sections.flatMap(\.rows).map(\.id) == routes.map(\.id))
+    #expect(sections.map(\.title) == [
+      "Today", routes[1].startedAt.weekdayName(), routes[2].startedAt.monthAndYear(),
+      routes[5].startedAt.monthAndYear()
+    ])
+  }
+
+  @Test
   func drivesOnSameDayAreGroupedIntoOneSection() {
     let morning = makeDrive(name: "Morning", daysAgo: 0, hour: 8)
     let afternoon = makeDrive(name: "Afternoon", daysAgo: 0, hour: 14)
