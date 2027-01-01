@@ -27,7 +27,7 @@ final class RouteBinService {
     let deletion = await storage.value
     let removed = await deletion.moveToBin(ids)
     guard !removed.isEmpty else { return false }
-    await spotlight.deindexDrives(removed)
+    if !removed.driveIDs.isEmpty { await spotlight.deindexDrives(removed.driveIDs) }
     await scheduleCleanup()
     return true
   }
@@ -36,12 +36,15 @@ final class RouteBinService {
     let deletion = await storage.value
     let restored = await deletion.restore(ids)
     guard !restored.isEmpty else { return false }
-    let context = ModelContext(modelContainer)
-    let descriptor = FetchDescriptor<Route>(predicate: #Predicate {
-      restored.contains($0.id) && $0.deletedAt == nil
-    })
-    if let drives = try? context.fetch(descriptor), !drives.isEmpty {
-      await spotlight.indexItems(drives.map(SpotlightIndexingService.searchableItem(for:)))
+    if !restored.driveIDs.isEmpty {
+      let ids = restored.driveIDs
+      let context = ModelContext(modelContainer)
+      let descriptor = FetchDescriptor<Route>(predicate: #Predicate {
+        ids.contains($0.id) && $0.deletedAt == nil
+      })
+      if let drives = try? context.fetch(descriptor), !drives.isEmpty {
+        await spotlight.indexItems(drives.map(SpotlightIndexingService.searchableItem(for:)))
+      }
     }
     await scheduleCleanup()
     return true

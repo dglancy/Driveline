@@ -13,6 +13,7 @@ final class FuelStop {
 
   // MARK: - Properties
 
+  var deletedAt: Date?
   var recordedAt: Date = Date()
   var fuelKindRawValue: String?
   var octaneRawValue: String?

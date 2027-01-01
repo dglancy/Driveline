@@ -28,6 +28,7 @@ struct FuelStopPhotoPersistenceTests {
     #expect(stop.quantityLitres == 42)
     #expect(stop.pricePerLitre == 2)
     #expect(stop.countryName == nil)
+    #expect(stop.deletedAt == nil)
     #expect(stop.pumpPhoto == nil)
     #expect(stop.photoImportID == nil)
     #expect(stop.octane == nil)

@@ -25,18 +25,8 @@ final class HomeScreenUITests: BaseXCTestCase {
   @MainActor
   func testFuelLogHidesDoneDuringSelection() {
     navigateToHomeScreen()
-    app.buttons["LogFuelStop"].tap()
-    let quantity = app.textFields["Fuel Quantity"]
-    XCTAssertTrue(quantity.waitForExistence(timeout: 5))
-    quantity.tap()
-    quantity.typeText("40")
-    let price = app.textFields["Price per Unit"]
-    price.tap()
-    price.typeText("2")
-    app.navigationBars["Log Fuel Stop"].buttons["Save"].tap()
-
-    app.buttons["More options"].tap()
-    app.buttons["Fuel Log"].tap()
+    addFuelStop()
+    openFuelLog()
     let log = app.navigationBars["Fuel Log"]
     XCTAssertTrue(log.buttons["Done"].waitForExistence(timeout: 5))
     let select = log.buttons["Select Fuel Stops"]
@@ -50,6 +40,87 @@ final class HomeScreenUITests: BaseXCTestCase {
     log.buttons["Cancel"].tap()
     XCTAssertTrue(log.buttons["Done"].waitForExistence(timeout: 5))
     XCTAssertFalse(log.buttons["Select All"].exists)
+  }
+
+  @MainActor
+  func testFuelDeletionAndMixedBin() {
+    navigateToHomeScreen()
+    addFuelStop()
+    openFuelLog()
+
+    let row = app.buttons["Fuel log row"].firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    row.tap()
+    app.buttons["Delete Fuel Stop"].tap()
+    let emptyLog = app.staticTexts["No Fuel Stops"]
+    XCTAssertTrue(emptyLog.waitForExistence(timeout: 5))
+    app.navigationBars["Fuel Log"].buttons["Done"].tap()
+
+    let drive = app.buttons["Drive row 0"]
+    drive.swipeLeft(velocity: .slow)
+    app.buttons["Delete"].tap()
+    XCTAssertTrue(drive.waitForNonExistence(timeout: 5))
+
+    openBin()
+    app.buttons["Bin drive row 0"].tap()
+    app.buttons["Bin fuel stop row"].tap()
+    app.buttons["Restore"].tap()
+    let emptyBin = app.staticTexts["The Bin Is Empty"]
+    XCTAssertTrue(emptyBin.waitForExistence(timeout: 5))
+    app.navigationBars["Bin"].buttons["Done"].tap()
+    XCTAssertTrue(drive.waitForExistence(timeout: 5))
+
+    openFuelLog()
+    app.buttons["Select Fuel Stops"].tap()
+    app.buttons["Select All"].tap()
+    app.buttons["Delete"].tap()
+    XCTAssertTrue(emptyLog.waitForExistence(timeout: 5))
+    app.navigationBars["Fuel Log"].buttons["Done"].tap()
+
+    openBin()
+    app.buttons["Bin fuel stop row"].tap()
+    app.buttons["Restore"].tap()
+    XCTAssertTrue(emptyBin.waitForExistence(timeout: 5))
+    app.navigationBars["Bin"].buttons["Done"].tap()
+
+    openFuelLog()
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    row.swipeLeft(velocity: .slow)
+    app.buttons["Delete"].tap()
+    XCTAssertTrue(emptyLog.waitForExistence(timeout: 5))
+    app.navigationBars["Fuel Log"].buttons["Done"].tap()
+
+    drive.swipeLeft(velocity: .slow)
+    app.buttons["Delete"].tap()
+    XCTAssertTrue(drive.waitForNonExistence(timeout: 5))
+    openBin()
+    XCTAssertTrue(app.buttons["Bin drive row 0"].exists)
+    XCTAssertTrue(app.buttons["Bin fuel stop row"].exists)
+    app.buttons["Empty Bin"].tap()
+    app.alerts.buttons["Empty Bin"].tap()
+    XCTAssertTrue(emptyBin.waitForExistence(timeout: 5))
+  }
+
+  private func addFuelStop() {
+    app.buttons["LogFuelStop"].tap()
+    let quantity = app.textFields["Fuel Quantity"]
+    XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+    quantity.tap()
+    quantity.typeText("40")
+    let price = app.textFields["Price per Unit"]
+    price.tap()
+    price.typeText("2")
+    app.navigationBars["Log Fuel Stop"].buttons["Save"].tap()
+  }
+
+  private func openFuelLog() {
+    app.buttons["More options"].tap()
+    app.buttons["Fuel Log"].tap()
+  }
+
+  private func openBin() {
+    app.buttons["More options"].tap()
+    app.buttons["Bin"].tap()
   }
 
   @MainActor
