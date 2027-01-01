@@ -24,7 +24,6 @@ struct FuelLogView: View {
   @Environment(RouteBinService.self) private var binService
   @Query(filter: #Predicate<FuelStop> { $0.deletedAt == nil }, sort: \FuelStop.recordedAt, order: .reverse) private var stops: [FuelStop]
   @AppStorage(UserPreferences.homeCurrencyKey) private var homeCurrency = UserPreferences.defaultHomeCurrency
-  @State private var showingCurrencies = false
   @State private var showingEditor = false
   @State private var isSelecting = false
   @State private var isDeleting = false
@@ -76,23 +75,15 @@ struct FuelLogView: View {
           }
         }
       } else {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarTrailing) {
           Button("Select Fuel Stops", systemImage: "checkmark.circle") { isSelecting = true }
             .disabled(stops.isEmpty)
-          Button("Home Currency", systemImage: "gearshape") { showingCurrencies = true }
         }
         ToolbarItem(placement: .primaryAction) {
           Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
             .accessibilityIdentifier("AddFuelStopFromLog")
         }
         .visibilityPriority(.high)
-      }
-    }
-    .sheet(isPresented: $showingCurrencies) {
-      NavigationStack {
-        Form { FuelCurrencyPicker(title: "Home Currency", currency: $homeCurrency) }
-          .navigationTitle("Home Currency")
-          .toolbar { Button("Done") { showingCurrencies = false } }
       }
     }
     .sheet(isPresented: $showingEditor) {
