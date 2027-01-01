@@ -162,6 +162,82 @@
 			<key>DefaultValue</key>
 			<string>95</string>
 		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Home Currency</string>
+			<key>Key</key>
+			<string>fuelHomeCurrency</string>
+			<key>Titles</key>
+			<array>
+				<string>AUD – Australian Dollar</string>
+				<string>BRL – Brazilian Real</string>
+				<string>CAD – Canadian Dollar</string>
+				<string>CHF – Swiss Franc</string>
+				<string>CLP – Chilean Peso</string>
+				<string>CNY – Chinese Yuan</string>
+				<string>COP – Colombian Peso</string>
+				<string>CZK – Czech Koruna</string>
+				<string>DKK – Danish Krone</string>
+				<string>EUR – Euro</string>
+				<string>GBP – Great British Pound</string>
+				<string>HKD – Hong Kong Dollar</string>
+				<string>HUF – Hungarian Forint</string>
+				<string>IDR – Indonesian Rupiah</string>
+				<string>ILS – Israeli New Shekel</string>
+				<string>INR – Indian Rupee</string>
+				<string>JPY – Japanese Yen</string>
+				<string>KRW – South Korean Won</string>
+				<string>MXN – Mexican Peso</string>
+				<string>NOK – Norwegian Krone</string>
+				<string>NZD – New Zealand Dollar</string>
+				<string>PHP – Philippine Peso</string>
+				<string>PLN – Polish Zloty</string>
+				<string>SEK – Swedish Krona</string>
+				<string>SGD – Singapore Dollar</string>
+				<string>THB – Thai Baht</string>
+				<string>TRY – Turkish Lira</string>
+				<string>TWD – New Taiwan Dollar</string>
+				<string>USD – US Dollar</string>
+				<string>ZAR – South African Rand</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>AUD</string>
+				<string>BRL</string>
+				<string>CAD</string>
+				<string>CHF</string>
+				<string>CLP</string>
+				<string>CNY</string>
+				<string>COP</string>
+				<string>CZK</string>
+				<string>DKK</string>
+				<string>EUR</string>
+				<string>GBP</string>
+				<string>HKD</string>
+				<string>HUF</string>
+				<string>IDR</string>
+				<string>ILS</string>
+				<string>INR</string>
+				<string>JPY</string>
+				<string>KRW</string>
+				<string>MXN</string>
+				<string>NOK</string>
+				<string>NZD</string>
+				<string>PHP</string>
+				<string>PLN</string>
+				<string>SEK</string>
+				<string>SGD</string>
+				<string>THB</string>
+				<string>TRY</string>
+				<string>TWD</string>
+				<string>USD</string>
+				<string>ZAR</string>
+			</array>
+			<key>DefaultValue</key>
+			<string>EUR</string>
+		</dict>
 	</array>
 </dict>
 </plist>
