@@ -30,7 +30,7 @@ struct FuelLogCSV: Transferable {
         total.description,
         stop.fuelKindRawValue ?? "",
         stop.octaneRawValue ?? "",
-        stop.placeName ?? ""
+        stop.locationName ?? ""
       ]
       return columns.map(Self.escape).joined(separator: ",")
     }

@@ -52,6 +52,20 @@ final class GeocodingService: GeocodingServiceProtocol, Sendable {
     return Self.composePlaceName(from: components)
   }
 
+  func fuelStopLocation(at location: CLLocation) async -> (place: String?, country: String)? {
+    guard let request = MKReverseGeocodingRequest(location: location),
+          let item = try? await request.mapItems.first else { return nil }
+    let representations = item.addressRepresentations
+    let placemark = (item as LegacyMapItemPlacemark).deprecatedPlacemark
+    guard let country = representations?.regionName ?? placemark.country else { return nil }
+    let place = Self.composePlaceName(from: PlaceNameComponents(
+      subLocality: placemark.subLocality, locality: placemark.locality,
+      cityWithContext: nil, cityName: representations?.cityName,
+      shortAddress: item.address?.shortAddress, name: item.name
+    ))
+    return (place, country)
+  }
+
   func currencyCode(at location: CLLocation) async -> String? {
     guard let request = MKReverseGeocodingRequest(location: location),
           let item = try? await request.mapItems.first,

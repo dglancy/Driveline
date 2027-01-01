@@ -96,7 +96,10 @@ struct Driveline: App {
               let context = modelContainer.mainContext
               let imported = FuelPhotoImporter.drain(inbox, into: context)
               Task {
-                for id in imported { await FuelPhotoImporter.fillConversion(for: id, in: context) }
+                for id in imported {
+                  await fuelLogService.resolveStoredLocation(for: id)
+                  await FuelPhotoImporter.fillConversion(for: id, in: context)
+                }
               }
             }
             Task {

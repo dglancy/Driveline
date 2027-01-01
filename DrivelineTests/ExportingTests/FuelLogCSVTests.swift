@@ -21,14 +21,16 @@ struct FuelLogCSVTests {
     first.fuelKind = .e10Petrol
     first.octane = .ron95
     first.placeName = "Dublin, \"North\"\r\nQuay"
+    first.countryName = "Ireland"
     let second = FuelStop(recordedAt: date.addingTimeInterval(-60), driveID: nil, currencyCode: "EUR")
+    second.placeName = "Unresolved station"
     second.quantityLitres = 10
     second.pricePerLitre = Decimal(string: "1.25") ?? 0
 
     let csv = String(decoding: FuelLogCSV(stops: [first, second]).data, as: UTF8.self)
     #expect(csv == [
       "Date and Time,Odometer (km),Litres,Amount per Litre,Total,Fuel Type,Octane,Location",
-      "1970-01-01T00:00:00Z,12345.5,42.125,1.6,67.41,e10Petrol,95,\"Dublin, \"\"North\"\"\r\nQuay\"",
+      "1970-01-01T00:00:00Z,12345.5,42.125,1.6,67.41,e10Petrol,95,\"Dublin, \"\"North\"\"\r\nQuay, Ireland\"",
       "1969-12-31T23:59:00Z,,10,1.25,12.5,,,",
       ""
     ].joined(separator: "\r\n"))

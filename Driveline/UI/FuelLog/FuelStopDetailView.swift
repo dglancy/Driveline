@@ -86,7 +86,7 @@ struct FuelStopDetailView: View {
           FuelStopDetailRow(field: .odometer, value: Text(odometer))
         }
       } header: {
-        if let place = stop.placeName {
+        if let place = stop.locationName {
           Text(place)
             .font(.title.weight(.bold))
             .foregroundStyle(.primary)

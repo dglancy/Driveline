@@ -117,7 +117,10 @@ struct FuelStopEditor: View {
           FuelPhotoMetadataFields(
             fields: $draft.photoFields, showsCoordinates: stop != nil, dateSymbol: newStopSymbol(.dateAndTime)
           )
-          if stop != nil { TextField("Location", text: $draft.placeName) }
+          if stop != nil {
+            TextField("Location", text: $draft.placeName)
+            TextField("Country", text: $draft.countryName)
+          }
         }
       }
       if stop == nil {
@@ -263,6 +266,10 @@ struct FuelStopEditor: View {
     } else {
       if draft.hasMetadataChanges(from: original) { entry.metadataRequestID = nil }
       guard modelContext.saveChanges("edit fuel stop") else { return }
+    }
+    let id = entry.persistentModelID
+    if stop != nil || photoState.isHistorical {
+      Task { await fuelLogService.resolveStoredLocation(for: id) }
     }
     didSave = true
     dismiss()

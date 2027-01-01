@@ -20,6 +20,7 @@ struct FuelLogView: View {
 
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
+  @Environment(FuelLogService.self) private var fuelLogService
   @Query(sort: \FuelStop.recordedAt, order: .reverse) private var stops: [FuelStop]
   @AppStorage(UserPreferences.homeCurrencyKey) private var homeCurrency = UserPreferences.defaultHomeCurrency
   @State private var showingCurrencies = false
@@ -38,7 +39,7 @@ struct FuelLogView: View {
       let presenter = FuelStopPresenter(locale: locale, currencyCode: stop.currencyCode)
       let id = stop.persistentModelID
       let row = FuelLogRow(
-        placeName: stop.placeName,
+        placeName: stop.locationName,
         date: presenter.date(stop.recordedAt),
         quantity: presenter.quantity(stop.quantityLitres),
         totalCost: stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre)
@@ -71,6 +72,9 @@ struct FuelLogView: View {
       if stops.isEmpty { ContentUnavailableView("No Fuel Stops", systemImage: "fuelpump") }
     }
     .navigationTitle("Fuel Log")
+    .task(id: stops.map(\.persistentModelID)) {
+      await fuelLogService.resolveStoredLocations(for: stops.map(\.persistentModelID))
+    }
     .task(id: homeCurrency) {
       await FuelExchangeRates.shared.prefetch(home: homeCurrency, localCurrencies: Set(stops.map(\.currencyCode)))
     }

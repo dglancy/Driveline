@@ -160,6 +160,7 @@ struct FuelStopDraftTests {
     let original = FuelStopDraft(stop: stop, presenter: presenter)
     var draft = original
     draft.placeName = "New station"
+    draft.countryName = " Ireland "
     draft.temperature = presenter.number(12)
     draft.weather = ""
 
@@ -167,10 +168,31 @@ struct FuelStopDraftTests {
     draft.apply(to: stop, original: original, using: presenter)
 
     #expect(stop.placeName == "New station")
+    #expect(stop.countryName == "Ireland")
+    #expect(stop.locationName == "New station, Ireland")
     #expect(stop.temperatureCelsius == 12)
     #expect(stop.weatherCondition == nil)
     #expect(stop.latitude == 53.1)
     #expect(stop.longitude == -6.2)
+  }
+
+  @Test func movingCoordinatesClearsOldLocationAndCountry() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    stop.placeName = "Dublin, Ireland"
+    stop.countryName = "Ireland"
+    stop.latitude = 53.1
+    stop.longitude = -6.2
+    #expect(stop.locationName == "Dublin, Ireland")
+
+    let original = FuelStopDraft(stop: stop, presenter: presenter)
+    var draft = original
+    draft.photoFields.latitude = "51.5"
+    draft.apply(to: stop, original: original, using: presenter)
+
+    #expect(stop.placeName == nil)
+    #expect(stop.countryName == nil)
+    #expect(stop.locationName == nil)
   }
 
   @Test(arguments: ["en_IE", "en_US"])
