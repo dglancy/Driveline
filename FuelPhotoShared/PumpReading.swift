@@ -48,11 +48,7 @@ nonisolated struct PumpReading: Codable, Sendable {
     let quantityFactor = (quantityUnit ?? priceUnit)?.decimalLitres ?? 1
     let maximumUnverifiedLitres: Decimal = 100
     guard quantity > 0, unitPrice > 0 else { return nil }
-    let currencyScale: Decimal
-    switch currencyCode {
-    case "EUR", "GBP": currencyScale = 1
-    case "SEK", "NOK": currencyScale = 10
-    default:
+    guard let currencyScale else {
       guard quantity * quantityFactor <= maximumUnverifiedLitres, let total, matchesSaleTotal(total) else { return nil }
       return self
     }
@@ -93,6 +89,14 @@ nonisolated struct PumpReading: Codable, Sendable {
       if matches.count == 1 { return matches.first }
     }
     return nil
+  }
+
+  private var currencyScale: Decimal? {
+    switch currencyCode {
+    case "EUR", "GBP": 1
+    case "SEK", "NOK": 10
+    default: nil
+    }
   }
 
   private var calculatedTotal: Decimal {

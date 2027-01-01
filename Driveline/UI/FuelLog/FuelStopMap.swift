@@ -65,10 +65,10 @@ struct FuelStopMapRequest: Equatable {
       longitudinalMeters: 800
     )
     options.size = size
-    options.traitCollection = UITraitCollection(traitsFrom: [
-      UITraitCollection(displayScale: scale),
-      UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)
-    ])
+    options.traitCollection = UITraitCollection { traits in
+      traits.displayScale = scale
+      traits.userInterfaceStyle = isDark ? .dark : .light
+    }
     options.preferredConfiguration = MKStandardMapConfiguration(emphasisStyle: .muted)
     return options
   }

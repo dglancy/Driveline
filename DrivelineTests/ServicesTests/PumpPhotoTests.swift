@@ -16,6 +16,16 @@ import UniformTypeIdentifiers
 @MainActor
 struct PumpPhotoTests {
 
+  @Test
+  func unscaledCurrencyRequiresMatchingSaleTotal() {
+    let reading = PumpReading(
+      quantity: 40, unitPrice: 2, quantityUnit: .litres, priceUnit: .litres, currencyCode: "CHF"
+    )
+    #expect(reading.reconcilingSale(nil, totalHasDecimal: false) == nil)
+    #expect(reading.reconcilingSale(8, totalHasDecimal: true) == nil)
+    #expect(reading.reconcilingSale(80, totalHasDecimal: true)?.quantity == 40)
+  }
+
   @Test(arguments: [
     CGSize(width: 400, height: 300),
     CGSize(width: 300, height: 400)

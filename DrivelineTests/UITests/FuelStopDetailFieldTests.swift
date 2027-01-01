@@ -13,9 +13,11 @@ import UIKit
 
 struct FuelStopDetailFieldTests {
   @MainActor
-  @Test(arguments: [false, true])
-  func mapSnapshotMatchesStopAndDisplay(isDark: Bool) {
-    let request = FuelStopMapRequest(latitude: 53.35, longitude: -6.26, size: CGSize(width: 390, height: 230), scale: 3, isDark: isDark)
+  @Test(arguments: [false, true], [CGFloat(2), CGFloat(3)])
+  func mapSnapshotMatchesStopAndDisplay(isDark: Bool, scale: CGFloat) {
+    let request = FuelStopMapRequest(
+      latitude: 53.35, longitude: -6.26, size: CGSize(width: 390, height: 230), scale: scale, isDark: isDark
+    )
     let options = request.options
 
     #expect(abs(options.region.center.latitude - request.latitude) < 0.000001)
