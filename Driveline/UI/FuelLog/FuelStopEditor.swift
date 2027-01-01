@@ -110,7 +110,7 @@ struct FuelStopEditor: View {
         total: draft.photoFields.localTotal(using: presenter),
         rate: activeRate,
         homeCurrency: homeCurrency,
-        needsReview: draft.photoFields.reading?.needsReview == true
+        needsReview: draft.photoFields.needsReview
       )
       if stop != nil || photoState.isHistorical {
         Section {

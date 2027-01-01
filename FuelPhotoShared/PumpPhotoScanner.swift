@@ -15,13 +15,14 @@ nonisolated struct PumpPhotoScan: Sendable {
   let image: Data
   let reading: PumpReading?
   let metadata: PumpPhotoMetadata
+  var suggestedLitres: Decimal?
 }
 
 nonisolated enum PumpPhotoScanner {
   @concurrent
   static func scan(
     _ data: Data,
-    extract: @Sendable (CGImage, PumpPhotoMetadata) async -> PumpReading? = extractReading(from:metadata:)
+    extract: (@Sendable (CGImage, PumpPhotoMetadata) async -> PumpReading?)? = nil
   ) async throws -> PumpPhotoScan {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
       throw CocoaError(.fileReadCorruptFile)
@@ -31,7 +32,20 @@ nonisolated enum PumpPhotoScanner {
     guard let image = thumbnail(source, maxSize: 2400) else { throw CocoaError(.fileReadCorruptFile) }
 
     try Task.checkCancellation()
-    let reading = await extract(image, metadata)
+    let reading: PumpReading?
+    var suggestedLitres: Decimal?
+    if let extract {
+      reading = await extract(image, metadata)
+    } else {
+      let analysis = analyze(image)
+      if let verified = analysis.reading {
+        reading = verified
+      } else {
+        suggestedLitres = quantitySuggestion(from: analysis.observations)
+        reading = await modelReading(from: image, metadata: metadata, observations: analysis.observations)
+        if reading != nil { suggestedLitres = nil }
+      }
+    }
     try Task.checkCancellation()
 
     let output = NSMutableData()
@@ -40,20 +54,63 @@ nonisolated enum PumpPhotoScanner {
     }
     CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
     guard CGImageDestinationFinalize(destination) else { throw CocoaError(.fileWriteUnknown) }
-    return PumpPhotoScan(image: output as Data, reading: reading, metadata: metadata)
+    return PumpPhotoScan(image: output as Data, reading: reading, metadata: metadata, suggestedLitres: suggestedLitres)
   }
 
-  private static func extractReading(from image: CGImage, metadata: PumpPhotoMetadata) async -> PumpReading? {
-    let observations = recognizeText(in: image)
-    guard !Task.isCancelled else { return nil }
-    if let reading = displayReading(from: observations) { return reading }
-    if let reading = displayReading(from: observations, refineTotal: { rereadNumber(in: $0, from: image) }) {
-      return reading
-    }
+  static func quantitySuggestion(from observations: [TextObservation]) -> Decimal? {
+    guard let display = PumpDisplay(observations),
+          let text = display.volume.candidates.first,
+          text.range(of: #"^[0-9]{1,3}[.,][0-9]{2}$"#, options: .regularExpression) != nil else { return nil }
+    let values = display.volume.values(scale: 100)
+    guard values.count == 1, let value = values.first, value <= 100 else { return nil }
+    return value
+  }
 
-    let lines = observations.compactMap { $0.candidates.first }
-    return await PumpPhotoIntelligence.extract(from: image, metadata: metadata, recognizedLines: lines)
-      ?? heuristicReading(from: lines)
+  private static func modelReading(
+    from image: CGImage, metadata: PumpPhotoMetadata, observations: [TextObservation]
+  ) async -> PumpReading? {
+    guard !Task.isCancelled else { return nil }
+    let grouped = observations.sorted { $0.bounds.midY > $1.bounds.midY }.map {
+      "x=\(Int($0.bounds.midX * 100)), y=\(Int($0.bounds.midY * 100)): \($0.text)"
+    }
+    guard var result = await PumpPhotoIntelligence.extract(from: image, metadata: metadata, recognizedLines: grouped)
+    else { return nil }
+    if let display = PumpDisplay(observations) {
+      guard display.supports(result) else { return nil }
+    }
+    result.needsReview = true
+    return result
+  }
+
+  static func analyze(_ image: CGImage) -> (reading: PumpReading?, observations: [TextObservation]) {
+    var observations = recognizeText(in: image)
+    let original = observations.compactMap { $0.candidates.first }
+    guard !Task.isCancelled else { return (nil, []) }
+    if let sale = observations.first(where: { ["sale f", "sale €"].contains($0.text) }),
+       let crop = PumpDisplay.crop(sale.bounds.insetBy(dx: -sale.bounds.width * 0.6, dy: -sale.bounds.height * 0.6), from: image),
+       let label = recognizeText(in: crop).first(where: { $0.text.hasPrefix("sale") }) {
+      observations.append(TextObservation(candidates: label.candidates, bounds: sale.bounds))
+    }
+    if let reading = PumpDisplay(observations)?.reading(image: image) {
+      return (reading, observations)
+    }
+    if let receipt = heuristicReading(from: original), receipt.observedTotal != nil { return (receipt, observations) }
+    let regions = [CGRect(x: 0.2, y: 0.4, width: 0.6, height: 0.6), CGRect(x: 0, y: 2.0 / 3, width: 1, height: 1.0 / 3)]
+    for region in regions {
+      guard !Task.isCancelled, let crop = PumpDisplay.crop(region, from: image) else { break }
+      let extra = recognizeText(in: crop)
+      observations += extra.map { observation in
+        let box = observation.bounds
+        return TextObservation(candidates: observation.candidates, bounds: CGRect(
+          x: region.minX + box.minX * region.width, y: region.minY + box.minY * region.height,
+          width: box.width * region.width, height: box.height * region.height
+        ))
+      }
+      if let reading = PumpDisplay(observations)?.reading(image: image) {
+        return (reading, observations)
+      }
+    }
+    return (nil, observations)
   }
 
   struct TextObservation {
@@ -61,19 +118,9 @@ nonisolated enum PumpPhotoScanner {
     let bounds: CGRect
 
     var text: String { candidates.first?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "" }
-
-    var numbers: [Decimal] {
-      candidates.compactMap { candidate in
-        let value = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard value.range(of: #"\A[0-9]{1,9}(?:[.,][0-9]{1,6})?\z"#, options: .regularExpression) != nil,
-              let number = Decimal(string: value.replacingOccurrences(of: ",", with: "."), locale: Locale(identifier: "en_US_POSIX")),
-              number > 0 else { return nil }
-        return number
-      }
-    }
   }
 
-  private static func recognizeText(in image: CGImage) -> [TextObservation] {
+  static func recognizeText(in image: CGImage) -> [TextObservation] {
     let request = VNRecognizeTextRequest()
     request.recognitionLevel = .accurate
     let handler = VNImageRequestHandler(cgImage: image)
@@ -83,67 +130,10 @@ nonisolated enum PumpPhotoScanner {
     }
   }
 
-  private static func rereadNumber(in bounds: CGRect, from image: CGImage) -> [Decimal] {
-    guard !Task.isCancelled else { return [] }
-    let area = bounds.insetBy(dx: -bounds.width * 0.07, dy: -bounds.height * 0.15)
-    let width = CGFloat(image.width)
-    let height = CGFloat(image.height)
-    let pixels = CGRect(
-      x: area.minX * width, y: (1 - area.maxY) * height, width: area.width * width, height: area.height * height
-    ).integral
-    guard let crop = image.cropping(to: pixels) else { return [] }
-    let observations = recognizeText(in: crop)
-    guard observations.count == 1, let observation = observations.first else { return [] }
-    return observation.numbers
-  }
-
   static func displayReading(
     from observations: [TextObservation], refineTotal: (CGRect) -> [Decimal] = { _ in [] }
   ) -> PumpReading? {
-    guard observations.contains(where: { $0.text.contains("€") }),
-          let saleLabel = observations.first(where: { $0.text == "this sale" }),
-          let quantityLabel = observations.first(where: { ["litres", "liters"].contains($0.text) }),
-          let priceLabel = observations.first(where: { ["cent per litre", "cents per litre"].contains($0.text) })
-    else { return nil }
-
-    let numeric = observations.filter { !$0.numbers.isEmpty }
-    guard let sale = numberBeside(saleLabel.bounds, in: numeric),
-          let volume = numberBeside(quantityLabel.bounds, in: numeric) else { return nil }
-
-    let totals = Set(sale.numbers + refineTotal(sale.bounds))
-    let prices = numeric.filter {
-      $0.bounds.midY < priceLabel.bounds.minY
-        && priceLabel.bounds.minY - $0.bounds.maxY <= 0.12
-        && $0.bounds.maxX > priceLabel.bounds.minX && $0.bounds.minX < priceLabel.bounds.maxX
-    }.max { $0.bounds.midY < $1.bounds.midY }?.numbers ?? []
-
-    var match: PumpReading?
-    let centCandidates = Set(prices + prices.filter { $0 >= 1_000 }.map { $0 / 10 })
-    for quantity in Set(volume.numbers) {
-      for cents in centCandidates {
-        let reading = PumpReading(
-          quantity: quantity, unitPrice: cents / 100, quantityUnit: .litres, priceUnit: .litres,
-          currencyCode: "EUR", source: "vision", needsReview: true
-        )
-        let matchingTotals = totals.filter { reading.matchesSaleTotal($0) }
-        guard !matchingTotals.isEmpty else { continue }
-        guard matchingTotals.count == 1, let total = matchingTotals.first else { return nil }
-        guard let validated = reading.reconcilingSale(total, totalHasDecimal: true),
-              validated.quantity == quantity, validated.unitPrice == reading.unitPrice else { continue }
-        guard match == nil else { return nil }
-        var result = reading
-        result.observedTotal = total
-        match = result
-      }
-    }
-    return match
-  }
-
-  private static func numberBeside(_ label: CGRect, in observations: [TextObservation]) -> TextObservation? {
-    observations.filter {
-      $0.bounds.maxX <= label.minX
-        && abs($0.bounds.midY - label.midY) <= max(label.height, $0.bounds.height) / 2
-    }.max { $0.bounds.maxX < $1.bounds.maxX }
+    PumpDisplay(observations)?.reading(refineTotal: refineTotal)
   }
 
   static func heuristicReading(from recognizedLines: [String]) -> PumpReading? {

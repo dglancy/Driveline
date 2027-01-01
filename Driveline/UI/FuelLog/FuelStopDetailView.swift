@@ -104,10 +104,8 @@ struct FuelStopDetailView: View {
         FuelStopDetailRow(field: .octane, value: Text(FuelStopPresenter.octaneName(stop.octane)))
         FuelStopDetailRow(field: .fuelQuantity, value: Text(presenter.quantity(stop.quantityLitres)))
         FuelStopDetailRow(field: .pricePerUnit, value: Text(presenter.price(stop.pricePerLitre)))
-        FuelStopDetailRow(
-          field: .totalCost,
-          value: Text(stop.localTotal.map { presenter.money($0) } ?? presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre))
-        )
+        let total = presenter.totalCost(litres: stop.quantityLitres, perLitre: stop.pricePerLitre, observedTotal: stop.localTotal)
+        FuelStopDetailRow(field: .totalCost, value: Text(total))
         if let rate = stop.fuelRate, rate.base != rate.quote, let total = stop.convertedTotal {
           LabeledContent(presenter.homeTotalTitle(code: rate.quote), value: presenter.money(total, code: rate.quote))
           LabeledContent("Rate Date", value: presenter.rateDate(rate.date))

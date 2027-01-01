@@ -97,8 +97,8 @@ struct FuelStopPresenter {
     return style.format(date)
   }
 
-  func totalCost(litres: Double, perLitre: Decimal) -> String {
-    (Decimal(litres) * perLitre).formatted(.currency(code: currencyCode).locale(locale))
+  func totalCost(litres: Double, perLitre: Decimal, observedTotal: Decimal? = nil) -> String {
+    money(observedTotal ?? Decimal(litres) * perLitre)
   }
 
   func odometer(_ metres: Double?) -> String? {

@@ -57,38 +57,40 @@ nonisolated struct PumpReading: Codable, Sendable {
     let plausiblePricePerLitre = (currencyScale / 2)...(currencyScale * 365 / 100)
     let priceFactor = (priceUnit ?? quantityUnit)?.decimalLitres ?? 1
     let prices = [unitPrice, unitPrice / 10, unitPrice * 10, unitPrice / 100, unitPrice / 1_000]
-    guard let price = prices.first(where: {
-      plausiblePricePerLitre.contains($0 / priceFactor)
-    }) else { return nil }
-
-    let normalized = PumpReading(
-      quantity: quantity, unitPrice: price, quantityUnit: quantityUnit, priceUnit: priceUnit, currencyCode: currencyCode
-    )
+    let plausible = Set(prices.filter { plausiblePricePerLitre.contains($0 / priceFactor) })
     guard let total else {
-      guard quantity * quantityFactor <= maximumUnverifiedLitres,
-            normalized.calculatedTotal <= usualMaximumTotal else { return nil }
-      return normalized
+      guard plausible.count == 1, let price = plausible.first,
+            quantity * quantityFactor <= maximumUnverifiedLitres else { return nil }
+      let normalized = PumpReading(
+        quantity: quantity, unitPrice: price, quantityUnit: quantityUnit, priceUnit: priceUnit, currencyCode: currencyCode
+      )
+      return normalized.calculatedTotal <= usualMaximumTotal ? normalized : nil
     }
 
+    return reconcile(total: total, totalHasDecimal: totalHasDecimal, scale: currencyScale, prices: plausible)
+  }
+
+  private func reconcile(total: Decimal, totalHasDecimal: Bool, scale: Decimal, prices: Set<Decimal>) -> PumpReading? {
+    let quantityFactor = (quantityUnit ?? priceUnit)?.decimalLitres ?? 1
     var totals = [total]
-    if !totalHasDecimal, total >= 1_000 * currencyScale, total / 100 <= usualMaximumTotal {
-      totals.insert(total / 100, at: 0)
-    }
-
-    let quantities = [quantity, quantity / 10, quantity * 10, quantity / 100, quantity * 100, quantity / 1_000]
-    for candidateTotal in totals {
-      let matches = quantities.map {
-        PumpReading(
-          quantity: $0, unitPrice: price, quantityUnit: quantityUnit, priceUnit: priceUnit, currencyCode: currencyCode
+    if !totalHasDecimal, total >= 1_000 * scale { totals.append(total / 100) }
+    let quantities = Set([quantity, quantity / 10, quantity * 10, quantity / 100, quantity * 100, quantity / 1_000])
+    var match: PumpReading?
+    for price in prices {
+      for value in quantities {
+        var candidate = PumpReading(
+          quantity: value, unitPrice: price, quantityUnit: quantityUnit, priceUnit: priceUnit, currencyCode: currencyCode
         )
-      }.filter {
-        $0.matchesSaleTotal(candidateTotal)
-          && (($0.quantity == quantity && price == unitPrice && candidateTotal == total)
-            || ($0.quantity * quantityFactor <= maximumUnverifiedLitres && candidateTotal <= usualMaximumTotal))
+        for amount in totals where candidate.matchesSaleTotal(amount) {
+          let unchanged = value == quantity && price == unitPrice && amount == total
+          guard unchanged || value * quantityFactor <= 150 else { continue }
+          guard match == nil else { return nil }
+          candidate.observedTotal = amount
+          match = candidate
+        }
       }
-      if matches.count == 1 { return matches.first }
     }
-    return nil
+    return match
   }
 
   private var currencyScale: Decimal? {
