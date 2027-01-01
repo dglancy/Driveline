@@ -16,6 +16,16 @@ import UniformTypeIdentifiers
 @MainActor
 struct PumpPhotoTests {
 
+  @Test
+  func unscaledCurrencyRequiresMatchingSaleTotal() {
+    let reading = PumpReading(
+      quantity: 40, unitPrice: 2, quantityUnit: .litres, priceUnit: .litres, currencyCode: "CHF"
+    )
+    #expect(reading.reconcilingSale(nil, totalHasDecimal: false) == nil)
+    #expect(reading.reconcilingSale(8, totalHasDecimal: true) == nil)
+    #expect(reading.reconcilingSale(80, totalHasDecimal: true)?.quantity == 40)
+  }
+
   @Test(arguments: [
     CGSize(width: 400, height: 300),
     CGSize(width: 300, height: 400)
@@ -41,6 +51,25 @@ struct PumpPhotoTests {
     scrollView.setZoomScale(scrollView.minimumZoomScale * 2, animated: false)
     #expect(abs(photo.frame.width - 600) < 0.01)
     #expect(abs(photo.frame.height - 800) < 0.01)
+  }
+
+  @Test func boundsPreviewSizeAndPreservesAspectRatio() async throws {
+    let size = CGSize(width: 2400, height: 1600)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let data = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.8) { _ in
+      UIColor.black.setFill()
+      UIRectFill(CGRect(origin: .zero, size: size))
+    }
+
+    let result = await PumpPhotoScanner.preview(data)
+    let preview = try #require(result)
+    #expect(preview.width == 1200)
+    #expect(preview.height == 800)
+  }
+
+  @Test func rejectsInvalidPreviewData() async {
+    #expect(await PumpPhotoScanner.preview(Data([0, 1, 2])) == nil)
   }
 
   @Test func keepsOriginalPhotoForTheEditorPreview() async throws {
@@ -161,15 +190,12 @@ struct PumpPhotoTests {
     #expect(reading.unitPrice == Decimal(string: "2.059"))
   }
 
-  @Test func flagsEuroSaleWhenDecimalShiftsCannotReconcileIt() throws {
+  @Test func rejectsEuroSaleWhenDecimalShiftsCannotReconcileIt() {
     let extraction = PumpPhotoIntelligence.Extraction(
       quantity: "61.29", quantityUnit: "L", unitPrice: "205.9", priceUnit: "L",
       saleTotal: "95.00", priceCurrency: "EUR cents"
     )
-    let reading = try #require(extraction.reading)
-    #expect(reading.needsReview == true)
-    #expect(reading.observedTotal == 95)
-    #expect(reading.observedUnitPrice == "205.9")
+    #expect(extraction.reading == nil)
   }
 
   @Test func interpretsLabelledVisionObservationsForReview() throws {

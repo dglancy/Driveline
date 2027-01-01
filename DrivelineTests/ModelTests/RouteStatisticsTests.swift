@@ -61,6 +61,45 @@ final class RouteStatisticsTests: SwiftDataBaseTestCase {
     #expect(drive.displayAvgSpeedMetresPerSecond == drive.avgSpeedMetresPerSecond)
   }
 
+  @Test
+  func homeRecoversMissingDistancesWithoutChangingStoredRoutes() async throws {
+    let context = try #require(context)
+    let route = drive(with: [
+      position(offset: 60, latitude: 0.01),
+      position(offset: 0),
+      position(offset: 30, latitude: 0.02)
+    ], duration: 60)
+    let recorded = drive(with: [], duration: 60)
+    recorded.accumulatedDistanceMetres = 500
+    let stationary = drive(with: [], duration: 60)
+    let routes = [recorded, route, stationary]
+    for drive in routes { context.insert(drive) }
+    try #require(context.saveChanges())
+
+    let state = HomeDistanceState()
+    let ids = HomeDistanceState.missingIDs(in: routes)
+    #expect(ids == [route.persistentModelID, stationary.persistentModelID])
+    let pending = RouteStats.allTime(from: routes, distance: state.distance)
+    #expect(pending.driveCount == 3)
+    #expect(HomeStatsPresenter(stats: pending).distanceValue == "—")
+    #expect(state.distance(for: route) == nil)
+    await state.load(ids, in: context.container)
+
+    let expected = route.distanceMetres
+    #expect(expected > 0)
+    let recovered = try #require(state.distance(for: route))
+    #expect(abs(recovered - expected) < 0.001)
+    let row = RouteRow(route: route)
+    #expect(row.display(distanceMetres: recovered).formattedDistance == row.display.formattedDistance)
+    #expect(state.distance(for: stationary) == 0)
+    let stats = RouteStats.allTime(from: routes, distance: state.distance)
+    #expect(!stats.isDistancePending)
+    #expect(stats.totalDistanceMetres == recovered + 500)
+    #expect(try reload(route).accumulatedDistanceMetres == 0)
+    route.accumulatedDistanceMetres = 900
+    #expect(state.distance(for: route) == 900)
+  }
+
   // MARK: - Mean / Variance / Standard Deviation
 
   @Test

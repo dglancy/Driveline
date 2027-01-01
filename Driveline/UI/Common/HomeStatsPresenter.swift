@@ -25,7 +25,8 @@ struct HomeStatsPresenter {
   var driveCount: Int { stats.driveCount }
 
   var distanceValue: String {
-    Measurement(value: stats.totalDistanceMetres, unit: UnitLength.meters).localizedDistanceValueString()
+    guard !stats.isDistancePending else { return "—" }
+    return Measurement(value: stats.totalDistanceMetres, unit: UnitLength.meters).localizedDistanceValueString()
   }
 
   var distanceUnit: String {

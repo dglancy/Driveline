@@ -39,6 +39,15 @@ final class RecordingScreenUITests: BaseXCTestCase {
 
   @MainActor
   func testShowRecordScreen() throws {
+    let finishButton = app.buttons["FinishDriveButton"]
+    if finishButton.exists {
+      for _ in 0..<3 where !finishButton.isHittable {
+        app.scrollViews.firstMatch.swipeUp()
+      }
+      finishButton.tap()
+      XCTAssertTrue(app.navigationBars["Routes"].waitForExistence(timeout: 5))
+    }
+
     let beforeStart = Date.now
     navigatePastEmptyState()
     
@@ -64,10 +73,18 @@ final class RecordingScreenUITests: BaseXCTestCase {
     
     XCTAssertEqual(app.staticTexts["BatteryExplanation"].label, "Running in the background to save battery. Your full drive map appears here when the drive ends.")
     
-    let finishButton = app.buttons["FinishDriveButton"]
     for _ in 0..<3 where !finishButton.isHittable {
       app.scrollViews.firstMatch.swipeUp()
     }
+    let fuelStopButton = app.buttons["RecordingLogFuelStop"]
+    XCTAssertTrue(fuelStopButton.isHittable)
+    XCTAssertEqual(fuelStopButton.label, "Add Fuel Stop")
+    let gapAfterBatteryText = fuelStopButton.frame.minY - app.staticTexts["BatteryExplanation"].frame.maxY
+    XCTAssertGreaterThan(gapAfterBatteryText, 0)
+    XCTAssertLessThanOrEqual(gapAfterBatteryText, 40)
+    XCTAssertGreaterThanOrEqual(finishButton.frame.minY - fuelStopButton.frame.maxY, 20)
+    XCTAssertEqual(fuelStopButton.frame.midX, finishButton.frame.midX, accuracy: 1)
+
     XCTAssertEqual(finishButton.label, "Finish Drive")
     XCTAssertTrue(finishButton.isHittable)
     finishButton.tap()

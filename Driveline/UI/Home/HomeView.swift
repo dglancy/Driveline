@@ -39,6 +39,7 @@ struct HomeView: View {
   @State private var activityFilter: HomeActivityFilter = .all
   @State private var pendingWalk = false
   @State private var statsScope: StatsScope = .last30Days
+  @State private var distanceState = HomeDistanceState()
   @State private var isSelectMode: Bool = false
   @State private var selectedDriveIDs: Set<UUID> = []
   @State private var mergeSelection: MergeSelection?
@@ -54,26 +55,19 @@ struct HomeView: View {
   // MARK: - Computed Properties
 
   private var filteredRoutes: [Route] {
-    drives.filter { activityFilter.includes(isWalk: $0.isWalk) }
+    guard activityFilter != .all else { return drives }
+    return drives.filter { activityFilter.includes(isWalk: $0.isWalk) }
   }
-
-  private var sections: [RouteSection] {
-    RouteSectionBuilder.sections(from: filteredRoutes, searchText: searchText)
-  }
-
-  private var recentStats: RouteStats { RouteStats.recent(from: filteredRoutes) }
-  private var allTimeStats: RouteStats { RouteStats.allTime(from: filteredRoutes) }
-  private var activeStats: RouteStats { statsScope == .last30Days ? recentStats : allTimeStats }
-  private var activeStatsPresenter: HomeStatsPresenter { HomeStatsPresenter(stats: activeStats) }
 
   private var isSearchActive: Bool { !searchText.isEmpty }
   private var selectedDrives: [Route] {
-    sections.flatMap(\.rows).map(\.route).filter {
-      $0.status == .finished && selectedDriveIDs.contains($0.id)
-    }
+    let selected = drives.filter { selectedDriveIDs.contains($0.id) && $0.status == .finished }
+    return RouteSectionBuilder.filter(selected, by: searchText).filter { activityFilter.includes(isWalk: $0.isWalk) }
   }
-  private var hasMixedActivitySelection: Bool { Set(selectedDrives.map(\.isWalk)).count > 1 }
-  private var selectedDrive: Route? { drives.first { $0.id == selectedDriveID } }
+  private var selectedDrive: Route? {
+    guard let selectedDriveID else { return nil }
+    return drives.first { $0.id == selectedDriveID }
+  }
 
   // MARK: - Body
 
@@ -82,11 +76,17 @@ struct HomeView: View {
       columnVisibility: $columnVisibility,
       preferredCompactColumn: $preferredCompactColumn
     ) {
+      let routes = filteredRoutes
+      let missingIDs = HomeDistanceState.missingIDs(in: routes)
+      let sections = RouteSectionBuilder.sections(newestFirst: routes, searchText: searchText)
       VStack(spacing: 0) {
         HomeActivityPicker(selection: $activityFilter)
-        content
+        content(routes: routes, sections: sections)
       }
         .navigationTitle("Routes")
+        .task(id: missingIDs, priority: .utility) {
+          await distanceState.load(missingIDs, in: modelContext.container)
+        }
         .searchable(text: $searchText, prompt: "Search")
         .searchDictationBehavior(.inline(activation: .onSelect))
         .onChange(of: searchText) { selectedDriveIDs.removeAll() }
@@ -189,7 +189,7 @@ struct HomeView: View {
   }
 
   @ViewBuilder
-  private var content: some View {
+  private func content(routes: [Route], sections: [RouteSection]) -> some View {
     if sections.isEmpty {
       if isSearchActive {
         ContentUnavailableView.search
@@ -197,7 +197,7 @@ struct HomeView: View {
         emptyState
       }
     } else {
-      driveList
+      driveList(routes: routes, sections: sections)
     }
   }
 
@@ -227,18 +227,16 @@ struct HomeView: View {
     }
   }
 
-  private var driveList: some View {
+  private func driveList(routes: [Route], sections: [RouteSection]) -> some View {
     List(selection: $selectedDriveID) {
-      if !drives.isEmpty && !isSelectMode && !isSearchActive {
+      if !isSelectMode && !isSearchActive {
         Section {
-          HomeStatsPanelView(
-            routeCountTitle: HomePresenter.routeCountTitle(for: activityFilter),
-            driveCount: activeStatsPresenter.driveCount,
-            distanceValue: activeStatsPresenter.distanceValue,
-            distanceUnit: activeStatsPresenter.distanceUnit,
-            scopeLabel: HomePresenter.statsScopeLabel(statsScope),
+          HomeRouteStats(
+            routes: routes,
+            distanceState: distanceState,
+            activityFilter: activityFilter,
             isOnboardingPresented: isOnboardingPresented,
-            onTap: { statsScope = statsScope == .last30Days ? .allTime : .last30Days }
+            statsScope: $statsScope
           )
           .listRowInsets(EdgeInsets())
           .listRowBackground(Color.clear)
@@ -260,47 +258,56 @@ struct HomeView: View {
       }
 
       ForEach(sections) { section in
-        Section(section.title) {
-          ForEach(Array(section.rows.enumerated()), id: \.element.id) { index, row in
-            if isSelectMode {
-              Button {
-                toggleSelection(for: row.route.id)
-              } label: {
-                RouteRowView(
-                  route: row.route,
-                  display: row.display,
-                  style: .list(isSelected: selectedDriveIDs.contains(row.route.id)),
-                  categoryLabel: row.categoryLabel
-                )
-              }
-              .buttonStyle(.plain)
-              .disabled(row.route.status != .finished)
-              .accessibilityIdentifier("Drive row \(index)")
-            } else {
-              NavigationLink(value: row.route.id) {
-                RouteRowView(route: row.route, display: row.display, categoryLabel: row.categoryLabel)
-              }.accessibilityIdentifier("Drive row \(index)")
-            }
-          }
-          .onDelete(perform: isSelectMode ? nil : { indexSet in
-            deleteDrives(at: indexSet, in: section)
-          })
-        }
+        routeSection(section)
       }
 
     }
     .contentMargins(.top, 0, for: .scrollContent)
     .safeAreaInset(edge: .bottom, spacing: 0) {
       if isSelectMode {
-        let selectionCount = selectedDrives.count
+        let selection = selectedDrives
+        let selectionCount = selection.count
         SelectionToolbar(
           selectionCount: selectionCount,
           selectionCountText: HomePresenter.selectionCountText(selectionCount),
           onMerge: triggerMerge,
-          hasMixedActivityTypes: hasMixedActivitySelection,
+          hasMixedActivityTypes: Set(selection.map(\.isWalk)).count > 1,
           onDuplicate: duplicateSelectedDrives,
           onDelete: deleteSelectedDrives
         )
+      }
+    }
+  }
+
+  private func routeSection(_ section: RouteSection) -> some View {
+    Section(section.title) {
+      if isSelectMode {
+        ForEach(section.rows.enumerated(), id: \.element.id) { index, row in
+          Button {
+            toggleSelection(for: row.route.id)
+          } label: {
+            RouteRowView(
+              route: row.route,
+              display: row.display(distanceMetres: distanceState.distance(for: row.route)),
+              style: .list(isSelected: selectedDriveIDs.contains(row.route.id)),
+              categoryLabel: row.categoryLabel
+            )
+          }
+          .buttonStyle(.plain)
+          .disabled(row.route.status != .finished)
+          .accessibilityIdentifier("Drive row \(index)")
+        }
+      } else {
+        ForEach(section.rows.enumerated(), id: \.element.id) { index, row in
+          NavigationLink(value: row.route.id) {
+            RouteRowView(
+              route: row.route,
+              display: row.display(distanceMetres: distanceState.distance(for: row.route)),
+              categoryLabel: row.categoryLabel
+            )
+          }.accessibilityIdentifier("Drive row \(index)")
+        }
+        .onDelete { deleteDrives(at: $0, in: section) }
       }
     }
   }
@@ -357,7 +364,7 @@ struct HomeView: View {
 
   private func triggerMerge() {
     let selectedDrives = selectedDrives.sorted { $0.startedAt < $1.startedAt }
-    guard selectedDrives.count == 2, !hasMixedActivitySelection else { return }
+    guard selectedDrives.count == 2, selectedDrives[0].isWalk == selectedDrives[1].isWalk else { return }
     mergeSelection = MergeSelection(routes: selectedDrives)
   }
 
@@ -450,6 +457,32 @@ struct HomeView: View {
     } else if newValue == .all || newValue == .doubleColumn {
       isSidebarHidden = false
     }
+  }
+}
+
+// MARK: - HomeRouteStats
+
+private struct HomeRouteStats: View {
+  let routes: [Route]
+  let distanceState: HomeDistanceState
+  let activityFilter: HomeActivityFilter
+  let isOnboardingPresented: Bool
+  @Binding var statsScope: StatsScope
+
+  var body: some View {
+    let stats = statsScope == .last30Days
+      ? RouteStats.recent(from: routes, distance: distanceState.distance)
+      : RouteStats.allTime(from: routes, distance: distanceState.distance)
+    let activeStatsPresenter = HomeStatsPresenter(stats: stats)
+    HomeStatsPanelView(
+      routeCountTitle: HomePresenter.routeCountTitle(for: activityFilter),
+      driveCount: activeStatsPresenter.driveCount,
+      distanceValue: activeStatsPresenter.distanceValue,
+      distanceUnit: activeStatsPresenter.distanceUnit,
+      scopeLabel: HomePresenter.statsScopeLabel(statsScope),
+      isOnboardingPresented: isOnboardingPresented,
+      onTap: { statsScope = statsScope == .last30Days ? .allTime : .last30Days }
+    )
   }
 }
 

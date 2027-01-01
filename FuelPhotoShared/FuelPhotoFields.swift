@@ -111,14 +111,26 @@ struct FuelPhotoMetadataFields: View {
 }
 
 struct FuelPumpPhoto: View {
+  @State private var preview: (data: Data, image: UIImage?)?
   let data: Data
 
   var body: some View {
-    if let image = UIImage(data: data) {
-      Image(uiImage: image)
-        .resizable()
-        .scaledToFit()
-        .accessibilityLabel("Pump Photo")
+    ZStack {
+      if preview?.data != data {
+        ProgressView()
+          .frame(maxWidth: .infinity, minHeight: 88)
+      } else if let image = preview?.image {
+        Image(uiImage: image)
+          .resizable()
+          .scaledToFit()
+          .accessibilityLabel("Pump Photo")
+      }
+    }
+    .task(id: data) {
+      guard preview?.data != data else { return }
+      let pixels = await PumpPhotoScanner.preview(data)
+      guard !Task.isCancelled else { return }
+      preview = (data, pixels.map { UIImage(cgImage: $0) })
     }
   }
 }

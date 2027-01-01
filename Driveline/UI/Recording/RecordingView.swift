@@ -44,8 +44,13 @@ struct RecordingView: View {
       }
       Spacer()
       batteryNote
+      if driveService.drive?.isWalk == false {
+        addFuelStopButton
+      }
       Spacer()
-      controlButtons
+      finishButton
+        .offset(y: driveService.drive?.isWalk == false ? 20 : 0)
+        .padding(.bottom, 42)
     }
   }
 
@@ -54,12 +59,6 @@ struct RecordingView: View {
       Spacer()
       recordingBadge
       Spacer()
-      if driveService.drive?.isWalk == false {
-        Button("Log Fuel Stop", systemImage: "fuelpump") { showingFuelStop = true }
-          .labelStyle(.iconOnly)
-          .buttonStyle(.bordered)
-          .accessibilityIdentifier("RecordingLogFuelStop")
-      }
     }
     .padding(.horizontal, 14)
     .padding(.top, 16)
@@ -161,7 +160,14 @@ struct RecordingView: View {
     .padding(.bottom, 18)
   }
 
-  private var controlButtons: some View {
+  private var addFuelStopButton: some View {
+    Button("Add Fuel Stop", systemImage: "plus") { showingFuelStop = true }
+      .labelStyle(.titleAndIcon)
+      .buttonStyle(.bordered)
+      .accessibilityIdentifier("RecordingLogFuelStop")
+  }
+
+  private var finishButton: some View {
     let isWalk = driveService.drive?.isWalk == true
     return RecordingControlButton(
       iconName: Icons.Recording.stop,
@@ -180,7 +186,6 @@ struct RecordingView: View {
         }
       }
     )
-    .padding(.bottom, 42)
   }
 
 }
