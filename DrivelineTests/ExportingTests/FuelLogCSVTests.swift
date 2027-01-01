@@ -9,13 +9,19 @@ import Foundation
 import Testing
 @testable import Driveline
 
+@MainActor
 struct FuelLogCSVTests {
 
   @Test func fileNameUsesTheLocalExportDateWithoutTime() throws {
     let exportedAt = try Date.ISO8601FormatStyle().parse("2026-12-29T02:04:05Z")
     let timeZone = try #require(TimeZone(identifier: "America/New_York"))
 
-    #expect(FuelLogCSV.fileName(exportedAt: exportedAt, timeZone: timeZone) == "Fuel Log - Mon, 28 Dec 2026.csv")
+    let csv = FuelLogCSV(stops: [])
+    let file = try csv.writeFile(exportedAt: exportedAt, timeZone: timeZone)
+    defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+
+    #expect(file.lastPathComponent == "Fuel Log - Mon, 28 Dec 2026.csv")
+    #expect(try Data(contentsOf: file) == csv.data)
   }
 
   @Test func exportsOneRecordPerSuppliedStopWithEscapedLocationAndLegacyTotal() {

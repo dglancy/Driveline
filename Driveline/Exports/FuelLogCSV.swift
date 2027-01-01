@@ -5,11 +5,9 @@
 //  Created by Damien Glancy on 01/01/2027.
 //
 
-import CoreTransferable
 import Foundation
-import UniformTypeIdentifiers
 
-struct FuelLogCSV: Transferable {
+struct FuelLogCSV {
 
   // MARK: - Properties
 
@@ -45,21 +43,19 @@ struct FuelLogCSV: Transferable {
     data = Data(([header] + records).joined(separator: "\r\n").appending("\r\n").utf8)
   }
 
-  // MARK: - Transferable
+  // MARK: - Export
 
-  static var transferRepresentation: some TransferRepresentation {
-    FileRepresentation(exportedContentType: .commaSeparatedText) { csv in
-      let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
-      let url = directory.appending(path: Self.fileName(exportedAt: .now))
-      try csv.data.write(to: url, options: [.atomic, .completeFileProtection])
-      return SentTransferredFile(url)
-    }
+  func writeFile(exportedAt: Date = .now, timeZone: TimeZone = .current) throws -> URL {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    let url = directory.appending(path: Self.fileName(exportedAt: exportedAt, timeZone: timeZone))
+    try data.write(to: url, options: [.atomic, .completeFileProtection])
+    return url
   }
 
   // MARK: - File Naming
 
-  nonisolated static func fileName(exportedAt date: Date, timeZone: TimeZone = .current) -> String {
+  private static func fileName(exportedAt date: Date, timeZone: TimeZone) -> String {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.timeZone = timeZone
