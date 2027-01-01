@@ -40,7 +40,10 @@ struct FuelLogView: View {
     }
     .navigationTitle("Fuel Log")
     .task(id: stops.map(\.persistentModelID)) {
-      await fuelLogService.resolveStoredLocations(for: stops.map(\.persistentModelID))
+      let unresolvedIDs = stops.filter {
+        $0.countryName == nil && $0.metadataRequestID == nil && $0.latitude != nil && $0.longitude != nil
+      }.map(\.persistentModelID)
+      await fuelLogService.resolveStoredLocations(for: unresolvedIDs)
     }
     .task(id: homeCurrency) {
       await FuelExchangeRates.shared.prefetch(home: homeCurrency, localCurrencies: Set(stops.map(\.currencyCode)))

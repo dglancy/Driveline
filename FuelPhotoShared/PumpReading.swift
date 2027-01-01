@@ -45,11 +45,16 @@ nonisolated struct PumpReading: Codable, Sendable {
   }
 
   func reconcilingSale(_ total: Decimal?, totalHasDecimal: Bool) -> PumpReading? {
+    let quantityFactor = (quantityUnit ?? priceUnit)?.decimalLitres ?? 1
+    let maximumUnverifiedLitres: Decimal = 100
+    guard quantity > 0, unitPrice > 0 else { return nil }
     let currencyScale: Decimal
     switch currencyCode {
     case "EUR", "GBP": currencyScale = 1
     case "SEK", "NOK": currencyScale = 10
-    default: return total.map { matchesSaleTotal($0) } == false ? nil : self
+    default:
+      guard quantity * quantityFactor <= maximumUnverifiedLitres, let total, matchesSaleTotal(total) else { return nil }
+      return self
     }
 
     let usualMaximumTotal = 165 * currencyScale
@@ -64,7 +69,9 @@ nonisolated struct PumpReading: Codable, Sendable {
       quantity: quantity, unitPrice: price, quantityUnit: quantityUnit, priceUnit: priceUnit, currencyCode: currencyCode
     )
     guard let total else {
-      return (price == unitPrice || normalized.calculatedTotal <= usualMaximumTotal) ? normalized : nil
+      guard quantity * quantityFactor <= maximumUnverifiedLitres,
+            normalized.calculatedTotal <= usualMaximumTotal else { return nil }
+      return normalized
     }
 
     var totals = [total]
@@ -78,7 +85,11 @@ nonisolated struct PumpReading: Codable, Sendable {
         PumpReading(
           quantity: $0, unitPrice: price, quantityUnit: quantityUnit, priceUnit: priceUnit, currencyCode: currencyCode
         )
-      }.filter { $0.matchesSaleTotal(candidateTotal) }
+      }.filter {
+        $0.matchesSaleTotal(candidateTotal)
+          && (($0.quantity == quantity && price == unitPrice && candidateTotal == total)
+            || ($0.quantity * quantityFactor <= maximumUnverifiedLitres && candidateTotal <= usualMaximumTotal))
+      }
       if matches.count == 1 { return matches.first }
     }
     return nil

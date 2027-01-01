@@ -20,6 +20,7 @@ struct FuelStopDetailView: View {
   @Environment(\.modelContext) private var modelContext
   @Environment(\.locale) private var locale
   @State private var showingPhoto = false
+  @State private var photo: (data: Data, preview: UIImage)?
   @State private var showingEditor = false
   @State private var isDeleting = false
   @State private var weatherAttribution: WeatherAttribution?
@@ -49,6 +50,12 @@ struct FuelStopDetailView: View {
       weatherAttribution = try? await WeatherService.shared.attribution
     }
     .task { await FuelPhotoImporter.fillConversion(for: stop.persistentModelID, in: modelContext) }
+    .task(id: stop.persistentModelID) {
+      photo = nil
+      let loaded = await FuelStopPhotoLoader.load(id: stop.persistentModelID, container: modelContext.container)
+      guard !Task.isCancelled, let loaded else { return }
+      photo = (loaded.data, UIImage(cgImage: loaded.preview))
+    }
     .navigationTitle("Fuel Stop")
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
@@ -66,8 +73,8 @@ struct FuelStopDetailView: View {
       NavigationStack { FuelStopEditor(stop: stop, locale: locale) }
     }
     .sheet(isPresented: $showingPhoto) {
-      if let photo = stop.pumpPhoto {
-        FuelPumpPhotoViewer(data: photo)
+      if let photo {
+        FuelPumpPhotoViewer(data: photo.data)
       }
     }
   }
@@ -114,9 +121,14 @@ struct FuelStopDetailView: View {
             .accessibilityAddTraits(.isHeader)
         }
       }
-      if let photo = stop.pumpPhoto {
+      if let photo {
         Section {
-          Button { showingPhoto = true } label: { FuelPumpPhoto(data: photo) }
+          Button { showingPhoto = true } label: {
+            Image(uiImage: photo.preview)
+              .resizable()
+              .scaledToFit()
+              .accessibilityLabel("Pump Photo")
+          }
         } header: {
           Text("Pump Photo")
         }

@@ -8,6 +8,7 @@
 import Foundation
 import SwiftData
 import Testing
+import UIKit
 @testable import Driveline
 
 @MainActor
@@ -35,6 +36,32 @@ struct FuelStopPhotoPersistenceTests {
     #expect(stop.exactQuantityLitres == nil)
     #expect(stop.fuelRate == nil)
     #expect(stop.convertedTotal == nil)
+  }
+
+  @Test func loadsPersistedPhotoAndPreviewByStopID() async throws {
+    let schema = Schema([FuelStop.self])
+    let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+    let container = try ModelContainer(for: schema, configurations: [configuration])
+    let withPhoto = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let withoutPhoto = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let size = CGSize(width: 48, height: 32)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      UIColor.black.setFill()
+      UIRectFill(CGRect(origin: .zero, size: size))
+    }
+    let data = try #require(image.pngData())
+    withPhoto.pumpPhoto = data
+    container.mainContext.insert(withPhoto)
+    container.mainContext.insert(withoutPhoto)
+    try #require(container.mainContext.saveChanges("save photo loader fixtures"))
+
+    let loaded = await FuelStopPhotoLoader.load(id: withPhoto.persistentModelID, container: container)
+    #expect(loaded?.data == data)
+    #expect(loaded?.preview.width == 48)
+    #expect(loaded?.preview.height == 32)
+    #expect(await FuelStopPhotoLoader.load(id: withoutPhoto.persistentModelID, container: container) == nil)
   }
 
   @Test func persistsFuelConversionAlongsideExactLocalAmounts() throws {
