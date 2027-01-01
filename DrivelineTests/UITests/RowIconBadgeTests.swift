@@ -13,7 +13,7 @@ import Testing
 struct RowIconBadgeTests {
   @Test(arguments: FuelKind.allCases)
   func fuelStopUsesFuelTypeSymbol(kind: FuelKind) {
-    let expected = kind == .electricity ? "ev.charging.plug" : "fuelpump.fill"
+    let expected = kind == .electricity ? "ev.charging.plug.fill" : "fuelpump.fill"
     #expect(RowIconBadge.fuelStop(for: kind).systemName == expected)
   }
 
