@@ -121,17 +121,3 @@ struct FuelStopPresenter {
     try? Decimal.ParseStrategy(format: Decimal.FormatStyle(locale: locale), lenient: false).parse(text)
   }
 }
-
-struct FuelCurrencyDisplay {
-  let code: String
-  let name: String
-
-  static func options(locale: Locale, search: String) -> [Self] {
-    Locale.Currency.isoCurrencies.map { currency in
-      let code = currency.identifier
-      return Self(code: code, name: locale.localizedString(forCurrencyCode: code) ?? code)
-    }
-    .filter { search.isEmpty || $0.code.localizedCaseInsensitiveContains(search) || $0.name.localizedStandardContains(search) }
-    .sorted { $0.code < $1.code }
-  }
-}
