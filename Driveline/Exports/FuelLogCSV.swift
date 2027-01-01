@@ -17,17 +17,25 @@ struct FuelLogCSV: Transferable {
 
   // MARK: - Lifecycle
 
-  init(stops: [FuelStop]) {
-    let header = "Date and Time,Odometer (km),Litres,Amount per Litre,Total,Fuel Type,Octane,Location"
+  init(stops: [FuelStop], timeZone: TimeZone = .current) {
+    let header = "Date,Odometer (km),Litres,Amount per Litre,Total,Fuel Type,Octane,Location"
+    let locale = Locale(identifier: "en_US_POSIX")
+    let dateFormatter = DateFormatter()
+    dateFormatter.locale = locale
+    dateFormatter.timeZone = timeZone
+    dateFormatter.dateFormat = "dd/MM/yyyy"
+    let number = Decimal.FormatStyle(locale: locale).grouping(.never)
+    let twoDecimals = number.precision(.fractionLength(2))
+    let unitPrice = number.precision(.fractionLength(2...3))
     let records = stops.map { stop in
       let litres = stop.exactQuantityLitres ?? Decimal(stop.quantityLitres)
       let total = stop.localTotal ?? litres * stop.pricePerLitre
       let columns = [
-        stop.recordedAt.ISO8601Format(),
+        dateFormatter.string(from: stop.recordedAt),
         stop.odometerMetres.map { String($0 / 1_000) } ?? "",
-        litres.description,
-        stop.pricePerLitre.description,
-        total.description,
+        litres.formatted(twoDecimals),
+        stop.pricePerLitre.formatted(unitPrice),
+        total.formatted(twoDecimals),
         stop.fuelKindRawValue ?? "",
         stop.octaneRawValue ?? "",
         stop.locationName ?? ""

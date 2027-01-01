@@ -22,7 +22,7 @@ struct FuelLogCSVTests {
     let date = Date(timeIntervalSince1970: 0)
     let first = FuelStop(recordedAt: date, driveID: nil, currencyCode: "EUR")
     first.odometerMetres = 12_345_500
-    first.exactQuantityLitres = Decimal(string: "42.125")
+    first.exactQuantityLitres = Decimal(string: "42.126")
     first.pricePerLitre = Decimal(string: "1.6") ?? 0
     first.localTotal = Decimal(string: "67.41")
     first.fuelKind = .e10Petrol
@@ -32,13 +32,13 @@ struct FuelLogCSVTests {
     let second = FuelStop(recordedAt: date.addingTimeInterval(-60), driveID: nil, currencyCode: "EUR")
     second.placeName = "Unresolved station"
     second.quantityLitres = 10
-    second.pricePerLitre = Decimal(string: "1.25") ?? 0
+    second.pricePerLitre = Decimal(string: "1.235") ?? 0
 
-    let csv = String(decoding: FuelLogCSV(stops: [first, second]).data, as: UTF8.self)
+    let csv = String(decoding: FuelLogCSV(stops: [first, second], timeZone: .gmt).data, as: UTF8.self)
     #expect(csv == [
-      "Date and Time,Odometer (km),Litres,Amount per Litre,Total,Fuel Type,Octane,Location",
-      "1970-01-01T00:00:00Z,12345.5,42.125,1.6,67.41,e10Petrol,95,\"Dublin, \"\"North\"\"\r\nQuay, Ireland\"",
-      "1969-12-31T23:59:00Z,,10,1.25,12.5,,,",
+      "Date,Odometer (km),Litres,Amount per Litre,Total,Fuel Type,Octane,Location",
+      "01/01/1970,12345.5,42.13,1.60,67.41,e10Petrol,95,\"Dublin, \"\"North\"\"\r\nQuay, Ireland\"",
+      "31/12/1969,,10.00,1.235,12.35,,,",
       ""
     ].joined(separator: "\r\n"))
   }
