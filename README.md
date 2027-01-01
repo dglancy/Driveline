@@ -1,4 +1,4 @@
-![Hero image](https://github.com/dglancy/Driveline/blob/main/hero.png)
+![Driveline](hero.png)
 
 # Driveline
 
@@ -22,7 +22,7 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 - **GPX export** with timestamped track points for mapping tools such as Strava and Komoot or for geotagging photos with ExifTool. Driveline includes the route category in the track’s `<drv:category>` extension.
 - **PNG export** that renders a clean map snapshot with the route drawn on it, suitable for sharing.
 - **MP4 video export** animates the journey across an Apple Maps snapshot at 24 fps. Its distance-based cinematic timeline trims stationary time at the beginning and end, compresses stops, and scales longer journeys without imposing a fixed duration cap.
-- **Fuel log** for tracking fill-ups, including fuel quantity, price, and odometer readings. Log in the local currency and view the cost in your home currency when an exchange rate is available.
+- **Fuel log** for tracking fill-ups and electric charging stops, including quantity, unit price, and odometer readings. Log in the local currency, view costs in your home currency when an exchange rate is available, and export selected stops as CSV.
 
 ### Secondary features
 
@@ -34,7 +34,7 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 - **Merge routes** to join two drives or two walks end-to-end. Both recordings must be the same activity type.
 - **Automatic same-day merging** can combine finished drives and finished walks into separate routes. When recent-drive continuation is enabled, merging waits through the grace period.
 - **Duplicate drives** from a finished drive’s detail screen with **Duplicate Drive**, or choose **More → Select Drives**, select one or more drives, and choose **Actions → Duplicate**.
-- **Move drives to the Bin** from the route list or detail screen. To recover them, open **More → Bin**. Select one or more drives and tap **Restore** at the bottom to return them to your list. **Empty Bin** permanently removes all drives in the Bin after confirmation.
+- **Shared Bin** holds deleted routes and fuel stops. Open **More → Bin**, select the items you want back, and tap **Restore**. **Empty Bin** permanently removes everything in the Bin after confirmation.
 - **Weather at departure and arrival** fetched via WeatherKit and shown on the drive detail screen, including condition, temperature, and a weather symbol. Apple Weather attribution is displayed as required.
 - **Spotlight search** indexes finished drives outside the Bin so you can find them by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
 - **Shortcuts export action** returns the latest finished recording outside the Bin as a GPX file for saving, sharing, or passing into another automation.
@@ -51,9 +51,13 @@ The detail screen shows `--` for average speed and omits Top Speed.
 
 ## Logging a fuel stop
 
-1. On Home, open **More → Fuel Log** and tap **Log Fuel Stop**. For a pump photo already in Photos, you can also open the share sheet and choose **Driveline**.
-2. Enter the fill-up details or review the values read from the pump photo. Check the fuel quantity, unit price, total, and currency before saving.
+1. Tap **Fuel Log** (the fuel pump icon) in the Home toolbar, then tap **Log Fuel Stop** (+). During a drive, tap **Add Fuel Stop** on the recording screen. To log from an existing pump photo, share it from Photos and choose **Driveline**.
+2. Enter the details or review the values read from the pump photo. For an EV charging stop, choose **Electricity** and enter the energy in kWh and the price per kWh. Check the quantity, unit price, total, and currency before saving.
 3. Tap **Save**. If you saved from the share sheet, open Driveline to import the stop into the fuel log.
+
+Set **Home Currency** in the iOS Settings app under **Apps → Driveline**.
+
+To export entries, tap **Select Fuel Stops** in the Fuel Log, select the entries you want or tap **Select All**, then tap **Share**. When the selection includes a charging stop, the CSV includes a **Unit** column to distinguish `kWh` from `L`.
 
 To check whether your vehicle supplies odometer readings, open **More → OBD-II Adaptor**, connect your adapter, and tap **Read Odometer**.
 
@@ -110,8 +114,10 @@ Driveline/
 │       └── Tips/                    TipKit tip definitions
 ├── DriveCategoryClassifier.mlproj/ Create ML project for training the drive category classifier
 ├── DriveWidgetExtension/           Lock Screen / Dynamic Island Live Activity widget
+├── DriveWidgetExtensionTests/      Live Activity widget unit tests
 ├── FuelPhotoShareExtension/        Share sheet for logging fuel from a pump photo
 ├── FuelPhotoCommon/                Photo scanning and entry fields shared by the app and extension
+├── FuelPhotoTrainingImages/        Pump photo regression fixtures
 ├── DrivelineTests/                 Unit tests (Swift Testing), mirroring the app's folder structure
 ├── DrivelineUITests/               XCTest UI tests
 ├── MLTrainingData/                 CSV datasets used to train the drive category classifier
@@ -167,7 +173,7 @@ Long-running background work (place name and weather backfill, drive category pr
 
 **Testing**
 - Swift Testing framework (`import Testing`) for unit tests
-- XCTest for UI tests, with an in-memory SwiftData store to keep tests isolated
+- XCTest for UI tests, with an in-memory SwiftData store and seeded routes for route-management scenarios
 - The `Driveline` scheme runs the `iOS` test plan on the iPhone 18 Pro simulator. The `MLTrainingDataPrepTool` scheme runs the `MacOS` test plan on macOS.
 
 ## Machine Learning
@@ -246,7 +252,7 @@ The **Automatically Merge Same-Day Drives** setting also applies to walks. Drive
 
 ## Bin retention
 
-In the iOS Settings app, open **Apps → Driveline → Remove items from the Bin after**. Choose **1 day**, **7 days**, **30 days** (the default), or **Never**. Each drive’s retention period starts when you delete it. iOS determines when background cleanup runs, and Driveline also checks for expired drives when you open the app.
+In the iOS Settings app, open **Apps → Driveline → Remove items from the Bin after**. Choose **1 day**, **7 days**, **30 days** (the default), or **Never**. Each route or fuel stop’s retention period starts when you delete it. iOS determines when background cleanup runs, and Driveline also checks for expired items when you open the app.
 
 The retention setting applies to each device. Bin membership and permanent deletions sync through iCloud.
 
