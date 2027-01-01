@@ -46,7 +46,7 @@ struct RouteRowView: View {
           .animation(.easeInOut(duration: 0.15), value: isSelected)
           .accessibilityHidden(true)
       }
-      driveBadge
+      RowIconBadge(systemName: display.iconName)
       RouteRowText(
         name: route.displayName,
         dateTimeLabel: display.dateTimeLabel,
@@ -80,18 +80,6 @@ struct RouteRowView: View {
     .cardBackground()
     .accessibilityElement(children: .combine)
     .accessibilityLabel("\(index). \(ListFormatter.localizedString(byJoining: [route.displayName, display.formattedDistance, display.dateTimeLabel]))")
-  }
-
-  private var driveBadge: some View {
-    ZStack {
-      RoundedRectangle(cornerRadius: 11)
-        .fill(.tint.opacity(0.14))
-        .frame(width: 38, height: 38)
-      Image(systemName: display.iconName)
-        .font(.title3)
-        .foregroundStyle(.tint)
-        .dynamicTypeSize(.xSmall ... .large)
-    }
   }
 
   private func indexBadge(index: Int) -> some View {
