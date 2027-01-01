@@ -19,10 +19,12 @@ nonisolated struct PumpPhotoScan: Sendable {
 }
 
 nonisolated enum PumpPhotoScanner {
+  typealias Extractor = @Sendable (CGImage, PumpPhotoMetadata) async -> PumpReading?
+
   @concurrent
   static func scan(
     _ data: Data,
-    extract: (@Sendable (CGImage, PumpPhotoMetadata) async -> PumpReading?)? = nil
+    extract: Extractor? = nil
   ) async throws -> PumpPhotoScan {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
       throw CocoaError(.fileReadCorruptFile)
