@@ -277,6 +277,11 @@
 			path = MLTrainingDataPrepToolTests;
 			sourceTree = "<group>";
 		};
+		6D4090000000000000000020 /* FuelPhotoTrainingImages */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FuelPhotoTrainingImages;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -364,6 +369,7 @@
 				6D409000000000000000000A /* FuelPhotoShareExtension */,
 				6D47A5122FCAD20600E6C7B7 /* Driveline */,
 				6D47A5222FCAD20800E6C7B7 /* DrivelineTests */,
+				6D4090000000000000000020 /* FuelPhotoTrainingImages */,
 				6D47A52C2FCAD20800E6C7B7 /* DrivelineUITests */,
 				6D47A5C82FCB6AB200E6C7B7 /* Settings.bundle */,
 				6D61611D2FD447E700F6F3A7 /* DriveWidgetExtension */,
@@ -469,6 +475,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				6D47A5222FCAD20800E6C7B7 /* DrivelineTests */,
+				6D4090000000000000000020 /* FuelPhotoTrainingImages */,
 			);
 			name = DrivelineTests;
 			packageProductDependencies = (

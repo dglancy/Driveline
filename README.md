@@ -68,7 +68,7 @@ The fuel log and the Photos share extension use the same scanner. You can scan a
 
 Check the suggested values before saving, especially when glare obscures a digit or a currency symbol has several meanings. A verified pump total is kept while the quantity and unit price are unchanged. Editing those values recalculates the total. You can enter missing details manually.
 
-The regression suite in `DrivelineTests/PumpPhotos` contains 19 real pump photos with capture dates and GPS tags removed. `PumpPhotoFixtureTests` checks the quantity, price, total, units and currency without calling the language model. These cases cover several European layouts and lighting conditions. They do not measure accuracy on unseen pumps.
+The `FuelPhotoTrainingImages` folder contains 19 real pump photos with capture dates and GPS tags removed. `PumpPhotoFixtureTests` checks the quantity, price, total, units and currency without calling the language model. These cases cover several European layouts and lighting conditions. They do not measure accuracy on unseen pumps.
 
 ## Philosophy
 
