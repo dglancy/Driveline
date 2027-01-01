@@ -8,12 +8,6 @@
 import SwiftData
 import SwiftUI
 
-enum FuelSheet: String, Identifiable {
-  case add, log
-
-  var id: String { rawValue }
-}
-
 struct FuelLogView: View {
 
   // MARK: - Properties
@@ -75,13 +69,13 @@ struct FuelLogView: View {
           }
         }
       } else {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+          Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
+            .labelStyle(.iconOnly)
+            .accessibilityIdentifier("AddFuelStopFromLog")
+
           Button("Select Fuel Stops", systemImage: "checkmark.circle") { isSelecting = true }
             .disabled(stops.isEmpty)
-        }
-        ToolbarItem(placement: .primaryAction) {
-          Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
-            .accessibilityIdentifier("AddFuelStopFromLog")
         }
         .visibilityPriority(.high)
       }

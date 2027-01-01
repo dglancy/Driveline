@@ -15,8 +15,15 @@ final class HomeScreenUITests: BaseXCTestCase {
   func testHomeScreen() throws {
     navigateToHomeScreen()
 
-    XCTAssertTrue(app.buttons["NewDriveButton"].exists)
-    XCTAssertTrue(app.buttons["More options"].exists)
+    let record = app.buttons["NewDriveButton"]
+    let fuelLog = app.buttons["OpenFuelLog"]
+    let moreOptions = app.buttons["More options"]
+    XCTAssertTrue(record.isHittable)
+    XCTAssertTrue(fuelLog.isHittable)
+    XCTAssertTrue(moreOptions.isHittable)
+    XCTAssertLessThan(record.frame.midX, fuelLog.frame.midX)
+    XCTAssertLessThan(fuelLog.frame.midX, moreOptions.frame.midX)
+    XCTAssertFalse(app.buttons["LogFuelStop"].exists)
     XCTAssertTrue(
       app.searchFields["Search"].exists || app.buttons["Search"].exists
     )
@@ -29,10 +36,14 @@ final class HomeScreenUITests: BaseXCTestCase {
     let log = app.navigationBars["Fuel Log"]
     XCTAssertTrue(app.staticTexts["No Fuel Stops"].waitForExistence(timeout: 5))
     XCTAssertFalse(log.buttons["Home Currency"].exists)
-    addFuelStop(using: log.buttons["AddFuelStopFromLog"])
+    let add = log.buttons["AddFuelStopFromLog"]
+    let select = log.buttons["Select Fuel Stops"]
+    XCTAssertTrue(add.waitForExistence(timeout: 5))
+    XCTAssertTrue(select.waitForExistence(timeout: 5))
+    XCTAssertLessThan(add.frame.midX, select.frame.midX)
+    addFuelStop(using: add)
     XCTAssertTrue(app.buttons["Fuel log row"].firstMatch.waitForExistence(timeout: 5))
     XCTAssertTrue(log.buttons["Done"].waitForExistence(timeout: 5))
-    let select = log.buttons["Select Fuel Stops"]
     XCTAssertTrue(select.waitForExistence(timeout: 5))
     XCTAssertTrue(select.isEnabled, "Saving the fuel stop should enable selection in the log.")
     select.tap()
@@ -48,8 +59,8 @@ final class HomeScreenUITests: BaseXCTestCase {
   @MainActor
   func testFuelDeletionAndMixedBin() {
     navigateToHomeScreen()
-    addFuelStop()
     openFuelLog()
+    addFuelStop(using: app.navigationBars["Fuel Log"].buttons["AddFuelStopFromLog"])
 
     let row = app.buttons["Fuel log row"].firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -104,8 +115,7 @@ final class HomeScreenUITests: BaseXCTestCase {
     XCTAssertTrue(emptyBin.waitForExistence(timeout: 5))
   }
 
-  private func addFuelStop(using button: XCUIElement? = nil) {
-    let add = button ?? app.buttons["LogFuelStop"]
+  private func addFuelStop(using add: XCUIElement) {
     XCTAssertTrue(add.waitForExistence(timeout: 5))
     add.tap()
     let quantity = app.textFields["Fuel Quantity"]
@@ -119,8 +129,9 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   private func openFuelLog() {
-    app.buttons["More options"].tap()
-    app.buttons["Fuel Log"].tap()
+    let fuelLog = app.buttons["OpenFuelLog"]
+    XCTAssertTrue(fuelLog.waitForExistence(timeout: 5))
+    fuelLog.tap()
   }
 
   private func openBin() {

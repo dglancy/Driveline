@@ -42,7 +42,7 @@ struct HomeView: View {
   @State private var isSelectMode: Bool = false
   @State private var selectedDriveIDs: Set<UUID> = []
   @State private var mergeSelection: MergeSelection?
-  @State private var fuelSheet: FuelSheet?
+  @State private var showingFuelLog = false
   @State private var showingBin = false
   @State private var showingOdometer = false
   @State private var showingOdometerSheet = false
@@ -92,19 +92,13 @@ struct HomeView: View {
         .onChange(of: searchText) { selectedDriveIDs.removeAll() }
         .onChange(of: activityFilter) { selectedDriveIDs.removeAll() }
         .toolbar {
-          if !isSelectMode {
-            ToolbarItem(placement: .topBarTrailing) {
-              Button("Log Fuel Stop", systemImage: "plus") { fuelSheet = .add }
-                .accessibilityIdentifier("LogFuelStop")
-            }
-          }
           HomeToolbar(
             isSelectMode: isSelectMode,
             isSectionsEmpty: sections.isEmpty,
             onExitSelectMode: exitSelectMode,
             onEnterSelectMode: enterSelectMode,
             onOpenSettings: openSettings,
-            onOpenFuelLog: { fuelSheet = .log },
+            onOpenFuelLog: { showingFuelLog = true },
             onOpenBin: { showingBin = true },
             onOpenOdometer: openOdometer,
             onRecord: attemptManualRecord
@@ -152,12 +146,9 @@ struct HomeView: View {
         hasSeenAutomationSetup: $hasSeenAutomationSetup
       ))
       .sheet(item: $mergeSelection, content: mergeSheet)
-      .sheet(item: $fuelSheet) { sheet in
+      .sheet(isPresented: $showingFuelLog) {
         NavigationStack {
-          switch sheet {
-          case .add: FuelStopEditor()
-          case .log: FuelLogView()
-          }
+          FuelLogView()
         }
       }
       .sheet(isPresented: $showingBin) { RouteBinView() }
@@ -512,7 +503,7 @@ private struct HomeToolbar: ToolbarContent {
     }
 
     if !isSelectMode {
-      ToolbarItem(placement: .topBarPinnedTrailing) {
+      ToolbarItem(placement: .topBarTrailing) {
         Menu {
           RecordMenuActions(onRecord: onRecord)
         } label: {
@@ -526,6 +517,12 @@ private struct HomeToolbar: ToolbarContent {
       .visibilityPriority(.high)
 
       ToolbarItem(placement: .topBarTrailing) {
+        Button("Fuel Log", systemImage: "fuelpump", action: onOpenFuelLog)
+          .labelStyle(.iconOnly)
+          .accessibilityIdentifier("OpenFuelLog")
+      }
+
+      ToolbarItem(placement: .topBarTrailing) {
         Menu {
           Button(
             String(localized: "Select Drives", comment: "Menu item to enter multiselect mode"),
@@ -534,8 +531,6 @@ private struct HomeToolbar: ToolbarContent {
             onEnterSelectMode()
           }
           .disabled(isSectionsEmpty)
-
-          Button("Fuel Log", systemImage: "fuelpump", action: onOpenFuelLog)
 
           Button("Bin", systemImage: "trash", action: onOpenBin)
 
