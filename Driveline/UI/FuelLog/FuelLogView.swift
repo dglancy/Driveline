@@ -76,12 +76,16 @@ struct FuelLogView: View {
           }
         }
       } else {
-        ToolbarItem(placement: .primaryAction) {
+        ToolbarItemGroup(placement: .topBarTrailing) {
           Button("Select Fuel Stops", systemImage: "checkmark.circle") { isSelecting = true }
             .disabled(stops.isEmpty)
           Button("Home Currency", systemImage: "gearshape") { showingCurrencies = true }
-          Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
         }
+        ToolbarItem(placement: .primaryAction) {
+          Button("Log Fuel Stop", systemImage: "plus") { showingEditor = true }
+            .accessibilityIdentifier("AddFuelStopFromLog")
+        }
+        .visibilityPriority(.high)
       }
     }
     .sheet(isPresented: $showingCurrencies) {

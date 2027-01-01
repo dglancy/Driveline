@@ -23,11 +23,13 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
-  func testFuelLogHidesDoneDuringSelection() {
+  func testFuelLogAllowsManualEntryAndHidesDoneDuringSelection() {
     navigateToHomeScreen()
-    addFuelStop()
     openFuelLog()
     let log = app.navigationBars["Fuel Log"]
+    XCTAssertTrue(app.staticTexts["No Fuel Stops"].waitForExistence(timeout: 5))
+    addFuelStop(using: log.buttons["AddFuelStopFromLog"])
+    XCTAssertTrue(app.buttons["Fuel log row"].firstMatch.waitForExistence(timeout: 5))
     XCTAssertTrue(log.buttons["Done"].waitForExistence(timeout: 5))
     let select = log.buttons["Select Fuel Stops"]
     XCTAssertTrue(select.waitForExistence(timeout: 5))
@@ -101,8 +103,10 @@ final class HomeScreenUITests: BaseXCTestCase {
     XCTAssertTrue(emptyBin.waitForExistence(timeout: 5))
   }
 
-  private func addFuelStop() {
-    app.buttons["LogFuelStop"].tap()
+  private func addFuelStop(using button: XCUIElement? = nil) {
+    let add = button ?? app.buttons["LogFuelStop"]
+    XCTAssertTrue(add.waitForExistence(timeout: 5))
+    add.tap()
     let quantity = app.textFields["Fuel Quantity"]
     XCTAssertTrue(quantity.waitForExistence(timeout: 5))
     quantity.tap()
