@@ -12,25 +12,30 @@ Driveline grew out of a personal need. I run [Targa Trips](https://www.targatrip
 
 ## What it does
 
+### Main features
+
 - **Automatic recording** via Apple Shortcuts and App Intents. Set up start and finish actions for Bluetooth or CarPlay connection automations, and Driveline records in the background.
 - **Native CarPlay interface** lets you start and end a drive from the car display and see live distance, driving time, average and top speed, elevation, and GPS accuracy while recording. Location points identify whether they came from the phone or a CarPlay accessory.
-- **Vehicle odometer readings** at the start and end of drives and at fuel stops with a compatible Bluetooth Low Energy OBD-II adapter and a vehicle that reports its odometer over OBD-II.
-- **Fuel log** for tracking fill-ups, including fuel quantity, price, and odometer readings. Log in the local currency and view the cost in your home currency when an exchange rate is available.
-- **Fuel pump photo scanning** uses Apple Intelligence’s on-device model when available to read the fuel quantity, unit price, and total. If the model is unavailable or returns no usable result, Driveline falls back to Vision text recognition. Add a photo in the fuel log or share one from Photos to Driveline.
 - **Manual walk recording** from the Home record menu. Choose **Start Walk**, then tap **Finish Walk** in the app or on the Live Activity.
 - **Route list** showing drives and walks grouped by date, with start and end place names, distance, and duration at a glance. Use **All**, **Drives**, or **Walks** on Home or in the iPhone Duo list panel. Search queries apply within the selected filter.
-- **Duplicate drives** from a finished drive’s detail screen with **Duplicate Drive**, or choose **More → Select Drives**, select one or more drives, and choose **Actions → Duplicate**.
-- **Move drives to the Bin** from the route list or detail screen. To recover them, open **More → Bin**. Select one or more drives and tap **Restore** at the bottom to return them to your list. **Empty Bin** permanently removes all drives in the Bin after confirmation.
 - **Route map** that plots the full drive with pinch-to-zoom once a route is finished.
-- **Merge routes** to join two drives or two walks end-to-end. Both recordings must be the same activity type.
-- **Automatic same-day merging** can combine finished drives and finished walks into separate routes. When recent-drive continuation is enabled, merging waits through the grace period.
 - **GPX export** with timestamped track points for mapping tools such as Strava and Komoot or for geotagging photos with ExifTool. Driveline includes the route category in the track’s `<drv:category>` extension.
 - **PNG export** that renders a clean map snapshot with the route drawn on it, suitable for sharing.
 - **MP4 video export** animates the journey across an Apple Maps snapshot at 24 fps. Its distance-based cinematic timeline trims stationary time at the beginning and end, compresses stops, and scales longer journeys without imposing a fixed duration cap.
-- **Weather at departure and arrival** fetched via WeatherKit and shown on the drive detail screen, including condition, temperature, and a weather symbol. Apple Weather attribution is displayed as required.
+- **Fuel log** for tracking fill-ups, including fuel quantity, price, and odometer readings. Log in the local currency and view the cost in your home currency when an exchange rate is available.
+
+### Secondary features
+
+- **Fuel pump photo scanning** uses Apple Intelligence’s on-device model when available to read the fuel quantity, unit price, and total. If the model is unavailable or returns no usable result, Driveline falls back to Vision text recognition. Add a photo in the fuel log or share one from Photos to Driveline.
+- **Vehicle odometer readings** at the start and end of drives and at fuel stops with a compatible Bluetooth Low Energy OBD-II adapter and a vehicle that reports its odometer over OBD-II.
 - **Minimal recording screen** showing elapsed time. There is no live map during recording; see below for why.
 - **Live Activity** on the Lock Screen and Dynamic Island showing elapsed time during a drive or walk.
 - **Lock Screen controls** let you finish the current drive or walk directly from its Live Activity.
+- **Merge routes** to join two drives or two walks end-to-end. Both recordings must be the same activity type.
+- **Automatic same-day merging** can combine finished drives and finished walks into separate routes. When recent-drive continuation is enabled, merging waits through the grace period.
+- **Duplicate drives** from a finished drive’s detail screen with **Duplicate Drive**, or choose **More → Select Drives**, select one or more drives, and choose **Actions → Duplicate**.
+- **Move drives to the Bin** from the route list or detail screen. To recover them, open **More → Bin**. Select one or more drives and tap **Restore** at the bottom to return them to your list. **Empty Bin** permanently removes all drives in the Bin after confirmation.
+- **Weather at departure and arrival** fetched via WeatherKit and shown on the drive detail screen, including condition, temperature, and a weather symbol. Apple Weather attribution is displayed as required.
 - **Spotlight search** indexes finished drives outside the Bin so you can find them by name, start location, or end location directly from the iOS home screen. Tapping a result opens straight to that drive's detail view.
 - **Shortcuts export action** returns the latest finished recording outside the Bin as a GPX file for saving, sharing, or passing into another automation.
 - **Adaptive layouts** support compact and wide windows, including split-screen use and foldable iPhone Duo configurations.
