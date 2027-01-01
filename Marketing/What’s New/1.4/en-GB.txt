@@ -1,0 +1,6 @@
+Driveline 1.4 adds a Fuel Log and support for vehicle odometer readings.
+
+• Log a fill-up from Routes or while recording a drive. Enter the details yourself, take a photo of the pump display, or share an existing photo from Photos. Driveline can suggest the fuel quantity, unit price and total from the photo.
+• Log fuel in the local currency and see the cost in your home currency when an exchange rate is available. Export selected fuel stops as a CSV or recover deleted entries from the Bin.
+• Connect a compatible Bluetooth Low Energy OBD-II adaptor to capture odometer readings at the start and end of drives and at fuel stops, if your vehicle provides them.
+• Scroll more smoothly through your routes and keep browsing while Fuel Log photos and maps load.

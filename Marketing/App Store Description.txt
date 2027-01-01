@@ -1,0 +1,28 @@
+Record drives automatically with Shortcuts, track walks with a tap, and keep a fuel log for every fill-up. See where you went on a map, share a cinematic replay, or export a GPX track for your favourite mapping app.
+
+AUTOMATIC DRIVE RECORDING
+Set up Shortcuts automations to start recording when your iPhone connects to your car via Bluetooth or CarPlay and finish when it disconnects. Driveline records in the background and can end a drive after an extended stop. You can also let a recently finished drive resume when you get moving again.
+
+CARPLAY
+Start or finish a drive from your car’s display. See distance, driving time, average and top speed, elevation, and GPS accuracy while you record.
+
+FUEL LOG AND PUMP PHOTO SCANNING
+Log fill-ups by hand or take a photo of the pump display to get suggested values for fuel quantity, unit price, and total cost. You can also share an existing pump photo from Photos to Driveline. Log in the local currency and see the cost in your home currency when an exchange rate is available. Export selected fuel stops as a CSV for your spreadsheet.
+
+ODOMETER READINGS
+Connect a compatible Bluetooth Low Energy OBD-II adapter to capture odometer readings at departure, arrival, and fuel stops when your vehicle supports them.
+
+WALKS AND LIVE ACTIVITIES
+Choose Start Walk from the Record menu. During a drive or walk, a Live Activity shows elapsed time on the Lock Screen and Dynamic Island. Finish recording in the app or directly from the Lock Screen. Use Shortcuts to start or finish either activity or export your latest completed route as GPX.
+
+YOUR ROUTE LIBRARY
+Browse by date and filter by All, Drives, or Walks. Open a route for a zoomable map, distance, duration, and weather at departure and arrival when available. Drive details also show average and top speed. Merge two drives or two walks, or let Driveline merge same-day recordings by activity. Duplicate drives individually or in bulk, and restore deleted drives and fuel stops from the Bin.
+
+EXPORT AND SHARE
+Export timestamped GPX tracks for apps such as Strava, Komoot, and QGIS, or use them to geotag photos. Save a PNG map or create a cinematic MP4 replay over Apple Maps. Replays trim idle time at the beginning and end and shorten stops along the way.
+
+SPOTLIGHT AND DRIVE CLASSIFICATION
+Find finished routes in Spotlight by name, starting location, or destination. Driveline uses on-device machine learning to categorise drives as Errand, Urban, Road Trip, Scenic, or Mixed. The category is included in GPX exports when available.
+
+IPHONE DUO AND ICLOUD
+Driveline adapts to iPhone Duo’s front screen, unfolded display, and split-screen layouts. Your recordings and fuel log sync across your devices through iCloud.

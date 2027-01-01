@@ -1,0 +1,6 @@
+Driveline 1.4 ajoute un journal de ravitaillement et la prise en charge du compteur kilométrique.
+
+• Enregistrez un plein depuis Itinéraires ou pendant l’enregistrement d’un trajet. Saisissez les données, photographiez l’écran de la pompe ou partagez une image depuis Photos. Driveline peut vous proposer la quantité de carburant, le prix unitaire et le montant total à partir de la photo.
+• Enregistrez vos pleins en devise locale et consultez leur coût dans votre devise habituelle si un taux de change est disponible. Exportez les pleins sélectionnés au format CSV ou récupérez les entrées supprimées dans la corbeille.
+• Avec un adaptateur OBD-II Bluetooth Low Energy compatible, relevez le kilométrage au départ, à l’arrivée et lors des pleins si votre véhicule fournit cette donnée.
+• Le défilement des itinéraires est plus fluide. Vous pouvez continuer à consulter le journal pendant le chargement des photos et des cartes.

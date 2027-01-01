@@ -1,0 +1,6 @@
+Driveline 1.4 voegt een tanklogboek en ondersteuning voor kilometerstanden toe.
+
+• Registreer een tankbeurt vanuit Routes of tijdens het opnemen van een rit. Vul de gegevens zelf in, maak een foto van het pompdisplay of deel een bestaande foto vanuit Foto’s. Driveline kan op basis van de foto de hoeveelheid brandstof, de prijs per eenheid en het totaalbedrag voorstellen.
+• Registreer tankbeurten in de lokale valuta en bekijk de kosten in je eigen valuta als er een wisselkoers beschikbaar is. Exporteer geselecteerde tankbeurten als CSV-bestand of herstel verwijderde items uit de prullenmand.
+• Sluit een compatibele Bluetooth Low Energy OBD-II-adapter aan om kilometerstanden bij vertrek, aankomst en tankbeurten vast te leggen, als je voertuig die gegevens doorgeeft.
+• De routelijst scrolt soepeler. Je kunt in het tanklogboek verder bladeren terwijl foto’s en kaarten worden geladen.

@@ -1,0 +1,28 @@
+Rejestruj przejazdy automatycznie za pomocą Skrótów, nagrywaj spacery jednym stuknięciem i prowadź dziennik tankowań. Zobacz trasę na mapie, udostępnij ją w formie filmu lub wyeksportuj ślad GPX do ulubionej aplikacji mapowej.
+
+AUTOMATYCZNE REJESTROWANIE PRZEJAZDÓW
+Skonfiguruj automatyzacje w aplikacji Skróty, aby rozpoczynać rejestrowanie, gdy iPhone połączy się z samochodem przez Bluetooth lub CarPlay, i kończyć je po rozłączeniu. Driveline działa w tle i może zakończyć przejazd po dłuższym postoju. Możesz też wznawiać niedawno zakończony przejazd automatycznie, gdy ponownie ruszysz.
+
+CARPLAY
+Rozpocznij lub zakończ przejazd na ekranie samochodu. Podczas rejestrowania sprawdzaj dystans, czas jazdy, średnią i maksymalną prędkość, wysokość oraz dokładność GPS.
+
+DZIENNIK TANKOWAŃ I ZDJĘCIA DYSTRYBUTORA
+Dodawaj tankowania ręcznie lub zrób zdjęcie wyświetlacza dystrybutora. Na podstawie zdjęcia Driveline może zasugerować ilość paliwa, cenę jednostkową i łączną kwotę. Możesz też udostępnić istniejące zdjęcie z aplikacji Zdjęcia do Driveline. Zapisuj koszty w lokalnej walucie i sprawdzaj je w swojej walucie, jeśli kurs wymiany jest dostępny. Eksportuj wybrane tankowania do pliku CSV, który otworzysz w arkuszu kalkulacyjnym.
+
+ODCZYTY LICZNIKA PRZEBIEGU
+Podłącz zgodny adapter OBD-II z Bluetooth Low Energy, aby zapisywać przebieg na początku i na końcu przejazdu oraz przy tankowaniu, jeśli pojazd udostępnia te dane.
+
+SPACERY I WYDARZENIA NA ŻYWO
+W menu „Nagrywaj” wybierz „Rozpocznij spacer”. Podczas przejazdu lub spaceru wydarzenie na żywo pokazuje czas od rozpoczęcia nagrania na ekranie blokady i w obszarze Dynamic Island. Zakończ nagranie w aplikacji lub prosto z ekranu blokady. Użyj Skrótów, aby zacząć lub zakończyć rejestrowanie przejazdu albo spaceru lub wyeksportować ostatnią ukończoną trasę jako GPX.
+
+TWOJE TRASY
+Przeglądaj nagrania według daty i filtruj je za pomocą opcji „Wszystkie”, „Przejazdy” lub „Spacery”. Otwórz trasę, aby zobaczyć mapę z możliwością powiększania, dystans, czas i, jeśli dane są dostępne, pogodę na początku i na końcu. Szczegóły przejazdu obejmują również średnią i maksymalną prędkość. Połącz dwa przejazdy lub dwa spacery albo pozwól Driveline automatycznie łączyć nagrania z tego samego dnia według typu aktywności. Duplikuj przejazdy pojedynczo lub zbiorczo i przywracaj usunięte przejazdy oraz tankowania z kosza.
+
+EKSPORT I UDOSTĘPNIANIE
+Eksportuj ślady GPX ze znacznikami czasu do aplikacji takich jak Strava, Komoot i QGIS albo użyj ich do dodania lokalizacji do zdjęć. Zapisz mapę jako PNG lub utwórz film MP4 pokazujący trasę na Mapach Apple. Film pomija postoje na początku i na końcu trasy oraz skraca przerwy po drodze.
+
+SPOTLIGHT I KATEGORIE PRZEJAZDÓW
+Znajduj ukończone trasy w Spotlight według nazwy, miejsca startu lub celu. Driveline korzysta z uczenia maszynowego na iPhonie, aby klasyfikować przejazdy jako „Sprawa do załatwienia”, „Miejska”, „Podróż samochodem”, „Widokowa” lub „Mieszana”. Kategoria jest dodawana do eksportu GPX, gdy jest dostępna.
+
+IPHONE DUO I ICLOUD
+Driveline dostosowuje układ do zewnętrznego i rozłożonego ekranu iPhone’a Duo oraz do pracy na podzielonym ekranie. Twoje nagrania i dziennik tankowań synchronizują się między urządzeniami przez iCloud.

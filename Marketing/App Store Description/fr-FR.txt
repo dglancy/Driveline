@@ -1,0 +1,28 @@
+Enregistrez automatiquement vos trajets en voiture avec Raccourcis, lancez l’enregistrement d’une marche d’un geste et gardez une trace de vos pleins. Retrouvez votre parcours sur une carte, partagez-le en vidéo ou exportez une trace GPX vers votre app de cartographie préférée.
+
+ENREGISTREMENT AUTOMATIQUE DES TRAJETS
+Dans Raccourcis, configurez des automatisations pour lancer l’enregistrement lorsque votre iPhone se connecte à votre voiture en Bluetooth ou via CarPlay, puis l’arrêter à la déconnexion. Driveline enregistre en arrière-plan et peut terminer un trajet après un arrêt prolongé. Vous pouvez aussi reprendre automatiquement un enregistrement qui vient de se terminer lorsque vous reprenez la route.
+
+CARPLAY
+Démarrez ou terminez un trajet depuis l’écran de votre voiture. Pendant l’enregistrement, consultez la distance, le temps de conduite, les vitesses moyenne et maximale, l’altitude et la précision GPS.
+
+JOURNAL DE RAVITAILLEMENT ET PHOTOS DE LA POMPE
+Saisissez vos pleins à la main ou photographiez l’écran de la pompe. Driveline peut vous proposer la quantité de carburant, le prix unitaire et le montant total à partir de la photo. Vous pouvez aussi partager un cliché existant depuis Photos. Enregistrez vos pleins en devise locale et consultez leur coût dans votre devise habituelle si un taux de change est disponible. Exportez les pleins sélectionnés au format CSV pour votre tableur.
+
+RELEVÉS DU COMPTEUR KILOMÉTRIQUE
+Connectez un adaptateur OBD-II Bluetooth Low Energy compatible pour relever le kilométrage au départ, à l’arrivée et lors des pleins, si votre véhicule fournit cette donnée.
+
+MARCHES ET ACTIVITÉS EN DIRECT
+Choisissez « Démarrer une marche » dans le menu « Enregistrer ». Pendant un trajet ou une marche, une activité en direct affiche le temps écoulé sur l’écran verrouillé et dans la Dynamic Island. Terminez l’enregistrement dans l’app ou depuis l’écran verrouillé. Avec Raccourcis, démarrez ou terminez un trajet ou une marche, ou exportez votre dernier itinéraire terminé au format GPX.
+
+VOS ITINÉRAIRES
+Parcourez vos enregistrements par date et filtrez-les avec « Tout », « Trajets » ou « Marches ». Ouvrez un itinéraire pour voir sa carte avec zoom, sa distance, sa durée et la météo au départ et à l’arrivée lorsqu’elle est disponible. Les trajets affichent aussi les vitesses moyenne et maximale. Fusionnez deux trajets ou deux marches, ou laissez Driveline regrouper les enregistrements d’une même journée par type d’activité. Dupliquez vos trajets à l’unité ou par lot et restaurez les trajets et pleins supprimés depuis la corbeille.
+
+EXPORTER ET PARTAGER
+Exportez des traces GPX horodatées pour des apps comme Strava, Komoot ou QGIS, ou utilisez-les pour géolocaliser vos photos. Enregistrez une carte au format PNG ou créez une vidéo MP4 animée de votre parcours sur Apple Plans. La vidéo coupe les temps d’arrêt au début et à la fin et raccourcit les pauses en chemin.
+
+SPOTLIGHT ET CATÉGORIES DE TRAJETS
+Retrouvez vos itinéraires terminés dans Spotlight par nom, lieu de départ ou destination. Driveline utilise l’apprentissage automatique sur votre iPhone pour classer les trajets dans les catégories « Course », « Urbain », « Road trip », « Pittoresque » ou « Mixte ». La catégorie figure dans les exports GPX lorsqu’elle est disponible.
+
+IPHONE DUO ET ICLOUD
+Driveline s’adapte à l’écran extérieur et à l’écran déplié de l’iPhone Duo ainsi qu’aux dispositions en écran partagé. Vos enregistrements et votre journal de ravitaillement se synchronisent entre vos appareils via iCloud.
