@@ -80,13 +80,13 @@ struct FuelLogView: View {
     }
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
-        Button("Done") {
-          if isSelecting {
+        if isSelecting {
+          Button.cancel {
             isSelecting = false
             selectedIDs.removeAll()
-          } else {
-            dismiss()
           }
+        } else {
+          Button("Done") { dismiss() }
         }
       }
       if isSelecting {
