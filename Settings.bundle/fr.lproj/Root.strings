@@ -34,12 +34,21 @@
 "Bio-Diesel" = "Biodiesel";
 "Electricity" = "Électricité";
 "Default Octane" = "Indice d’octane par défaut";
-"95 Octane" = "Indice d’octane 95";
-"97 Octane" = "Indice d’octane 97";
-"98 Octane" = "Indice d’octane 98";
-"99 Octane" = "Indice d’octane 99";
-"100 Octane" = "Indice d’octane 100";
-"102 Octane" = "Indice d’octane 102";
+"95 Octane (RON)" = "Indice d’octane 95 (RON)";
+"97 Octane (RON)" = "Indice d’octane 97 (RON)";
+"98 Octane (RON)" = "Indice d’octane 98 (RON)";
+"99 Octane (RON)" = "Indice d’octane 99 (RON)";
+"100 Octane (RON)" = "Indice d’octane 100 (RON)";
+"102 Octane (RON)" = "Indice d’octane 102 (RON)";
+"85 Octane (AKI)" = "Indice d’octane 85 (AKI)";
+"87 Octane (AKI)" = "Indice d’octane 87 (AKI)";
+"88 Octane (AKI)" = "Indice d’octane 88 (AKI)";
+"89 Octane (AKI)" = "Indice d’octane 89 (AKI)";
+"90 Octane (AKI)" = "Indice d’octane 90 (AKI)";
+"91 Octane (AKI)" = "Indice d’octane 91 (AKI)";
+"92 Octane (AKI)" = "Indice d’octane 92 (AKI)";
+"93 Octane (AKI)" = "Indice d’octane 93 (AKI)";
+"94 Octane (AKI)" = "Indice d’octane 94 (AKI)";
 "Home Currency" = "Votre devise";
 
 "AUD – Australian Dollar" = "AUD – dollar australien";

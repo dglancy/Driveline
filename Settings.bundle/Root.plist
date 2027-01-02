@@ -145,12 +145,21 @@
 			<string>DefaultFuelOctane</string>
 			<key>Titles</key>
 			<array>
-				<string>95 Octane</string>
-				<string>97 Octane</string>
-				<string>98 Octane</string>
-				<string>99 Octane</string>
-				<string>100 Octane</string>
-				<string>102 Octane</string>
+				<string>95 Octane (RON)</string>
+				<string>97 Octane (RON)</string>
+				<string>98 Octane (RON)</string>
+				<string>99 Octane (RON)</string>
+				<string>100 Octane (RON)</string>
+				<string>102 Octane (RON)</string>
+				<string>85 Octane (AKI)</string>
+				<string>87 Octane (AKI)</string>
+				<string>88 Octane (AKI)</string>
+				<string>89 Octane (AKI)</string>
+				<string>90 Octane (AKI)</string>
+				<string>91 Octane (AKI)</string>
+				<string>92 Octane (AKI)</string>
+				<string>93 Octane (AKI)</string>
+				<string>94 Octane (AKI)</string>
 			</array>
 			<key>Values</key>
 			<array>
@@ -160,6 +169,15 @@
 				<string>99</string>
 				<string>100</string>
 				<string>102</string>
+				<string>85</string>
+				<string>87</string>
+				<string>88</string>
+				<string>89</string>
+				<string>90</string>
+				<string>91</string>
+				<string>92</string>
+				<string>93</string>
+				<string>94</string>
 			</array>
 			<key>DefaultValue</key>
 			<string>95</string>

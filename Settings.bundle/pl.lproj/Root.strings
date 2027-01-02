@@ -52,12 +52,21 @@
 "Bio-Diesel" = "Biodiesel";
 "Electricity" = "Energia elektryczna";
 "Default Octane" = "Domyślna liczba oktanowa";
-"95 Octane" = "Liczba oktanowa 95";
-"97 Octane" = "Liczba oktanowa 97";
-"98 Octane" = "Liczba oktanowa 98";
-"99 Octane" = "Liczba oktanowa 99";
-"100 Octane" = "Liczba oktanowa 100";
-"102 Octane" = "Liczba oktanowa 102";
+"95 Octane (RON)" = "Liczba oktanowa 95 (RON)";
+"97 Octane (RON)" = "Liczba oktanowa 97 (RON)";
+"98 Octane (RON)" = "Liczba oktanowa 98 (RON)";
+"99 Octane (RON)" = "Liczba oktanowa 99 (RON)";
+"100 Octane (RON)" = "Liczba oktanowa 100 (RON)";
+"102 Octane (RON)" = "Liczba oktanowa 102 (RON)";
+"85 Octane (AKI)" = "Liczba oktanowa 85 (AKI)";
+"87 Octane (AKI)" = "Liczba oktanowa 87 (AKI)";
+"88 Octane (AKI)" = "Liczba oktanowa 88 (AKI)";
+"89 Octane (AKI)" = "Liczba oktanowa 89 (AKI)";
+"90 Octane (AKI)" = "Liczba oktanowa 90 (AKI)";
+"91 Octane (AKI)" = "Liczba oktanowa 91 (AKI)";
+"92 Octane (AKI)" = "Liczba oktanowa 92 (AKI)";
+"93 Octane (AKI)" = "Liczba oktanowa 93 (AKI)";
+"94 Octane (AKI)" = "Liczba oktanowa 94 (AKI)";
 "Home Currency" = "Waluta domyślna";
 
 "AUD – Australian Dollar" = "AUD – dolar australijski";

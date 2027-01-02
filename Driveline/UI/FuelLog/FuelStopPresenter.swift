@@ -58,7 +58,7 @@ struct FuelStopPresenter {
 
   static func octaneName(_ octane: FuelOctane?) -> LocalizedStringResource {
     guard let octane else { return "Not Recorded" }
-    return "\(octane.rawValue) Octane"
+    return "\(octane.rawValue) Octane (\(octane.ratingSystem))"
   }
 
   func odometerMetres(_ text: String) -> Double? {

@@ -51,12 +51,21 @@
 "Bio-Diesel" = "Bio-Diesel";
 "Electricity" = "Electricity";
 "Default Octane" = "Default Octane";
-"95 Octane" = "95 Octane";
-"97 Octane" = "97 Octane";
-"98 Octane" = "98 Octane";
-"99 Octane" = "99 Octane";
-"100 Octane" = "100 Octane";
-"102 Octane" = "102 Octane";
+"95 Octane (RON)" = "95 Octane (RON)";
+"97 Octane (RON)" = "97 Octane (RON)";
+"98 Octane (RON)" = "98 Octane (RON)";
+"99 Octane (RON)" = "99 Octane (RON)";
+"100 Octane (RON)" = "100 Octane (RON)";
+"102 Octane (RON)" = "102 Octane (RON)";
+"85 Octane (AKI)" = "85 Octane (AKI)";
+"87 Octane (AKI)" = "87 Octane (AKI)";
+"88 Octane (AKI)" = "88 Octane (AKI)";
+"89 Octane (AKI)" = "89 Octane (AKI)";
+"90 Octane (AKI)" = "90 Octane (AKI)";
+"91 Octane (AKI)" = "91 Octane (AKI)";
+"92 Octane (AKI)" = "92 Octane (AKI)";
+"93 Octane (AKI)" = "93 Octane (AKI)";
+"94 Octane (AKI)" = "94 Octane (AKI)";
 "Home Currency" = "Home Currency";
 
 "AUD – Australian Dollar" = "AUD – Australian Dollar";
