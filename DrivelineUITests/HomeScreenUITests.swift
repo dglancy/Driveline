@@ -64,6 +64,41 @@ final class HomeScreenUITests: BaseXCTestCase {
   }
 
   @MainActor
+  func testFuelStopEditRequiresCompleteCoordinatesAndDisplaysSavedLocation() {
+    launchHome()
+    openFuelLog()
+    addFuelStop(using: app.navigationBars["Fuel Log"].buttons["AddFuelStopFromLog"])
+    let row = app.buttons["Fuel log row"].firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    row.tap()
+    let edit = app.navigationBars["Fuel Stop"].buttons["Edit"]
+    XCTAssertTrue(edit.waitForExistence(timeout: 5))
+    edit.tap()
+    let save = app.navigationBars["Edit Fuel Stop"].buttons["Save"]
+    XCTAssertTrue(save.waitForExistence(timeout: 5))
+
+    let latitude = app.textFields["Latitude"]
+    if !latitude.isHittable { app.swipeUp() }
+    latitude.tap()
+    latitude.typeText("53")
+    XCTAssertFalse(save.isEnabled)
+    let longitude = app.textFields["Longitude"]
+    longitude.tap()
+    longitude.typeText("6")
+    XCTAssertTrue(save.isEnabled)
+    let location = app.textFields["Location"]
+    location.tap()
+    location.typeText("Test Station")
+    let country = app.textFields["Country"]
+    country.tap()
+    country.typeText("Netherlands")
+    save.tap()
+    XCTAssertTrue(edit.waitForExistence(timeout: 5))
+    let heading = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Test Station")).firstMatch
+    XCTAssertTrue(heading.waitForExistence(timeout: 5))
+  }
+
+  @MainActor
   func testFuelDeletionAndMixedBin() {
     launchHome()
     openFuelLog()
@@ -224,6 +259,36 @@ final class HomeScreenUITests: BaseXCTestCase {
 
     XCTAssertTrue(app.buttons["NewDriveButton"].waitForExistence(timeout: 5))
     XCTAssertTrue(app.staticTexts["Select a Drive"].waitForExistence(timeout: 5))
+  }
+
+  @MainActor
+  func testDriveEditsCanBeCancelledAndSaved() {
+    launchHome()
+    app.buttons["Drive row 0"].tap()
+    let edit = app.buttons["Edit Drive Details"]
+    XCTAssertTrue(edit.waitForExistence(timeout: 5))
+    edit.tap()
+    let name = app.textFields["Drive name"]
+    XCTAssertTrue(name.waitForExistence(timeout: 5))
+    let original = name.value as? String
+    name.tap()
+    name.typeText(" Draft")
+    app.buttons["Cancel"].tap()
+    XCTAssertTrue(name.waitForNonExistence(timeout: 5))
+
+    edit.tap()
+    XCTAssertTrue(name.waitForExistence(timeout: 5))
+    XCTAssertEqual(name.value as? String, original)
+    name.tap()
+    name.typeText(" Revised")
+    let revised = (name.value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    XCTAssertNotEqual(revised, original)
+    app.buttons["Save"].tap()
+    XCTAssertTrue(name.waitForNonExistence(timeout: 5))
+
+    edit.tap()
+    XCTAssertTrue(name.waitForExistence(timeout: 5))
+    XCTAssertEqual(name.value as? String, revised)
   }
 
   @MainActor
