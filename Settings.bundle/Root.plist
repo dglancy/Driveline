@@ -140,6 +140,28 @@
 			<key>Type</key>
 			<string>PSMultiValueSpecifier</string>
 			<key>Title</key>
+			<string>Preferred Octane Rating Methods</string>
+			<key>Key</key>
+			<string>PreferredOctaneRatingMethods</string>
+			<key>Titles</key>
+			<array>
+				<string>RON &amp; AKI</string>
+				<string>RON only</string>
+				<string>AKI only</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>both</string>
+				<string>ron</string>
+				<string>aki</string>
+			</array>
+			<key>DefaultValue</key>
+			<string>both</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
 			<string>Default Octane</string>
 			<key>Key</key>
 			<string>DefaultFuelOctane</string>

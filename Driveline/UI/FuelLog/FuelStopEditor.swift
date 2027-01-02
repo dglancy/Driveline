@@ -32,6 +32,7 @@ struct FuelStopEditor: View {
   @State private var loadedRate: (request: FuelRateRequest, rate: FuelRate)?
   @State private var manualRate = ""
   @AppStorage(UserPreferences.homeCurrencyKey) private var preferredHomeCurrency = UserPreferences.defaultHomeCurrency
+  @AppStorage(OctaneRatingMethods.preferenceKey) private var octaneRatingMethods = OctaneRatingMethods.both
 
   private var homeCurrency: String { stop?.homeCurrencyCode ?? preferredHomeCurrency }
 
@@ -99,9 +100,14 @@ struct FuelStopEditor: View {
       Section {
         FuelStopEntryFields(
           fuelKind: $draft.fuelKind, octane: $draft.octane, fields: $draft.photoFields, odometer: $draft.odometer,
-          presenter: presenter, includesUnrecordedKind: original.fuelKind == nil,
-          includesUnrecordedOctane: original.octane == nil, showsIcons: stop == nil
+          presenter: presenter, octaneRatingMethods: octaneRatingMethods,
+          includesUnrecordedKind: original.fuelKind == nil, includesUnrecordedOctane: original.octane == nil,
+          showsIcons: stop == nil
         )
+        .onChange(of: octaneRatingMethods) {
+          guard stop == nil, let grade = draft.octane, !octaneRatingMethods.grades.contains(grade) else { return }
+          draft.octane = UserPreferences().defaultFuelOctane
+        }
       }
       FuelConversionFields(
         currency: Binding(get: { presenter.currencyCode }, set: { selectedCurrency = $0 }),

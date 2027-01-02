@@ -51,6 +51,10 @@
 "Diesel" = "Olej napędowy";
 "Bio-Diesel" = "Biodiesel";
 "Electricity" = "Energia elektryczna";
+"Preferred Octane Rating Methods" = "Preferowane metody oznaczania liczby oktanowej";
+"RON & AKI" = "RON i AKI";
+"RON only" = "Tylko RON";
+"AKI only" = "Tylko AKI";
 "Default Octane" = "Domyślna liczba oktanowa";
 "95 Octane (RON)" = "Liczba oktanowa 95 (RON)";
 "97 Octane (RON)" = "Liczba oktanowa 97 (RON)";

@@ -105,6 +105,16 @@ struct FuelStopDraftTests {
     #expect(stop.fuelKind == .e0Petrol)
   }
 
+  @Test func editingPreservesOctaneOutsidePreferredMethods() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    stop.octane = .ron98
+    let draft = FuelStopDraft(stop: stop, presenter: presenter, defaultOctane: .aki87)
+    #expect(draft.octane == .ron98)
+    draft.apply(to: stop, original: draft, using: presenter)
+    #expect(stop.octane == .ron98)
+  }
+
   @Test func octaneOptionsListRONBeforeAKI() {
     let ron = ["95", "97", "98", "99", "100", "102"]
     let aki = ["85", "87", "88", "89", "90", "91", "92", "93", "94"]

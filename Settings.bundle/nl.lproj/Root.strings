@@ -33,6 +33,10 @@
 "Diesel" = "Diesel";
 "Bio-Diesel" = "Biodiesel";
 "Electricity" = "Elektriciteit";
+"Preferred Octane Rating Methods" = "Voorkeursmethoden voor het octaangetal";
+"RON & AKI" = "RON en AKI";
+"RON only" = "Alleen RON";
+"AKI only" = "Alleen AKI";
 "Default Octane" = "Standaardoctaangetal";
 "95 Octane (RON)" = "Octaangetal 95 (RON)";
 "97 Octane (RON)" = "Octaangetal 97 (RON)";

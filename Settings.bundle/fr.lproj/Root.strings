@@ -33,6 +33,10 @@
 "Diesel" = "Diesel";
 "Bio-Diesel" = "Biodiesel";
 "Electricity" = "Électricité";
+"Preferred Octane Rating Methods" = "Méthodes de mesure de l’indice d’octane préférées";
+"RON & AKI" = "RON et AKI";
+"RON only" = "RON uniquement";
+"AKI only" = "AKI uniquement";
 "Default Octane" = "Indice d’octane par défaut";
 "95 Octane (RON)" = "Indice d’octane 95 (RON)";
 "97 Octane (RON)" = "Indice d’octane 97 (RON)";

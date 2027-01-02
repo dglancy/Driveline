@@ -13,6 +13,7 @@ struct FuelStopEntryFields: View {
   @Binding var fields: FuelPhotoFields
   @Binding var odometer: String
   let presenter: FuelStopPresenter
+  let octaneRatingMethods: OctaneRatingMethods
   var includesUnrecordedKind = false
   var includesUnrecordedOctane = false
   var showsIcons = true
@@ -36,7 +37,8 @@ struct FuelStopEntryFields: View {
     }
     if fuelKind != .electricity {
       FuelOctanePicker(
-        selection: $octane, includesUnrecorded: includesUnrecordedOctane || octane == nil,
+        selection: $octane, grades: octaneRatingMethods.grades,
+        includesUnrecorded: includesUnrecordedOctane || octane == nil,
         symbol: showsIcons ? "flame" : nil
       )
     }
@@ -54,19 +56,38 @@ struct FuelStopEntryFields: View {
 
 private struct FuelOctanePicker: View {
   @Binding var selection: FuelOctane?
+  let grades: [FuelOctane]
   let includesUnrecorded: Bool
   let symbol: String?
 
   var body: some View {
-    Picker(selection: $selection) {
-      if includesUnrecorded {
-        Text(FuelStopPresenter.octaneName(nil)).tag(nil as FuelOctane?)
+    if let current = selection, !grades.contains(current) {
+      LabeledContent {
+        Menu {
+          ForEach(grades, id: \.self) { grade in
+            Button(FuelStopPresenter.octaneName(grade)) { selection = grade }
+          }
+        } label: {
+          Text(FuelStopPresenter.octaneName(current))
+        }
+      } label: {
+        label
       }
-      ForEach(FuelOctane.allCases, id: \.self) { octane in
-        Text(FuelStopPresenter.octaneName(octane)).tag(Optional(octane))
+    } else {
+      Picker(selection: $selection) {
+        if includesUnrecorded {
+          Text(FuelStopPresenter.octaneName(nil)).tag(nil as FuelOctane?)
+        }
+        ForEach(grades, id: \.self) { octane in
+          Text(FuelStopPresenter.octaneName(octane)).tag(Optional(octane))
+        }
+      } label: {
+        label
       }
-    } label: {
-      FuelPhotoFieldLabel(title: "Octane", symbol: symbol)
     }
+  }
+
+  private var label: some View {
+    FuelPhotoFieldLabel(title: "Octane", symbol: symbol)
   }
 }

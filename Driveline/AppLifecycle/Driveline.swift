@@ -93,7 +93,10 @@ struct Driveline: App {
           switch scenePhase {
           case .active:
             if let inbox = FuelPhotoInbox.shared, !Self.isUITesting() {
-              FuelPhotoInbox.defaultFuelKind = UserPreferences().defaultFuelKind
+              let preferences = UserPreferences()
+              FuelPhotoInbox.defaultFuelKind = preferences.defaultFuelKind
+              FuelPhotoInbox.octaneRatingMethods = preferences.octaneRatingMethods
+              FuelPhotoInbox.defaultFuelOctane = preferences.defaultFuelOctane
               let context = modelContainer.mainContext
               let imported = FuelPhotoImporter.drain(inbox, into: context)
               Task {
