@@ -55,7 +55,7 @@ The detail screen shows `--` for average speed and omits Top Speed.
 2. Enter the details or review the values read from the pump photo. For an EV charging stop, choose **Electricity** and enter the energy in kWh and the price per kWh. Check the quantity, unit price, total, and currency before saving.
 3. Tap **Save**. If you saved from the share sheet, open Driveline to import the stop into the fuel log.
 
-Set **Home Currency** in the iOS Settings app under **Apps → Driveline**.
+In iOS Settings, open **Apps → Driveline** to set **Home Currency**. For petrol stops, use **Preferred Octane Rating Methods** to show RON grades, AKI grades, or both in the octane picker. Use **Default Octane** to set the initial grade for new petrol stops.
 
 To export entries, tap **Select Fuel Stops** in the Fuel Log, select the entries you want or tap **Select All**, then tap **Share**. When the selection includes a charging stop, the CSV includes a **Unit** column to distinguish `kWh` from `L`.
 
@@ -67,7 +67,7 @@ The fuel log and the Photos share extension use the same scanner. You can scan a
 
 1. **Prepare the photo.** Image I/O reads the original capture time and GPS coordinates when available, applies the image orientation and scales the longest edge to at most 2,400 pixels. Driveline saves a JPEG attachment without copying the original EXIF or GPS tags. The fuel stop can store the date and location separately.
 2. **Locate the sale.** Vision recognizes text and its position. Driveline looks for the sale total, volume and unit price using nearby labels and display layout. It can retry smaller regions when a distant display is hard to read.
-3. **Check the digits.** The scanner handles decimal commas, missing separators and prices in cents or pence. If the numbers disagree, it rereads the rows and checks the segments of LCD digits against the local background. On pumps showing several grades, the price must fit the quantity and sale total. The scanner uses decimal arithmetic and allows for rounding.
+3. **Check the digits.** The scanner handles decimal commas, missing separators and prices in cents or pence. If the numbers disagree, it can detect LCD panels, check individual digit segments against the local background, or retry recognition at a different resolution. On pumps showing several grades, the price must fit the quantity and sale total. The scanner uses decimal arithmetic and allows for rounding.
 4. **Use Apple Intelligence when needed.** If the scanner cannot verify a reading and the on-device system model is available, Driveline uses Apple’s Foundation Models framework to send the resized image, positioned OCR text and any GPS hint to that local model. It asks for structured values and checks the result against the sale total. Driveline does not upload the photo to a remote AI service. Currency lookup, exchange rates and iCloud sync are separate from image recognition.
 
 Check the suggested values before saving, especially when glare obscures a digit or a currency symbol has several meanings. A verified pump total is kept while the quantity and unit price are unchanged. Editing those values recalculates the total. You can enter missing details manually.
@@ -95,7 +95,7 @@ Driveline/
 │   ├── AppIntents/                    Shortcuts actions for recording and GPX export
 │   ├── AppLifecycle/                  App entry point, bootstrap, environment, logging, and constants
 │   ├── Assets.xcassets/               App icons, colors, and widget background
-│   ├── Exports/                       Route exports (GPX, PNG, MP4)
+│   ├── Exports/                       Route exports (GPX, PNG, MP4) and fuel log CSV export
 │   ├── Extensions/                    Framework type extensions
 │   ├── LiveActivity/                  Live Activity attributes shared with the widget extension
 │   ├── Models/                        SwiftData models for routes, positions, weather, and fuel stops
@@ -167,7 +167,7 @@ Long-running background work (place name and weather backfill, drive category pr
 - CarPlay for a native in-car start/finish interface and live recording stats
 - CoreSpotlight for indexing drives so they appear in Spotlight search
 - BackgroundTasks for scheduling Bin cleanup
-- CloudKit for iCloud sync of drives across devices
+- CloudKit for iCloud sync of routes and fuel stops across devices
 - Combine for publishing location updates through the service layer
 - Core ML for on-device drive category classification
 - Core Bluetooth for connecting to compatible OBD-II adapters
@@ -175,7 +175,8 @@ Long-running background work (place name and weather backfill, drive category pr
 - Foundation Models for optional on-device pump reading with Apple Intelligence
 
 **Third-party packages (Swift Package Manager)**
-- The app targets do not depend on third-party packages; they use Apple frameworks.
+- The iOS app and its extensions use Apple frameworks.
+- The macOS training data prep tool uses Swift Argument Parser for its command-line interface.
 
 **Development tooling**
 - SwiftLint for style enforcement.
@@ -254,9 +255,7 @@ Note: iOS does not allow apps to create Shortcuts automations on your behalf —
 
 If your car supports both Bluetooth and CarPlay, you can set up all four automations and they will each fire independently without interfering with each other.
 
-If you stop the car and forget to end the route, Driveline will automatically finish it after a timeout period once it detects it has been paused long enough.
-
-You can also enable an option in the Settings app that automatically reopens a recently finished route if driving resumes within a short period — useful if you are briefly interrupted and want to keep the drive as a single continuous record.
+Enable **Continue Drive If Recently Finished** in iOS Settings to reopen a recently finished drive when a Shortcuts automation starts recording again within the grace period.
 
 The **Automatically Merge Same-Day Drives** setting also applies to walks. Driveline merges each activity type separately. If recent-drive continuation is enabled, Driveline waits through the grace period so it can still reopen a recently finished drive.
 
