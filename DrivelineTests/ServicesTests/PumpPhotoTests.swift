@@ -16,6 +16,71 @@ import UniformTypeIdentifiers
 @MainActor
 struct PumpPhotoTests {
 
+  @Test func suggestedQuantityRequiresReviewAndDoesNotOverwriteManualAmounts() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let scan = PumpPhotoScan(
+      image: Data(), reading: nil, metadata: PumpPhotoMetadata(properties: [:]), suggestedLitres: 32.5
+    )
+    var fields = FuelPhotoFields()
+    fields.apply(scan, historical: false, using: presenter)
+    #expect(fields.quantity == "32.5")
+    #expect(fields.needsReview)
+    #expect(fields.inputVolume == .litres)
+    #expect(!fields.isValid(using: presenter))
+    fields.clearReading(using: presenter)
+    #expect(fields.quantity.isEmpty)
+    #expect(!fields.needsReview)
+
+    fields.quantity = "31"
+    fields.price = "1.5"
+    fields.apply(scan, historical: false, using: presenter)
+    #expect(fields.quantity == "31")
+    #expect(fields.price == "1.5")
+    #expect(fields.localTotal(using: presenter) == 46.5)
+    #expect(!fields.needsReview)
+  }
+
+  @Test func sharedEntryRequiresEitherNoCoordinatesOrACompleteValidPair() throws {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    var fields = FuelPhotoFields()
+    fields.quantity = "10.5"
+    fields.price = "1.75"
+    #expect(fields.isValid(using: presenter))
+    let amounts = try #require(fields.amounts(using: presenter))
+    #expect(amounts.litres == 10.5)
+    #expect(amounts.pricePerLitre == 1.75)
+    fields.latitude = "53.35"
+    #expect(!fields.isValid(using: presenter))
+    fields.longitude = "181"
+    #expect(!fields.isValid(using: presenter))
+    fields.longitude = "-6.26"
+    #expect(fields.isValid(using: presenter))
+    #expect(fields.coordinate(using: presenter)?.longitude == -6.26)
+    fields.price = "0"
+    #expect(!fields.isValid(using: presenter))
+    #expect(fields.localTotal(using: presenter) == nil)
+  }
+
+  @Test func corruptInboxItemDoesNotBlockValidPhotos() throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let inbox = FuelPhotoInbox(directory: directory)
+    let entry = FuelPhotoImport(
+      id: UUID(), recordedAt: .now, quantityLitres: 40, pricePerLitre: 2,
+      currencyCode: "EUR", latitude: nil, longitude: nil, image: Data([1])
+    )
+    try inbox.enqueue(entry)
+    let corrupt = directory.appending(path: "damaged.fuelstop")
+    try Data([0]).write(to: corrupt)
+    let container = try ModelContainer(for: FuelStop.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    let ids = FuelPhotoImporter.drain(inbox, into: container.mainContext)
+    let stops = try container.mainContext.fetch(FetchDescriptor<FuelStop>())
+    #expect(ids == stops.map(\.persistentModelID))
+    #expect(stops.count == 1)
+    #expect(stops.first?.photoImportID == entry.id)
+    #expect(try inbox.pendingFiles() == [corrupt])
+  }
+
   @Test
   func unscaledCurrencyRequiresMatchingSaleTotal() {
     let reading = PumpReading(

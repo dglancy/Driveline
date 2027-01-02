@@ -5,6 +5,7 @@
 //  Created by Damien Glancy on 31/12/2026.
 //
 
+import CoreLocation
 import Foundation
 import SwiftData
 import Testing
@@ -87,6 +88,55 @@ struct FuelLogServiceTests {
     await service.fillPendingOdometer()
     #expect(stop.odometerMetres == nil)
     #expect(adapter.calls == 0)
+  }
+
+  @Test func onlyCurrentLocationRequestCanFinishCapture() async throws {
+    let container = try makeContainer()
+    let context = container.mainContext
+    let service = FuelLogService(modelContext: context, locationService: LocationService(), adapter: FuelOdometerStub())
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    let request = UUID()
+    stop.metadataRequestID = request
+    context.insert(stop)
+    #expect(context.saveChanges())
+
+    await service.enrich(stop, requestID: UUID(), locationTask: Task { CLLocation(latitude: 53, longitude: -6) })
+    await service.enrich(stop, requestID: UUID(), locationTask: nil)
+    #expect(stop.metadataRequestID == request)
+    #expect(stop.latitude == nil)
+    #expect(stop.longitude == nil)
+
+    await service.enrich(stop, requestID: request, locationTask: nil)
+    let stored = try #require(ModelContext(container).fetch(FetchDescriptor<FuelStop>()).first)
+    #expect(stored.metadataRequestID == nil)
+  }
+
+  @Test(arguments: [true, false])
+  func sameCurrencyConversionPreservesReceiptPrecision(hasReceiptTotal: Bool) async throws {
+    let container = try makeContainer()
+    let context = container.mainContext
+    let date = Date(timeIntervalSince1970: 1_700_000_000)
+    let stop = FuelStop(recordedAt: date, driveID: nil, currencyCode: "EUR")
+    stop.homeCurrencyCode = "EUR"
+    stop.quantityLitres = 12
+    stop.exactQuantityLitres = 12.125
+    stop.pricePerLitre = 2
+    stop.localTotal = hasReceiptTotal ? 24.24 : nil
+    context.insert(stop)
+    #expect(context.saveChanges())
+    let id = stop.persistentModelID
+    await FuelPhotoImporter.fillConversion(for: id, in: context)
+    let stored = try #require(ModelContext(container).fetch(FetchDescriptor<FuelStop>()).first)
+    let expected: Decimal = hasReceiptTotal ? 24.24 : 24.25
+    #expect(stored.localTotal == expected)
+    #expect(stored.convertedTotal == expected)
+    #expect(stored.fuelRate?.source == .identity)
+    #expect(stored.fuelRate?.date == FuelExchangeRates.day(date))
+    #expect(stored.needsCurrencyDetection == false)
+
+    stop.localTotal = 100
+    await FuelPhotoImporter.fillConversion(for: id, in: context)
+    #expect(stop.convertedTotal == expected)
   }
 
   private func makeContainer() throws -> ModelContainer {

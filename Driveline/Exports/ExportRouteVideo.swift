@@ -91,13 +91,13 @@ final class ExportRouteVideo: ExportingRoute {
     }.value
   }
 
-  private nonisolated func encodeFrames(
+  nonisolated func encodeFrames(
     _ frames: [CinematicRouteFrame],
     coordinates: [CLLocationCoordinate2D],
     startLabel: String,
     finishLabel: String,
     outputURL: URL,
-    snapshot: VideoMapSnapshot,
+    snapshot: any VideoMapRendering,
     configuration: VideoExportRenderConfiguration,
     progressHandler: @escaping @MainActor @Sendable (Double) -> Void
   ) async throws {
@@ -116,7 +116,7 @@ final class ExportRouteVideo: ExportingRoute {
       for (index, frame) in frames.enumerated() {
         try Task.checkCancellation()
         try await append(
-          snapshot: snapshot.value,
+          snapshot: snapshot,
           frame: frame,
           at: index,
           coordinates: coordinates,
@@ -187,7 +187,7 @@ final class ExportRouteVideo: ExportingRoute {
   }
 
   private nonisolated func append(
-    snapshot: MKMapSnapshotter.Snapshot,
+    snapshot: any VideoMapRendering,
     frame: CinematicRouteFrame,
     at index: Int,
     coordinates: [CLLocationCoordinate2D],
@@ -278,7 +278,7 @@ final class ExportRouteVideo: ExportingRoute {
   }
 
   private nonisolated func drawRouteMarkers(
-    in snapshot: MKMapSnapshotter.Snapshot,
+    in snapshot: any VideoMapRendering,
     coordinates: [CLLocationCoordinate2D],
     startLabel: String,
     finishLabel: String,
@@ -306,7 +306,7 @@ final class ExportRouteVideo: ExportingRoute {
   }
 
   private nonisolated func drawRoute(
-    in snapshot: MKMapSnapshotter.Snapshot,
+    in snapshot: any VideoMapRendering,
     coordinates: [CLLocationCoordinate2D],
     frame: CinematicRouteFrame,
     driveWidth: CGFloat
@@ -371,8 +371,18 @@ private nonisolated struct VideoWriterContext {
   let receiver: AVAssetWriterInput.PixelBufferReceiver
 }
 
-private nonisolated struct VideoMapSnapshot: @unchecked Sendable {
+nonisolated protocol VideoMapRendering: Sendable {
+  var image: UIImage { get }
+  func point(for coordinate: CLLocationCoordinate2D) -> CGPoint
+}
+
+private nonisolated struct VideoMapSnapshot: VideoMapRendering, @unchecked Sendable {
   let value: MKMapSnapshotter.Snapshot
+  var image: UIImage { value.image }
+
+  func point(for coordinate: CLLocationCoordinate2D) -> CGPoint {
+    value.point(for: coordinate)
+  }
 }
 
 nonisolated struct VideoSnapshotRetryPolicy {

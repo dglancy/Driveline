@@ -19,23 +19,23 @@ struct DriveActivityWidget: Widget {
 
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: DriveActivityAttributes.self) { context in
-      DriveActivityLockScreenView(context: context)
+      DriveActivityLockScreenView(attributes: context.attributes, state: context.state)
     } dynamicIsland: { context in
       DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          DriveActivityExpandedLeadingView(context: context)
+          DriveActivityExpandedLeadingView(distanceMetres: context.state.distanceMetres)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          DriveActivityExpandedTrailingView(context: context)
+          DriveActivityExpandedTrailingView(avgSpeedMetresPerSecond: context.state.avgSpeedMetresPerSecond)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          DriveActivityExpandedBottomView(context: context)
+          DriveActivityExpandedBottomView(attributes: context.attributes)
         }
       } compactLeading: {
         Image(systemName: Icons.Widgets.car)
           .foregroundStyle(Color.green)
       } compactTrailing: {
-        DriveActivityCompactTrailingView(context: context)
+        DriveActivityCompactTrailingView(distanceMetres: context.state.distanceMetres)
       } minimal: {
         Image(systemName: Icons.Widgets.car)
           .foregroundStyle(Color.green)
@@ -50,7 +50,8 @@ struct DriveActivityLockScreenView: View {
 
   // MARK: - Properties
 
-  let context: ActivityViewContext<DriveActivityAttributes>
+  let attributes: DriveActivityAttributes
+  let state: DriveActivityAttributes.ContentState
 
   // MARK: - Body
 
@@ -79,15 +80,15 @@ struct DriveActivityLockScreenView: View {
   private var statsRow: some View {
     HStack(spacing: 0) {
       LiveActivityStatColumn(
-        value: formattedDistance(context.state.distanceMetres),
+        value: formattedDistance(state.distanceMetres),
         label: distanceUnitSymbol(),
         sublabel: String(localized: "Distance", comment: "Live Activity distance label")
       )
       Divider().frame(height: 32)
-      LiveActivityTimerColumn(startedAt: context.attributes.startedAt)
+      LiveActivityTimerColumn(startedAt: attributes.startedAt)
       Divider().frame(height: 32)
       LiveActivityStatColumn(
-        value: formattedSpeed(context.state.avgSpeedMetresPerSecond),
+        value: formattedSpeed(state.avgSpeedMetresPerSecond),
         label: speedUnitSymbol(),
         sublabel: String(localized: "Avg Speed", comment: "Live Activity average speed label")
       )
@@ -95,7 +96,7 @@ struct DriveActivityLockScreenView: View {
   }
 
   private var finishButton: some View {
-    FinishRecordingActivityButton(isWalk: context.attributes.isWalk == true) { title in
+    FinishRecordingActivityButton(isWalk: attributes.isWalk == true) { title in
       Text(title)
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.white)
@@ -114,12 +115,12 @@ struct DriveActivityCompactTrailingView: View {
 
   // MARK: - Properties
 
-  let context: ActivityViewContext<DriveActivityAttributes>
+  let distanceMetres: Double
 
   // MARK: - Body
 
   var body: some View {
-    Text("\(formattedDistance(context.state.distanceMetres)) \(distanceUnitSymbol())")
+    Text("\(formattedDistance(distanceMetres)) \(distanceUnitSymbol())")
       .font(.caption2.weight(.semibold))
       .monospacedDigit()
       .foregroundStyle(.primary)
@@ -132,13 +133,13 @@ struct DriveActivityExpandedLeadingView: View {
 
   // MARK: - Properties
 
-  let context: ActivityViewContext<DriveActivityAttributes>
+  let distanceMetres: Double
 
   // MARK: - Body
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(formattedDistance(context.state.distanceMetres))
+      Text(formattedDistance(distanceMetres))
         .font(.title2.weight(.semibold))
         .monospacedDigit()
         .foregroundStyle(.primary)
@@ -154,13 +155,13 @@ struct DriveActivityExpandedTrailingView: View {
 
   // MARK: - Properties
 
-  let context: ActivityViewContext<DriveActivityAttributes>
+  let avgSpeedMetresPerSecond: Double
 
   // MARK: - Body
 
   var body: some View {
     VStack(alignment: .trailing, spacing: 2) {
-      Text(formattedSpeed(context.state.avgSpeedMetresPerSecond))
+      Text(formattedSpeed(avgSpeedMetresPerSecond))
         .font(.title2.weight(.semibold))
         .monospacedDigit()
         .foregroundStyle(.primary)
@@ -176,7 +177,7 @@ struct DriveActivityExpandedBottomView: View {
 
   // MARK: - Properties
 
-  let context: ActivityViewContext<DriveActivityAttributes>
+  let attributes: DriveActivityAttributes
 
   // MARK: - Body
 
@@ -186,13 +187,13 @@ struct DriveActivityExpandedBottomView: View {
         Image(systemName: Icons.Widgets.timer)
           .font(.caption)
           .foregroundStyle(.secondary)
-        Text(context.attributes.startedAt, style: .timer)
+        Text(attributes.startedAt, style: .timer)
           .font(.subheadline.weight(.medium))
           .monospacedDigit()
           .foregroundStyle(.primary)
       }
       Spacer()
-      FinishRecordingActivityButton(isWalk: context.attributes.isWalk == true) { title in
+      FinishRecordingActivityButton(isWalk: attributes.isWalk == true) { title in
         Text(title)
           .font(.caption.weight(.semibold))
           .foregroundStyle(.white)
