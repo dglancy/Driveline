@@ -10,7 +10,8 @@ import SwiftUI
 struct FuelPhotoShareView: View {
   @State private var fields = FuelPhotoFields()
   @State private var fuelKind: FuelKind? = FuelPhotoInbox.defaultFuelKind
-  @State private var octane: FuelOctane? = FuelPhotoInbox.defaultFuelKind == .electricity ? nil : .ron95
+  @State private var octane: FuelOctane? = FuelPhotoInbox.defaultFuelKind == .electricity
+    ? nil : FuelPhotoInbox.defaultFuelOctane
   @State private var odometer = ""
   @State private var originalPhoto: Data?
   @State private var scan: PumpPhotoScan?
@@ -44,7 +45,8 @@ struct FuelPhotoShareView: View {
           Form {
             Section {
               FuelStopEntryFields(
-                fuelKind: $fuelKind, octane: $octane, fields: $fields, odometer: $odometer, presenter: presenter
+                fuelKind: $fuelKind, octane: $octane, fields: $fields, odometer: $odometer,
+                presenter: presenter, octaneRatingMethods: FuelPhotoInbox.octaneRatingMethods
               )
             }
             if scan != nil {

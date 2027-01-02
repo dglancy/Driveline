@@ -105,6 +105,30 @@ struct FuelStopDraftTests {
     #expect(stop.fuelKind == .e0Petrol)
   }
 
+  @Test func editingPreservesOctaneOutsidePreferredMethods() {
+    let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")
+    let stop = FuelStop(recordedAt: .now, driveID: nil, currencyCode: "EUR")
+    stop.octane = .ron98
+    let draft = FuelStopDraft(stop: stop, presenter: presenter, defaultOctane: .aki87)
+    #expect(draft.octane == .ron98)
+    draft.apply(to: stop, original: draft, using: presenter)
+    #expect(stop.octane == .ron98)
+  }
+
+  @Test func octaneOptionsListRONBeforeAKI() {
+    let ron = ["95", "97", "98", "99", "100", "102"]
+    let aki = ["85", "87", "88", "89", "90", "91", "92", "93", "94"]
+    let grades = FuelOctane.allCases
+    #expect(grades.map(\.rawValue) == ron + aki)
+    let labels = grades.map { grade in
+      var label = FuelStopPresenter.octaneName(grade)
+      label.locale = Locale(identifier: "en")
+      return String(localized: label)
+    }
+    let expected = ron.map { "\($0) Octane (RON)" } + aki.map { "\($0) Octane (AKI)" }
+    #expect(labels == expected)
+  }
+
   @Test(arguments: FuelOctane.allCases)
   func savesDefaultOctaneWhenSelectionIsUntouched(octane: FuelOctane) {
     let presenter = FuelStopPresenter(locale: Locale(identifier: "en_IE"), currencyCode: "EUR")

@@ -73,8 +73,13 @@ struct UserPreferences {
     defaults.string(forKey: Keys.defaultFuelKind).flatMap(FuelKind.init(rawValue:)) ?? .e10Petrol
   }
 
+  var octaneRatingMethods: OctaneRatingMethods {
+    defaults.string(forKey: OctaneRatingMethods.preferenceKey).flatMap(OctaneRatingMethods.init(rawValue:)) ?? .both
+  }
+
   var defaultFuelOctane: FuelOctane {
-    defaults.string(forKey: Keys.defaultFuelOctane).flatMap(FuelOctane.init(rawValue:)) ?? .ron95
+    let preferred = defaults.string(forKey: Keys.defaultFuelOctane).flatMap(FuelOctane.init(rawValue:))
+    return octaneRatingMethods.defaultGrade(for: preferred)
   }
 
   var exportMapSize: CGSize {

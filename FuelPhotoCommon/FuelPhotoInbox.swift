@@ -37,6 +37,23 @@ nonisolated struct FuelPhotoInbox {
     set { UserDefaults(suiteName: groupID)?.set(newValue.rawValue, forKey: "DefaultFuelKind") }
   }
 
+  @MainActor static var octaneRatingMethods: OctaneRatingMethods {
+    get {
+      UserDefaults(suiteName: groupID)?.string(forKey: OctaneRatingMethods.preferenceKey)
+        .flatMap(OctaneRatingMethods.init(rawValue:)) ?? .both
+    }
+    set { UserDefaults(suiteName: groupID)?.set(newValue.rawValue, forKey: OctaneRatingMethods.preferenceKey) }
+  }
+
+  @MainActor static var defaultFuelOctane: FuelOctane {
+    get {
+      let grade = UserDefaults(suiteName: groupID)?.string(forKey: "DefaultFuelOctane")
+        .flatMap(FuelOctane.init(rawValue:))
+      return octaneRatingMethods.defaultGrade(for: grade)
+    }
+    set { UserDefaults(suiteName: groupID)?.set(newValue.rawValue, forKey: "DefaultFuelOctane") }
+  }
+
   static var shared: Self? {
     FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID)
       .map { Self(directory: $0.appending(path: "FuelPhotoInbox", directoryHint: .isDirectory)) }

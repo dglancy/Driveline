@@ -94,6 +94,34 @@ struct UserPreferencesTests {
     #expect(UserPreferences(defaults: defaults).binRetention == expected)
   }
 
+  @Test func octaneMethodsDefaultToBothAndPreserveGradeOrder() {
+    #expect(makePreferences().octaneRatingMethods == .both)
+    #expect(OctaneRatingMethods.both.grades == FuelOctane.allCases)
+    #expect(OctaneRatingMethods.ron.grades == [.ron95, .ron97, .ron98, .ron99, .ron100, .ron102])
+    #expect(OctaneRatingMethods.aki.grades == [.aki85, .aki87, .aki88, .aki89, .aki90, .aki91, .aki92, .aki93, .aki94])
+  }
+
+  @Test func changingOctaneMethodsPreservesConfiguredDefault() throws {
+    let suiteName = "com.targatrips.Driveline.test-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    let preferences = UserPreferences(defaults: defaults)
+    let key = "PreferredOctaneRatingMethods"
+
+    defaults.set("aki", forKey: key)
+    #expect(preferences.defaultFuelOctane == .aki87)
+    defaults.set("98", forKey: "DefaultFuelOctane")
+    #expect(preferences.defaultFuelOctane == .aki87)
+    defaults.set("ron", forKey: key)
+    #expect(preferences.defaultFuelOctane == .ron98)
+    defaults.set("93", forKey: "DefaultFuelOctane")
+    #expect(preferences.defaultFuelOctane == .ron95)
+    defaults.set("both", forKey: key)
+    #expect(preferences.defaultFuelOctane == .aki93)
+    defaults.set("invalid", forKey: key)
+    #expect(preferences.octaneRatingMethods == .both)
+  }
+
   @Test func defaultFuelOctaneFallsBackTo95() {
     #expect(makePreferences().defaultFuelOctane == .ron95)
   }
