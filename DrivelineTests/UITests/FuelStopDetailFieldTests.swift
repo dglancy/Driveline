@@ -13,6 +13,12 @@ import UIKit
 
 struct FuelStopDetailFieldTests {
   @MainActor
+  @Test
+  func mapPinUsesProjectAccentColor() {
+    #expect(FuelStopMap.pinColor == Color.accentColor)
+  }
+
+  @MainActor
   @Test(arguments: [false, true], [CGFloat(2), CGFloat(3)])
   func mapSnapshotMatchesStopAndDisplay(isDark: Bool, scale: CGFloat) {
     let request = FuelStopMapRequest(

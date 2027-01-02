@@ -55,7 +55,7 @@ The detail screen shows `--` for average speed and omits Top Speed.
 2. Enter the details or review the values read from the pump photo. For an EV charging stop, choose **Electricity** and enter the energy in kWh and the price per kWh. Check the quantity, unit price, total, and currency before saving.
 3. Tap **Save**. If you saved from the share sheet, open Driveline to import the stop into the fuel log.
 
-Set **Home Currency** in the iOS Settings app under **Apps → Driveline**.
+In iOS Settings, open **Apps → Driveline** to set **Home Currency**. For petrol stops, use **Preferred Octane Rating Methods** to show RON grades, AKI grades, or both in the octane picker. Use **Default Octane** to set the initial grade for new petrol stops.
 
 To export entries, tap **Select Fuel Stops** in the Fuel Log, select the entries you want or tap **Select All**, then tap **Share**. When the selection includes a charging stop, the CSV includes a **Unit** column to distinguish `kWh` from `L`.
 
@@ -67,7 +67,7 @@ The fuel log and the Photos share extension use the same scanner. You can scan a
 
 1. **Prepare the photo.** Image I/O reads the original capture time and GPS coordinates when available, applies the image orientation and scales the longest edge to at most 2,400 pixels. Driveline saves a JPEG attachment without copying the original EXIF or GPS tags. The fuel stop can store the date and location separately.
 2. **Locate the sale.** Vision recognizes text and its position. Driveline looks for the sale total, volume and unit price using nearby labels and display layout. It can retry smaller regions when a distant display is hard to read.
-3. **Check the digits.** The scanner handles decimal commas, missing separators and prices in cents or pence. If the numbers disagree, it rereads the rows and checks the segments of LCD digits against the local background. On pumps showing several grades, the price must fit the quantity and sale total. The scanner uses decimal arithmetic and allows for rounding.
+3. **Check the digits.** The scanner handles decimal commas, missing separators and prices in cents or pence. If the numbers disagree, it can detect LCD panels, check individual digit segments against the local background, or retry recognition at a different resolution. On pumps showing several grades, the price must fit the quantity and sale total. The scanner uses decimal arithmetic and allows for rounding.
 4. **Use Apple Intelligence when needed.** If the scanner cannot verify a reading and the on-device system model is available, Driveline uses Apple’s Foundation Models framework to send the resized image, positioned OCR text and any GPS hint to that local model. It asks for structured values and checks the result against the sale total. Driveline does not upload the photo to a remote AI service. Currency lookup, exchange rates and iCloud sync are separate from image recognition.
 
 Check the suggested values before saving, especially when glare obscures a digit or a currency symbol has several meanings. A verified pump total is kept while the quantity and unit price are unchanged. Editing those values recalculates the total. You can enter missing details manually.
@@ -88,51 +88,54 @@ Driveline is built to run almost entirely in the background. Rendering a live ma
 
 ## Project structure
 
-```
+```text
 Driveline/
-├── Driveline/                      Main app target (SwiftUI, SwiftData)
-│   ├── AppIntents/                  Shortcuts actions (start, finish, latest-route GPX export)
-│   ├── AppLifecycle/                App entry point, bootstrap, environment, logging, constants, localization
-│   ├── Assets.xcassets/             App icons, colors, and widget background
-│   ├── Exports/                     GPX, PNG, and cinematic MP4 export rendering
-│   ├── Extensions/                  Small extensions on Foundation/CoreLocation/MapKit/SwiftData types
-│   ├── LiveActivity/                Live Activity attributes shared with the widget extension
-│   ├── Models/                      SwiftData models for routes, positions, weather, and fuel stops
-│   ├── Services/                    Business logic: recording, merging, duplication, Bin management, geocoding, weather, indexing, odometer readings, and fuel logging
-│   │   └── Sweeps/                  Background sweep services (place names, weather backfill)
-│   └── UI/                          Screens, grouped by feature
-│       ├── CarPlay/                 CarPlay scene delegate, live-drive presenter, and stat icons
-│       ├── Common/                  Shared views, buttons, map content, presenters used across screens
-│       ├── RouteDetail/             Route detail and edit screens
-│       ├── FullScreenMap/           Full-screen map view
-│       ├── FuelLog/                 Fuel log, fuel stop editor, and pump photo capture
-│       ├── Home/                    Home, route list, and Bin screens
-│       ├── MergeRoutes/             Merge routes screen
-│       ├── Odometer/                Bluetooth OBD-II adapter setup and diagnostics
-│       ├── Onboarding/              First-launch onboarding flow (location permissions, automations setup)
-│       ├── Recording/               In-progress recording screen
-│       └── Tips/                    TipKit tip definitions
-├── DriveCategoryClassifier.mlproj/ Create ML project for training the drive category classifier
-├── DriveWidgetExtension/           Lock Screen / Dynamic Island Live Activity widget
-├── DriveWidgetExtensionTests/      Live Activity widget unit tests
-├── FuelPhotoShareExtension/        Share sheet for logging fuel from a pump photo
-├── FuelPhotoCommon/                Photo scanning and entry fields shared by the app and extension
-├── FuelPhotoTrainingImages/        Pump photo regression fixtures
-├── DrivelineTests/                 Unit tests (Swift Testing), mirroring the app's folder structure
-├── DrivelineUITests/               XCTest UI tests
-├── MLTrainingData/                 CSV datasets used to train the drive category classifier
-├── MLTrainingDataPrepTool/         Command-line tool for building ML training datasets from GPX exports
-├── Marketing/                      App Store screenshots and listing text
-│   ├── App Store Assets/            Five screenshots per locale and display
-│   │   └── <locale>/                de-DE, en-GB, en-US, fr-FR, nl-NL, pl-PL
-│   │       ├── iPhone/              Portrait (1290 × 2796)
-│   │       ├── iPhone Duo Outer/    Portrait (1398 × 2034)
-│   │       └── iPhone Duo Inner/    Landscape (2853 × 2007)
-│   ├── App Store Description.txt    English App Store description
-│   ├── App Store Description/       Localized descriptions by locale
-│   └── What’s New/                  Release notes by version and locale
-├── MLTrainingDataPrepToolTests/    Unit tests for the ML training data prep tool
-└── Settings.bundle/                In-app Settings.app bundle
+├── Driveline.xcodeproj/               Xcode project
+├── Driveline/                         Main app target (SwiftUI and SwiftData)
+│   ├── AppIntents/                    Shortcuts actions for recording and GPX export
+│   ├── AppLifecycle/                  App entry point, bootstrap, environment, logging, and constants
+│   ├── Assets.xcassets/               App icons, colors, and widget background
+│   ├── Exports/                       Route exports (GPX, PNG, MP4) and fuel log CSV export
+│   ├── Extensions/                    Framework type extensions
+│   ├── LiveActivity/                  Live Activity attributes shared with the widget extension
+│   ├── Models/                        SwiftData models for routes, positions, weather, and fuel stops
+│   ├── Resources/                     String catalogs for the app, Shortcuts, and Info.plist
+│   ├── Services/                      Recording, route management, fuel logging, and other app services
+│   │   └── Sweeps/                    Background place-name, weather, and category updates
+│   └── UI/                            Screens, shared views, and presenters
+│       ├── CarPlay/                   In-car recording controls and live stats
+│       ├── Common/                    Shared views, buttons, map content, and presenters
+│       ├── FuelLog/                   Fuel log, fuel stop editor, and pump photo capture
+│       ├── FullScreenMap/             Full-screen route map
+│       ├── Home/                      Home, route list, and Bin screens
+│       ├── MergeRoutes/               Route merge preview
+│       ├── Odometer/                  Bluetooth OBD-II adapter setup and diagnostics
+│       ├── Onboarding/                Location permissions and automation setup
+│       ├── Recording/                 In-progress recording screen
+│       ├── RouteDetail/               Route detail and edit screens
+│       └── Tips/                      TipKit definitions
+├── DriveWidgetExtension/              Lock Screen and Dynamic Island Live Activity
+├── FuelPhotoShareExtension/           Share sheet for logging fuel from a pump photo
+├── FuelPhotoCommon/                   Pump photo scanning and fuel entry fields shared by the app and share extension
+├── Settings.bundle/                   Driveline preferences shown in the iOS Settings app
+├── DrivelineTests/                    App unit tests (Swift Testing)
+├── DrivelineUITests/                  App UI tests (XCTest)
+├── DriveWidgetExtensionTests/         Live Activity widget unit tests
+├── FuelPhotoTrainingImages/           Pump photo regression fixtures
+├── iOS.xctestplan                     iOS test plan
+├── MacOS.xctestplan                   macOS test plan
+├── DriveCategoryClassifier.mlmodel    Core ML model bundled with the app
+├── DriveCategoryClassifier.mlproj/    Create ML project for training the classifier
+├── MLTrainingData/                    Classifier training and testing datasets
+├── MLTrainingDataPrepTool/            Command-line tool for building training datasets from GPX files
+├── MLTrainingDataPrepToolTests/       Training data tool unit tests
+├── build-MLTrainingDataPrepTool.sh    Build and install script for the training data tool
+├── .github/
+│   └── workflows/                     Continuous integration workflows
+└── Marketing/                         App Store assets and listing copy
+    ├── App Store Assets/              Screenshots and promotional artwork by locale
+    ├── App Store Description/         Localized App Store descriptions
+    └── What’s New/                    Localized release notes by version
 ```
 
 ## Architecture
@@ -164,7 +167,7 @@ Long-running background work (place name and weather backfill, drive category pr
 - CarPlay for a native in-car start/finish interface and live recording stats
 - CoreSpotlight for indexing drives so they appear in Spotlight search
 - BackgroundTasks for scheduling Bin cleanup
-- CloudKit for iCloud sync of drives across devices
+- CloudKit for iCloud sync of routes and fuel stops across devices
 - Combine for publishing location updates through the service layer
 - Core ML for on-device drive category classification
 - Core Bluetooth for connecting to compatible OBD-II adapters
@@ -172,7 +175,8 @@ Long-running background work (place name and weather backfill, drive category pr
 - Foundation Models for optional on-device pump reading with Apple Intelligence
 
 **Third-party packages (Swift Package Manager)**
-- The app targets do not depend on third-party packages; they use Apple frameworks.
+- The iOS app and its extensions use Apple frameworks.
+- The macOS training data prep tool uses Swift Argument Parser for its command-line interface.
 
 **Development tooling**
 - SwiftLint for style enforcement.
@@ -251,9 +255,7 @@ Note: iOS does not allow apps to create Shortcuts automations on your behalf —
 
 If your car supports both Bluetooth and CarPlay, you can set up all four automations and they will each fire independently without interfering with each other.
 
-If you stop the car and forget to end the route, Driveline will automatically finish it after a timeout period once it detects it has been paused long enough.
-
-You can also enable an option in the Settings app that automatically reopens a recently finished route if driving resumes within a short period — useful if you are briefly interrupted and want to keep the drive as a single continuous record.
+Enable **Continue Drive If Recently Finished** in iOS Settings to reopen a recently finished drive when a Shortcuts automation starts recording again within the grace period.
 
 The **Automatically Merge Same-Day Drives** setting also applies to walks. Driveline merges each activity type separately. If recent-drive continuation is enabled, Driveline waits through the grace period so it can still reopen a recently finished drive.
 

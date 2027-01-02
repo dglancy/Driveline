@@ -9,6 +9,8 @@ import MapKit
 import SwiftUI
 
 struct FuelStopMap: View {
+  static let pinColor = Color.accentColor
+
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.displayScale) private var displayScale
   @State private var snapshot: MKMapSnapshotter.Snapshot?
@@ -33,7 +35,7 @@ struct FuelStopMap: View {
           .font(.subheadline)
           .foregroundStyle(.white)
           .padding(8)
-          .background(.red, in: .circle)
+          .background(Self.pinColor, in: .circle)
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("Fuel Stop")
