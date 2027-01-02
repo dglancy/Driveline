@@ -88,51 +88,54 @@ Driveline is built to run almost entirely in the background. Rendering a live ma
 
 ## Project structure
 
-```
+```text
 Driveline/
-├── Driveline/                      Main app target (SwiftUI, SwiftData)
-│   ├── AppIntents/                  Shortcuts actions (start, finish, latest-route GPX export)
-│   ├── AppLifecycle/                App entry point, bootstrap, environment, logging, constants, localization
-│   ├── Assets.xcassets/             App icons, colors, and widget background
-│   ├── Exports/                     GPX, PNG, and cinematic MP4 export rendering
-│   ├── Extensions/                  Small extensions on Foundation/CoreLocation/MapKit/SwiftData types
-│   ├── LiveActivity/                Live Activity attributes shared with the widget extension
-│   ├── Models/                      SwiftData models for routes, positions, weather, and fuel stops
-│   ├── Services/                    Business logic: recording, merging, duplication, Bin management, geocoding, weather, indexing, odometer readings, and fuel logging
-│   │   └── Sweeps/                  Background sweep services (place names, weather backfill)
-│   └── UI/                          Screens, grouped by feature
-│       ├── CarPlay/                 CarPlay scene delegate, live-drive presenter, and stat icons
-│       ├── Common/                  Shared views, buttons, map content, presenters used across screens
-│       ├── RouteDetail/             Route detail and edit screens
-│       ├── FullScreenMap/           Full-screen map view
-│       ├── FuelLog/                 Fuel log, fuel stop editor, and pump photo capture
-│       ├── Home/                    Home, route list, and Bin screens
-│       ├── MergeRoutes/             Merge routes screen
-│       ├── Odometer/                Bluetooth OBD-II adapter setup and diagnostics
-│       ├── Onboarding/              First-launch onboarding flow (location permissions, automations setup)
-│       ├── Recording/               In-progress recording screen
-│       └── Tips/                    TipKit tip definitions
-├── DriveCategoryClassifier.mlproj/ Create ML project for training the drive category classifier
-├── DriveWidgetExtension/           Lock Screen / Dynamic Island Live Activity widget
-├── DriveWidgetExtensionTests/      Live Activity widget unit tests
-├── FuelPhotoShareExtension/        Share sheet for logging fuel from a pump photo
-├── FuelPhotoCommon/                Photo scanning and entry fields shared by the app and extension
-├── FuelPhotoTrainingImages/        Pump photo regression fixtures
-├── DrivelineTests/                 Unit tests (Swift Testing), mirroring the app's folder structure
-├── DrivelineUITests/               XCTest UI tests
-├── MLTrainingData/                 CSV datasets used to train the drive category classifier
-├── MLTrainingDataPrepTool/         Command-line tool for building ML training datasets from GPX exports
-├── Marketing/                      App Store screenshots and listing text
-│   ├── App Store Assets/            Five screenshots per locale and display
-│   │   └── <locale>/                de-DE, en-GB, en-US, fr-FR, nl-NL, pl-PL
-│   │       ├── iPhone/              Portrait (1290 × 2796)
-│   │       ├── iPhone Duo Outer/    Portrait (1398 × 2034)
-│   │       └── iPhone Duo Inner/    Landscape (2853 × 2007)
-│   ├── App Store Description.txt    English App Store description
-│   ├── App Store Description/       Localized descriptions by locale
-│   └── What’s New/                  Release notes by version and locale
-├── MLTrainingDataPrepToolTests/    Unit tests for the ML training data prep tool
-└── Settings.bundle/                In-app Settings.app bundle
+├── Driveline.xcodeproj/               Xcode project
+├── Driveline/                         Main app target (SwiftUI and SwiftData)
+│   ├── AppIntents/                    Shortcuts actions for recording and GPX export
+│   ├── AppLifecycle/                  App entry point, bootstrap, environment, logging, and constants
+│   ├── Assets.xcassets/               App icons, colors, and widget background
+│   ├── Exports/                       Route exports (GPX, PNG, MP4)
+│   ├── Extensions/                    Framework type extensions
+│   ├── LiveActivity/                  Live Activity attributes shared with the widget extension
+│   ├── Models/                        SwiftData models for routes, positions, weather, and fuel stops
+│   ├── Resources/                     String catalogs for the app, Shortcuts, and Info.plist
+│   ├── Services/                      Recording, route management, fuel logging, and other app services
+│   │   └── Sweeps/                    Background place-name, weather, and category updates
+│   └── UI/                            Screens, shared views, and presenters
+│       ├── CarPlay/                   In-car recording controls and live stats
+│       ├── Common/                    Shared views, buttons, map content, and presenters
+│       ├── FuelLog/                   Fuel log, fuel stop editor, and pump photo capture
+│       ├── FullScreenMap/             Full-screen route map
+│       ├── Home/                      Home, route list, and Bin screens
+│       ├── MergeRoutes/               Route merge preview
+│       ├── Odometer/                  Bluetooth OBD-II adapter setup and diagnostics
+│       ├── Onboarding/                Location permissions and automation setup
+│       ├── Recording/                 In-progress recording screen
+│       ├── RouteDetail/               Route detail and edit screens
+│       └── Tips/                      TipKit definitions
+├── DriveWidgetExtension/              Lock Screen and Dynamic Island Live Activity
+├── FuelPhotoShareExtension/           Share sheet for logging fuel from a pump photo
+├── FuelPhotoCommon/                   Pump photo scanning and fuel entry fields shared by the app and share extension
+├── Settings.bundle/                   Driveline preferences shown in the iOS Settings app
+├── DrivelineTests/                    App unit tests (Swift Testing)
+├── DrivelineUITests/                  App UI tests (XCTest)
+├── DriveWidgetExtensionTests/         Live Activity widget unit tests
+├── FuelPhotoTrainingImages/           Pump photo regression fixtures
+├── iOS.xctestplan                     iOS test plan
+├── MacOS.xctestplan                   macOS test plan
+├── DriveCategoryClassifier.mlmodel    Core ML model bundled with the app
+├── DriveCategoryClassifier.mlproj/    Create ML project for training the classifier
+├── MLTrainingData/                    Classifier training and testing datasets
+├── MLTrainingDataPrepTool/            Command-line tool for building training datasets from GPX files
+├── MLTrainingDataPrepToolTests/       Training data tool unit tests
+├── build-MLTrainingDataPrepTool.sh    Build and install script for the training data tool
+├── .github/
+│   └── workflows/                     Continuous integration workflows
+└── Marketing/                         App Store assets and listing copy
+    ├── App Store Assets/              Screenshots and promotional artwork by locale
+    ├── App Store Description/         Localized App Store descriptions
+    └── What’s New/                    Localized release notes by version
 ```
 
 ## Architecture
